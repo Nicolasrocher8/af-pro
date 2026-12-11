@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fiabilite } from "@/components/ui";
 import { getUtilisateur } from "@/lib/supabase/server";
@@ -24,6 +25,10 @@ export default async function Admin() {
   return (
     <>
       <h1 className="font-serif text-3xl font-medium sm:text-4xl">Administration</h1>
+      <Link href="/admin/contenus" className="flex flex-col gap-1 rounded-lg border border-filet bg-carte p-4 hover:border-encre">
+        <span className="font-serif text-lg font-medium">Contenus</span>
+        <span className="text-sm text-doux">Fiches des cours, sources, signalements d&apos;erreur</span>
+      </Link>
       <section className="flex flex-col gap-3">
         <h2 className="font-serif text-xl font-medium">Épreuves Pilotest et aptitudes</h2>
         <Fiabilite niveau="N4">

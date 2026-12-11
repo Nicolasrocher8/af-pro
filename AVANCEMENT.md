@@ -81,5 +81,19 @@ Rien : phase validée.
 
 **Phase 3 validée par Nicolas le 11 décembre 2026.** Prochaine étape : proposer le plan de la phase 4 (cours PSY0/PSY1/PSY2 sans contenu de l'épreuve de groupe, anglais, culture aéronautique) et attendre son accord.
 
+## Phase 4 : modules pédagogiques (plan validé par Nicolas le 11 décembre 2026)
+Plan : 4a socle des contenus · 4b cours PSY0, PSY1, PSY2 · 4c culture aéronautique et quiz · 4d anglais gratuit (conversation IA éteinte : dépense à valider). Coût : 0 €.
+
+### 4a Socle des contenus - fait le 11 décembre 2026
+- Table `contenus` (0006) : rubrique, niveau N1 à N4, sources (nom, https, date de consultation), dates de publication et de vérification, brouillon/publiée. N1 à N3 sans source refusé par la base. Toute modification inscrite au journal.
+- Texte des fiches en syntaxe légère (titres, puces, encadrés, gras, liens https ou internes), affiché sans aucun HTML.
+- Administration → Contenus : créer, modifier, publier ; signalements à traiter. Bouton « Signaler une erreur » sur chaque fiche (20 par jour au plus), inclus dans l'export RGPD.
+
+### 4b Cours PSY0, PSY1, PSY2 - rédigés le 11 décembre 2026, en brouillon (0007)
+- 15 fiches : 5 N1 tirées des pages Air France (Pilote de ligne, campagne 2026 du 15 juin 2026, relues le 11 décembre 2026), 10 N4 de méthode (organisation PSY0, 6 aptitudes, journée PSY1, entretien, inventaires, stress).
+- Rien sur le contenu de l'épreuve de groupe ; questions d'entretien présentées comme questions de réflexion, pas d'Air France.
+- **En attente : relecture de Nicolas, puis publication.**
+- Les forums (Aeronet) n'ont pas été utilisés.
+
 ## Phases suivantes
-4. Modules pédagogiques · 5. Commercialisation · 6. Tests et lancement.
+5. Commercialisation · 6. Tests et lancement.

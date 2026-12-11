@@ -84,7 +84,7 @@ describe("comptes", () => {
     expect(await echoue(A, "update public.profiles set theme = 'rose' where id = $1", [A])).not.toBeNull();
   });
   it("un visiteur non connecté n'a accès à rien", async () => {
-    for (const table of ["profiles", "epreuves", "aptitudes", "imports", "tentatives", "echeances", "journal", "administrateurs", "analyses", "seances_faites"]) {
+    for (const table of ["profiles", "epreuves", "aptitudes", "imports", "tentatives", "echeances", "journal", "administrateurs", "analyses", "seances_faites", "contenus", "signalements"]) {
       expect(await echoue(null, `select count(*) n from public.${table}`)).toMatch(/permission denied/);
     }
   });
@@ -186,6 +186,41 @@ describe("programme", () => {
     expect((await en(B, "delete from public.seances_faites where numero = 2 returning id")).rows).toHaveLength(0);
     expect(await echoue(A, "update public.seances_faites set numero = 3 where numero = 2")).toMatch(/permission denied/);
     expect((await en(A, "delete from public.seances_faites where semaine = '2026-12-07' and numero = 2 returning id")).rows).toHaveLength(1);
+  });
+});
+
+describe("contenus", () => {
+  const fiche = (slug: string, niveau: string, sources: string, publie = true) =>
+    `insert into public.contenus (slug, rubrique, titre, corps, niveau_fiabilite, sources, publie)
+     values ('${slug}', 'psy0', 'Titre', 'Corps.', '${niveau}', '${sources}', ${publie}) returning id`;
+  const src = '[{"nom":"Air France","url":"https://exemple.fr","consulte_le":"2026-12-11"}]';
+  it("seul un administrateur écrit ; les autres lisent les fiches publiées seulement", async () => {
+    expect(await echoue(B, fiche("x-candidat", "N4", "[]"))).not.toBeNull();
+    await en(ADMIN, fiche("publiee", "N1", src));
+    await en(ADMIN, fiche("brouillon", "N4", "[]", false));
+    expect(await n(B, "select count(*) n from public.contenus")).toBe(1); // les fiches livrées sont en brouillon
+    expect(await n(ADMIN, "select count(*) n from public.contenus where slug in ('publiee', 'brouillon')")).toBe(2);
+    expect((await en(B, "update public.contenus set titre = 'x' where slug = 'publiee' returning id")).rows).toHaveLength(0);
+    expect(await n(ADMIN, "select count(*) n from public.journal where action = 'contenu_insert' and details->>'slug' in ('publiee', 'brouillon')")).toBe(2);
+  });
+  it("les fiches livrées sont toutes en brouillon et valides", async () => {
+    expect(await reel("select count(*) n from public.contenus where slug like 'psy%' or slug like 'methode-%' or slug like 'selection-%'")).toBeGreaterThanOrEqual(15);
+    expect(await reel("select count(*) n from public.contenus where publie and slug not in ('publiee')")).toBe(0);
+  });
+  it("une fiche N1 à N3 sans source, ou une source mal formée, est refusée", async () => {
+    expect(await echoue(ADMIN, fiche("sans-source", "N1", "[]"))).not.toBeNull();
+    expect(await echoue(ADMIN, fiche("http", "N2", '[{"nom":"x","url":"http://x.fr","consulte_le":"2026-12-11"}]'))).not.toBeNull();
+    expect(await echoue(ADMIN, fiche("sans-date", "N3", '[{"nom":"x","url":"https://x.fr"}]'))).not.toBeNull();
+  });
+  it("signalements : chacun envoie et voit les siens, l'administrateur les traite", async () => {
+    const id = (await en(ADMIN, "select id from public.contenus where slug = 'publiee'")).rows[0].id;
+    await en(B, "insert into public.signalements (contenu_id, message) values ($1, 'Date erronée')", [id]);
+    expect(await echoue(B, "insert into public.signalements (user_id, contenu_id, message) values ($1, $2, 'x')", [ADMIN, id])).toMatch(/permission denied/);
+    expect(await n(B, "select count(*) n from public.signalements")).toBe(1);
+    expect(await n(ADMIN, "select count(*) n from public.signalements")).toBe(1);
+    expect((await en(B, "update public.signalements set traite = true where true returning id")).rows).toHaveLength(0);
+    expect((await en(ADMIN, "update public.signalements set traite = true where contenu_id = $1 returning id", [id])).rows).toHaveLength(1);
+    expect(await echoue(ADMIN, "update public.signalements set message = 'x' where true")).toMatch(/permission denied/);
   });
 });
 

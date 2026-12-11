@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
-import { AVenir } from "@/components/ui";
+import { EnteteRubrique, ListeFiches } from "@/components/fiches";
 
 export const metadata: Metadata = { title: "PSY2" };
 
 export default function CoursPsy2() {
   return (
-    <AVenir titre="PSY2" phase={4}>
-      <p>L&apos;entretien, les inventaires de personnalité et l&apos;épreuve de groupe. Le contenu de l&apos;épreuve de groupe est confidentiel : AF Pro n&apos;en publie aucun sujet. Les cours portent sur la posture, la motivation et la connaissance du métier.</p>
-    </AVenir>
+    <section className="flex flex-col gap-6">
+      <EnteteRubrique titre="PSY2">
+        <p>Entretien individuel, motivation, présentation, gestion du stress et inventaires de personnalité. Rien sur le contenu de l&apos;épreuve de groupe : il est couvert par une charte de confidentialité que les candidats signent.</p>
+      </EnteteRubrique>
+      <ListeFiches rubrique="psy2" />
+    </section>
   );
 }

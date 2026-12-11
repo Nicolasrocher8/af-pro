@@ -16,6 +16,7 @@ export default function Confidentialite() {
           <li>ton adresse e-mail et, si tu les renseignes, ton prénom, ta situation et ton apparence préférée ;</li>
           <li>les tentatives des exports Pilotest que tu importes toi-même, telles qu&apos;écrites dans le fichier ;</li>
           <li>les échéances que tu ajoutes, tes disponibilités d&apos;entraînement et les séances que tu coches ;</li>
+          <li>les erreurs que tu signales sur une fiche de cours (le message que tu écris) ;</li>
           <li>un journal des opérations sensibles (imports, suppression de compte), lisible par l&apos;administrateur seul.</li>
         </ul>
         <p>

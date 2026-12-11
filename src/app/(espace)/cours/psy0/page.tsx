@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
-import { AVenir } from "@/components/ui";
+import { EnteteRubrique, ListeFiches } from "@/components/fiches";
 
 export const metadata: Metadata = { title: "PSY0" };
 
 export default function CoursPsy0() {
   return (
-    <AVenir titre="PSY0" phase={4}>
-      <p>Comment se déroulent les épreuves en ligne, ce que chacune mesure et comment s&apos;y entraîner. Aucun exercice psychotechnique n&apos;est reproduit : l&apos;entraînement se fait sur Pilotest, AF Pro t&apos;aide à l&apos;organiser.</p>
-    </AVenir>
+    <section className="flex flex-col gap-6">
+      <EnteteRubrique titre="PSY0">
+        <p>Ce qui est officiel sur la présélection en ligne, puis une fiche de méthode par aptitude. Aucun exercice n&apos;est reproduit : l&apos;entraînement se fait sur Pilotest, AF Pro t&apos;aide à l&apos;organiser.</p>
+      </EnteteRubrique>
+      <ListeFiches rubrique="psy0" />
+    </section>
   );
 }
