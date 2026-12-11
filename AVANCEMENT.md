@@ -151,8 +151,14 @@ Ordre : 6a vérifications (0 €) · 6b nom de domaine et e-mails · 6c bêta fe
 - Pages « Page introuvable » et « Un problème est survenu » aux couleurs d'AF Pro (au lieu des pages anglaises par défaut).
 - Ménage : composant « À venir » supprimé. Administration : le classement épreuve → aptitude se modifie désormais depuis la page (exigence du cahier des charges).
 - Accessibilité : 8 pages principales sans bouton ni champ sans nom, sans image sans texte, un seul titre principal chacune.
-- Reste : parcours complet d'un candidat gratuit, possible seulement quand les e-mails d'inscription partent (6b).
+- Parcours complet d'un candidat gratuit essayé par Nicolas sur iPhone (compte de test) : inscription, e-mail reçu, confirmation, fiches et anglais Premium fermés, tarifs : tout marche.
 - Non fait : politique de sécurité du contenu (CSP), délicate avec Next.js ; à envisager après le lancement.
+
+### 6b E-mails (option gratuite pour la bêta) - faite le 11 décembre 2026
+- Choix de Nicolas : Gmail dédié plutôt qu'un domaine + Resend (environ 10 €/an), pour la bêta. Adresse `contact.afpro.com@gmail.com`, nom d'expéditeur « AF Pro » (nom du compte Google à garder « AF Pro », pas « AF Service Client », pour ne pas évoquer Air France).
+- Supabase › Authentication › SMTP : smtp.gmail.com, port 465, mot de passe d'application Google (saisi par Nicolas, jamais dans le dépôt).
+- Modèles français collés dans Supabase : `supabase/emails/confirmation.html` (« Confirme ton adresse AF Pro ») et `mot-de-passe.html` (« Ton nouveau mot de passe AF Pro »).
+- Limites : environ 500 e-mails par jour, risque d'arriver en indésirables. Au lancement : nom de domaine + Resend, sans changer le code.
 
 ## Phases suivantes
 6. Tests et lancement (statut pour vendre, relecture juridique, contact Pilotest, Vercel Pro, domaine, e-mails, Stripe en mode réel).
