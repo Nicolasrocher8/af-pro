@@ -79,7 +79,7 @@ Rien : phase validée.
 - Table `seances_faites` et disponibilités dans `profiles` (0005, exécutée par Nicolas le 11 décembre 2026) ; dans l'export RGPD.
 - Vérifié dans l'aperçu au format iPhone : cocher/décocher, redistribution, ajout et suppression d'une échéance, compte à rebours qui défile.
 
-**Phase 3 : toutes les étapes sont faites. En attente de la validation de Nicolas.**
+**Phase 3 validée par Nicolas le 11 décembre 2026.** Prochaine étape : proposer le plan de la phase 4 (cours PSY0/PSY1/PSY2 sans contenu de l'épreuve de groupe, anglais, culture aéronautique) et attendre son accord.
 
 ## Phases suivantes
 4. Modules pédagogiques · 5. Commercialisation · 6. Tests et lancement.
