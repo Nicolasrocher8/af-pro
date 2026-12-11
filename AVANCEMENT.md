@@ -81,7 +81,7 @@ Rien : phase validée.
 
 **Phase 3 validée par Nicolas le 11 décembre 2026.** Prochaine étape : proposer le plan de la phase 4 (cours PSY0/PSY1/PSY2 sans contenu de l'épreuve de groupe, anglais, culture aéronautique) et attendre son accord.
 
-## Phase 4 : modules pédagogiques (plan validé par Nicolas le 11 décembre 2026)
+## Phase 4 : modules pédagogiques - validée par Nicolas le 11 décembre 2026
 Plan : 4a socle des contenus · 4b cours PSY0, PSY1, PSY2 · 4c culture aéronautique et quiz · 4d anglais gratuit (conversation IA éteinte : dépense à valider). Coût : 0 €.
 
 ### 4a Socle des contenus - fait le 11 décembre 2026
@@ -111,7 +111,9 @@ Plan : 4a socle des contenus · 4b cours PSY0, PSY1, PSY2 · 4c culture aéronau
 - Indice : composante « Anglais » = dernier niveau estimé rapporté à l'objectif (plafonnée à 100).
 - Conversation avec une IA : éteinte (payante, accord de Nicolas nécessaire).
 - Export RGPD et page Confidentialité à jour.
-- **En attente : essai sur iPhone par Nicolas, puis validation de la phase 4.**
+- Essayé sur iPhone par Nicolas : ça marche.
+
+**Phase 4 validée par Nicolas le 11 décembre 2026.** Prochaine étape : proposer le plan de la phase 5 (commercialisation) et attendre son accord.
 
 ## Phases suivantes
 5. Commercialisation · 6. Tests et lancement.
