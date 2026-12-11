@@ -27,10 +27,12 @@ Décisions : nom AF Pro gardé ; direction B « Carnet » + jauge Stanine de A ;
 - Administration : compte de Nicolas déclaré administrateur ; tableau des 19 épreuves affiché, noms identiques à ceux des exports réels (vérifié). Les accents avaient été abîmés par un copier-coller (presse-papiers non UTF-8) : référentiel effacé et recréé, propre.
 - Export des données (JSON) : téléchargé par Nicolas.
 - Mot de passe oublié : demande envoyée ; lien périmé → message « lien invalide » ; lien ouvert dans un autre navigateur → message d'explication (vérifié dans Safari). Le parcours complet jusqu'au nouveau mot de passe reste à faire : limite d'envoi d'e-mails de Supabase atteinte le 11 décembre, à refaire le soir même.
+- Suppression du compte : compte d'essai (créé dans Supabase, confirmé sans e-mail) connecté, profil rempli puis supprimé avec « SUPPRIMER » ; il disparaît de Supabase.
+- Ajout : bouton « Se déconnecter » dans le profil (il manquait sur iPhone, la colonne de gauche n'existant qu'en format ordinateur).
 - Lien d'e-mail ouvert dans un autre navigateur (Mail › Safari) : l'adresse est quand même confirmée et l'appli le dit ; pour un nouveau mot de passe, elle explique de refaire la demande dans le bon navigateur.
 
 ### Pas encore testé
-- Mot de passe oublié jusqu'au nouveau mot de passe (limite d'e-mails), suppression d'un compte (avec un compte d'essai).
+- Mot de passe oublié jusqu'au nouveau mot de passe (limite d'e-mails atteinte, à refaire).
 
 ### Reste avant validation de la phase 2
 1. Essais restants ci-dessus.

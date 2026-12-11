@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { textes } from "@/i18n";
 import { getUtilisateur } from "@/lib/supabase/server";
+import { seDeconnecter } from "../../(compte)/actions";
 import { FormulaireProfil, FormulaireSuppression } from "./formulaires";
 
 const t = textes();
@@ -20,6 +21,11 @@ export default async function Profil() {
         <p className="text-sm text-doux">{user.email}</p>
       </header>
       <FormulaireProfil profil={profil ?? { prenom: null, profil_candidat: null, theme: "systeme" }} />
+      <form action={seDeconnecter} className="border-t border-filet pt-6">
+        <button type="submit" className="min-h-11 rounded-full border border-encre px-5 text-sm font-semibold hover:bg-surligneur">
+          {t.comptes.deconnexion}
+        </button>
+      </form>
       <section className="flex flex-col gap-3 border-t border-filet pt-6">
         <h2 className="font-serif text-xl font-medium">{t.profil.donnees}</h2>
         {/* Lien simple : le navigateur télécharge le fichier, sans script. */}
