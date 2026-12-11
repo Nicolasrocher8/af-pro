@@ -160,5 +160,9 @@ Ordre : 6a vérifications (0 €) · 6b nom de domaine et e-mails · 6c bêta fe
 - Modèles français collés dans Supabase : `supabase/emails/confirmation.html` (« Confirme ton adresse AF Pro ») et `mot-de-passe.html` (« Ton nouveau mot de passe AF Pro »).
 - Limites : environ 500 e-mails par jour, risque d'arriver en indésirables. Au lancement : nom de domaine + Resend, sans changer le code.
 
+### 6c Bêta fermée - en cours (Nicolas)
+- Message d'invitation rédigé le 11 décembre 2026 (version longue et courte). Nicolas invite 3 à 10 candidats, leur offre Premium depuis Administration › Premium, recueille les retours (« Signaler une erreur » et messages directs).
+- Prochaine séance : traiter les retours de la bêta ; puis 6d (démarches de Nicolas) et 6e (passage au payant, chaque dépense avec son accord).
+
 ## Phases suivantes
 6. Tests et lancement (statut pour vendre, relecture juridique, contact Pilotest, Vercel Pro, domaine, e-mails, Stripe en mode réel).
