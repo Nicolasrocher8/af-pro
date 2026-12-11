@@ -4,7 +4,7 @@
 Dossier : https://claude.ai/artifact/YJwqmgC8gybkWsaz7ZowPq · Planche : https://claude.ai/artifact/G5UaXZHLXez25jo5KyvvKB
 Décisions : nom AF Pro gardé ; direction B « Carnet » + jauge Stanine de A ; code dans `~/Downloads/af-pro`, dépôt GitHub privé.
 
-## Phase 2 : fondations techniques - construite et testée le 11 décembre 2026, en attente de validation
+## Phase 2 : fondations techniques - validée par Nicolas le 11 décembre 2026
 
 ### Fait et testé
 - Projet Next.js 16 / React 19 / TypeScript / Tailwind 4, en-têtes de sécurité, manifeste et icônes (installable sur l'écran d'accueil).
@@ -41,7 +41,7 @@ Décisions : nom AF Pro gardé ; direction B « Carnet » + jauge Stanine de A ;
 - Appli installée sur l'écran d'accueil de l'iPhone : un lien d'e-mail s'ouvre dans Safari, qui ne partage pas la session de l'appli. La confirmation d'adresse marche quand même ; le mot de passe oublié demande de refaire la demande dans Safari. Correction définitive : les modèles d'e-mails de `supabase/emails/` (liens « token_hash »), qui exigent un service d'e-mails à soi.
 
 ### Reste avant validation de la phase 2
-Rien : tout est testé. Attente de la validation explicite de Nicolas.
+Rien : phase validée.
 
 ### À décider avant d'ouvrir à d'autres personnes
 - Service d'e-mails (« custom SMTP ») + nom de domaine : sans lui, Supabase n'envoie qu'aux membres du projet et ses modèles restent en anglais. Modèles français prêts dans `supabase/emails/`.
