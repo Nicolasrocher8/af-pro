@@ -6,7 +6,9 @@ import { SEUIL_TENTATIVES } from "@/lib/stats/calculs";
 import { chargerStats } from "@/lib/stats/donnees";
 import { getUtilisateur } from "@/lib/supabase/server";
 import { iaConfiguree } from "@/lib/analyse/ia";
-import { analysable } from "@/lib/analyse/resume";
+import { redigerSansIA } from "@/lib/analyse/redaction";
+import { analysable, construireResume } from "@/lib/analyse/resume";
+import { AnalyseAuto } from "./analyse-auto";
 import { AnalyseIA, type AnalyseEnregistree } from "./analyse";
 import { ImportPilotest } from "./import";
 
@@ -67,12 +69,23 @@ export default async function Resultats() {
             />
           </section>
 
-          <AnalyseIA
-            derniere={derniereAnalyse}
-            disponible={iaConfiguree()}
-            analysable={analysable(stats.epreuves)}
-            nouvelles={derniereAnalyse?.tentatives !== g.tentatives}
-          />
+          {/* Sans clé d'IA (choix du 11 décembre 2026 : rester gratuit), l'appli rédige l'analyse elle-même. */}
+          {iaConfiguree() ? (
+            <AnalyseIA
+              derniere={derniereAnalyse}
+              disponible
+              analysable={analysable(stats.epreuves)}
+              nouvelles={derniereAnalyse?.tentatives !== g.tentatives}
+            />
+          ) : (
+            <AnalyseAuto
+              analyse={
+                analysable(stats.epreuves)
+                  ? redigerSansIA(construireResume(stats.epreuves, stats.aptitudes, g, stats.indice))
+                  : null
+              }
+            />
+          )}
 
           <section className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">

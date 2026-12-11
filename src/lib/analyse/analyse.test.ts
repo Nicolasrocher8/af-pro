@@ -8,6 +8,7 @@ import { statsGlobales, statsParAptitude, statsParEpreuve } from "../stats/calcu
 import { calculerIndice } from "../stats/indice";
 import { controler, nombresAutorises } from "./controle";
 import { rediger } from "./ia";
+import { redigerSansIA } from "./redaction";
 import { analysable, construireResume, type ResumeAnalyse } from "./resume";
 
 const MAINTENANT = new Date("2026-12-11T12:00:00Z");
@@ -99,5 +100,36 @@ describe.skipIf(!existsSync(reel))("export réel", () => {
     const r = construireResume(ep, ap, gl, calculerIndice(ep, ap, gl, t, MAINTENANT));
     expect(r.epreuves_mesurees).toHaveLength(13);
     expect(JSON.stringify(r).length).toBeLessThan(6000);
+  });
+});
+
+describe("analyse rédigée par l'appli (sans IA)", () => {
+  it("cite uniquement des nombres du résumé et donne au plus 3 priorités", () => {
+    const r = resumePour();
+    const a = redigerSansIA(r);
+    expect(controler(a, r)).toEqual([]);
+    expect(a.priorites[0]).toEqual({
+      titre: "Reprendre Objets 3D sur Pilotest",
+      justification: "Médiane des 5 dernières tentatives : 5, contre 7 sur les 5 précédentes.",
+    });
+    expect(a.priorites.map((p) => p.titre)).toContain("Compléter Anglais");
+    expect(a.bilan).toMatch(/en baisse sur Objets 3D/);
+  });
+  it("même entrée, même texte", () => {
+    expect(redigerSansIA(resumePour())).toEqual(redigerSansIA(resumePour()));
+  });
+});
+
+describe.skipIf(!existsSync(reel))("analyse sans IA sur l'export réel", () => {
+  it("passe tous les contrôles", () => {
+    const t = lireExport(readFileSync(reel, "utf8")).lues;
+    const ep = statsParEpreuve(t, []);
+    const ap = statsParAptitude(ep, []);
+    const gl = statsGlobales(t, ep, MAINTENANT);
+    const r = construireResume(ep, ap, gl, calculerIndice(ep, ap, gl, t, MAINTENANT));
+    const a = redigerSansIA(r);
+    expect(controler(a, r)).toEqual([]);
+    expect(a.priorites.length).toBeGreaterThan(0);
+    expect(a.bilan).toMatch(/en hausse notamment sur [^.]+, et en baisse sur Memory 2 Back couleurs\./);
   });
 });

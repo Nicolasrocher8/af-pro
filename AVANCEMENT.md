@@ -66,11 +66,11 @@ Rien : phase validée.
 - Carnet : indice, part de la méthode mesurée, détail de chaque composante avec ses chiffres, mention « pas une probabilité de réussite ».
 - Sur les données de Nicolas au 11 décembre : 59/100 sur 80 % de la méthode (Pilotest 41, couverture 88, régularité 88), vérifié à la main.
 
-### 3d Analyse par l'IA - construite le 11 décembre 2026, en attente de la clé
-- Accord de Nicolas le 11 décembre 2026 : Claude Haiku 5.5 (0,10 $ / 0,50 $ par million de tokens, ≈ 0,001 $ par analyse), 5 $ prépayés sur la Console, plafond mensuel de 5 $ réglé par Nicolas dans la Console.
-- `src/lib/analyse/` : résumé chiffré (aucun nom, e-mail ni tentative individuelle), consignes, contrôle (tout nombre absent du résumé, toute mention de probabilité ou de chances, plus de 3 priorités → réponse rejetée, un second essai puis « analyse non disponible »).
-- Plafond dans l'appli : 5 analyses par 24 h et par compte, aucune analyse si pas de nouvelle tentative. Sans clé `ANTHROPIC_API_KEY` : « analyse non disponible ».
-- Table `analyses` (0004) : lecture et ajout des siennes seulement, ni modification ni suppression ; incluse dans l'export RGPD ; page Confidentialité mise à jour.
+### 3d Analyse des résultats - fait le 11 décembre 2026, sans IA
+- Décision de Nicolas le 11 décembre 2026 : rester gratuit. Aucune IA payante (l'API Claude, comme l'API Grok, se paie d'avance ; pas de compte Console alimenté, rien n'a été payé).
+- `src/lib/analyse/redaction.ts` : l'appli rédige elle-même un bilan et 3 priorités au plus à partir du résumé chiffré (`resume.ts`) ; testé sur l'export réel, chaque nombre cité passe le contrôle (`controle.ts`). Rien n'est envoyé à l'extérieur ; page Confidentialité à jour.
+- L'analyse par Claude Haiku 5.5 reste construite et testée (client simulé) mais éteinte : elle ne s'active que si `ANTHROPIC_API_KEY` est renseignée (Vercel et `.env.local`). Avant de l'allumer : accord de Nicolas sur la dépense, plafond réglé dans la Console, et rétablir dans Confidentialité la mention de l'envoi du résumé à Anthropic.
+- Table `analyses` (0004, exécutée dans Supabase le 11 décembre 2026) : prête pour l'analyse IA, vide pour l'instant ; incluse dans l'export RGPD.
 
 ## Phases suivantes
 4. Modules pédagogiques · 5. Commercialisation · 6. Tests et lancement.

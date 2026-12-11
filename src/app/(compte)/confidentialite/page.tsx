@@ -16,7 +16,6 @@ export default function Confidentialite() {
           <li>ton adresse e-mail et, si tu les renseignes, ton prénom, ta situation et ton apparence préférée ;</li>
           <li>les tentatives des exports Pilotest que tu importes toi-même, telles qu&apos;écrites dans le fichier ;</li>
           <li>les échéances que tu ajoutes ;</li>
-          <li>les analyses rédigées par l&apos;IA quand tu en demandes une, avec le résumé chiffré qui a servi à les écrire ;</li>
           <li>un journal des opérations sensibles (imports, suppression de compte), lisible par l&apos;administrateur seul.</li>
         </ul>
         <p>
@@ -24,9 +23,8 @@ export default function Confidentialite() {
           définitivement tout ce qui t&apos;appartient.
         </p>
         <p>
-          Quand tu lances une analyse, un résumé de tes statistiques (noms d&apos;épreuves, Stanines médianes, nombres de
-          tentatives, tendances) est envoyé à Anthropic, qui fournit l&apos;IA Claude. Ce résumé ne contient ni ton nom, ni
-          ton adresse e-mail, ni tes tentatives une à une.
+          L&apos;analyse de tes résultats est calculée par l&apos;appli elle-même : aucune de tes données n&apos;est envoyée
+          à un service d&apos;intelligence artificielle.
         </p>
         <p>AF Pro ne demande jamais ton mot de passe Pilotest et n&apos;accède jamais à ton compte Pilotest.</p>
       </div>
