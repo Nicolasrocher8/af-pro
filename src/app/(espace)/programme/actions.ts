@@ -1,0 +1,74 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { validerEcheance } from "@/lib/programme/echeances";
+import { getUtilisateur } from "@/lib/supabase/server";
+
+export type EtatFormulaire = { erreur?: string; info?: string };
+
+const ERREUR = "Enregistrement impossible pour le moment. Réessaie dans un instant.";
+
+export async function cocherSeance(semaine: string, numero: number, faite: boolean): Promise<boolean> {
+  const { supabase, user } = await getUtilisateur();
+  if (!supabase || !user || !/^\d{4}-\d{2}-\d{2}$/.test(semaine) || !(numero >= 1 && numero <= 7)) return false;
+  const { error } = faite
+    ? await supabase.from("seances_faites").upsert({ semaine, numero }, { onConflict: "user_id,semaine,numero", ignoreDuplicates: true })
+    : await supabase.from("seances_faites").delete().eq("semaine", semaine).eq("numero", numero);
+  if (error) console.error("cocherSeance", { code: error.code, message: error.message });
+  revalidatePath("/programme");
+  return !error;
+}
+
+export async function enregistrerReglages(_: EtatFormulaire, f: FormData): Promise<EtatFormulaire> {
+  const { supabase, user } = await getUtilisateur();
+  if (!supabase || !user) return { erreur: ERREUR };
+  const seances = Number(f.get("seances"));
+  const minutes = Number(f.get("minutes"));
+  if (!(seances >= 1 && seances <= 7) || !(minutes >= 10 && minutes <= 25)) {
+    return { erreur: "Choisis de 1 à 7 séances, de 10 à 25 minutes." };
+  }
+  const { error } = await supabase
+    .from("profiles")
+    .update({ seances_par_semaine: seances, minutes_par_seance: minutes })
+    .eq("id", user.id);
+  if (error) {
+    console.error("enregistrerReglages", { code: error.code, message: error.message });
+    return { erreur: ERREUR };
+  }
+  revalidatePath("/programme");
+  return { info: "Disponibilités enregistrées : le programme est mis à jour." };
+}
+
+export async function enregistrerEcheance(_: EtatFormulaire, f: FormData): Promise<EtatFormulaire> {
+  const { supabase, user } = await getUtilisateur();
+  if (!supabase || !user) return { erreur: ERREUR };
+  const v = validerEcheance({
+    etape: String(f.get("etape") ?? ""),
+    libelle: String(f.get("libelle") ?? ""),
+    date: String(f.get("date") ?? ""),
+    nature: String(f.get("nature") ?? ""),
+    source: String(f.get("source") ?? ""),
+  });
+  if (!v.ok) return { erreur: v.erreur };
+  const id = String(f.get("id") ?? "");
+  const { error } = id
+    ? await supabase.from("echeances").update(v.valeur).eq("id", id)
+    : await supabase.from("echeances").insert(v.valeur);
+  if (error) {
+    console.error("enregistrerEcheance", { code: error.code, message: error.message });
+    return { erreur: ERREUR };
+  }
+  revalidatePath("/programme");
+  revalidatePath("/");
+  return { info: id ? "Échéance modifiée." : "Échéance ajoutée." };
+}
+
+export async function supprimerEcheance(f: FormData) {
+  const { supabase, user } = await getUtilisateur();
+  const id = String(f.get("id") ?? "");
+  if (!supabase || !user || !id) return;
+  const { error } = await supabase.from("echeances").delete().eq("id", id);
+  if (error) console.error("supprimerEcheance", { code: error.code, message: error.message });
+  revalidatePath("/programme");
+  revalidatePath("/");
+}

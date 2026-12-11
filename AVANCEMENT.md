@@ -72,5 +72,14 @@ Rien : phase validée.
 - L'analyse par Claude Haiku 5.5 reste construite et testée (client simulé) mais éteinte : elle ne s'active que si `ANTHROPIC_API_KEY` est renseignée (Vercel et `.env.local`). Avant de l'allumer : accord de Nicolas sur la dépense, plafond réglé dans la Console, et rétablir dans Confidentialité la mention de l'envoi du résumé à Anthropic.
 - Table `analyses` (0004, exécutée dans Supabase le 11 décembre 2026) : prête pour l'analyse IA, vide pour l'instant ; incluse dans l'export RGPD.
 
+### 3e Échéances, compte à rebours, programme - fait le 11 décembre 2026
+- Échéances saisies par le candidat (aucune date de sélection pré-remplie), nature toujours affichée ; une date « officielle » exige une source en https (contrôle dans l'appli et dans la base, 0005).
+- Carnet : prochaine échéance avec compte à rebours (j, h, min, s) et sa nature, séance du jour, indice. Jamais de compte à rebours sur la page de connexion.
+- Programme : 1 à 7 séances de 10 à 25 min par semaine (réglables), construites à partir des résultats (épreuves les plus basses ou en baisse en tête, aptitudes jamais travaillées proposées, deux séances jamais identiques) ; case « Faite » ; une séance sautée est reproposée à partir d'aujourd'hui, et devient « facultative » s'il ne reste plus de jour : rien n'est reporté, rien n'est verrouillé. Chaque séance renvoie à Pilotest.
+- Table `seances_faites` et disponibilités dans `profiles` (0005, exécutée par Nicolas le 11 décembre 2026) ; dans l'export RGPD.
+- Vérifié dans l'aperçu au format iPhone : cocher/décocher, redistribution, ajout et suppression d'une échéance, compte à rebours qui défile.
+
+**Phase 3 : toutes les étapes sont faites. En attente de la validation de Nicolas.**
+
 ## Phases suivantes
 4. Modules pédagogiques · 5. Commercialisation · 6. Tests et lancement.

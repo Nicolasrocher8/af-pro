@@ -31,11 +31,19 @@ export async function chargerStats() {
     (referentiel.data ?? []).map((r) => ({ epreuve: r.nom_pilotest, aptitudeId: r.aptitude_id })),
   );
   const parAptitude = statsParAptitude(epreuves, aptitudes.data ?? []);
+  // Épreuves du référentiel rattachées à une aptitude encore jamais travaillée (pour le programme).
+  const nomAptitude = new Map((aptitudes.data ?? []).map((a) => [a.id, a.nom]));
+  const sansTentative = new Set(parAptitude.filter((a) => a.tentatives === 0 && a.id !== "non-classee").map((a) => a.id));
+  const aDecouvrir = (referentiel.data ?? [])
+    .filter((r) => r.aptitude_id && sansTentative.has(r.aptitude_id))
+    .map((r) => ({ epreuve: r.nom_pilotest, aptitudeId: r.aptitude_id as string, aptitude: nomAptitude.get(r.aptitude_id) ?? "" }))
+    .sort((a, b) => a.epreuve.localeCompare(b.epreuve));
   const global = statsGlobales(tentatives, epreuves);
   return {
     epreuves,
     aptitudes: parAptitude,
     global,
     indice: calculerIndice(epreuves, parAptitude, global, tentatives),
+    aDecouvrir,
   };
 }

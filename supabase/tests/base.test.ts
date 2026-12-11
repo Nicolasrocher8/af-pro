@@ -84,7 +84,7 @@ describe("comptes", () => {
     expect(await echoue(A, "update public.profiles set theme = 'rose' where id = $1", [A])).not.toBeNull();
   });
   it("un visiteur non connecté n'a accès à rien", async () => {
-    for (const table of ["profiles", "epreuves", "aptitudes", "imports", "tentatives", "echeances", "journal", "administrateurs", "analyses"]) {
+    for (const table of ["profiles", "epreuves", "aptitudes", "imports", "tentatives", "echeances", "journal", "administrateurs", "analyses", "seances_faites"]) {
       expect(await echoue(null, `select count(*) n from public.${table}`)).toMatch(/permission denied/);
     }
   });
@@ -164,6 +164,31 @@ describe("échéances", () => {
   });
 });
 
+describe("programme", () => {
+  it("une date officielle sans source est refusée", async () => {
+    expect(
+      await echoue(A, "insert into public.echeances (etape, libelle, date_cible, nature) values ('psy0', 'PSY0', '2027-09-04', 'officielle')"),
+    ).not.toBeNull();
+    expect(
+      (await en(A, "insert into public.echeances (etape, libelle, date_cible, nature, source_url) values ('psy0', 'PSY0', '2027-09-04', 'officielle', 'https://exemple.fr') returning id")).rows,
+    ).toHaveLength(1);
+  });
+  it("disponibilités : chacun règle les siennes, dans les bornes", async () => {
+    expect((await en(A, "update public.profiles set seances_par_semaine = 5, minutes_par_seance = 20 where id = $1 returning id", [A])).rows).toHaveLength(1);
+    expect(await echoue(A, "update public.profiles set minutes_par_seance = 40 where id = $1", [A])).not.toBeNull();
+  });
+  it("séances : cocher, décocher, une seule fois par séance, chacun les siennes", async () => {
+    const cocher = "insert into public.seances_faites (semaine, numero) values ('2026-12-07', 2)";
+    await en(A, cocher);
+    expect(await echoue(A, cocher)).not.toBeNull();
+    expect(await echoue(A, "insert into public.seances_faites (semaine, numero) values ('2026-12-08', 1)")).not.toBeNull(); // pas un lundi
+    expect(await n(B, "select count(*) n from public.seances_faites")).toBe(0);
+    expect((await en(B, "delete from public.seances_faites where numero = 2 returning id")).rows).toHaveLength(0);
+    expect(await echoue(A, "update public.seances_faites set numero = 3 where numero = 2")).toMatch(/permission denied/);
+    expect((await en(A, "delete from public.seances_faites where semaine = '2026-12-07' and numero = 2 returning id")).rows).toHaveLength(1);
+  });
+});
+
 describe("analyses", () => {
   const ajout = `insert into public.analyses (modele, tentatives, resume, bilan, priorites)
     values ('claude-haiku-5-5', 10, '{}', 'Bilan.', '[{"titre":"t","justification":"j"}]') returning user_id`;
@@ -195,6 +220,7 @@ describe("suppression du compte", () => {
     expect(await reel(`select count(*) n from public.echeances where user_id = '${A}'`)).toBe(0);
     expect(await reel(`select count(*) n from public.profiles where id = '${A}'`)).toBe(0);
     expect(await reel(`select count(*) n from public.analyses where user_id = '${A}'`)).toBe(0);
+    expect(await reel(`select count(*) n from public.seances_faites where user_id = '${A}'`)).toBe(0);
     expect(await n(B, "select count(*) n from public.tentatives")).toBe(4);
     expect(await n(ADMIN, "select count(*) n from public.journal where action = 'suppression_compte'")).toBe(1);
   });

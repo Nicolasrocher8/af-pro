@@ -15,7 +15,7 @@ export default function Confidentialite() {
         <ul className="list-disc space-y-1.5 pl-5">
           <li>ton adresse e-mail et, si tu les renseignes, ton prénom, ta situation et ton apparence préférée ;</li>
           <li>les tentatives des exports Pilotest que tu importes toi-même, telles qu&apos;écrites dans le fichier ;</li>
-          <li>les échéances que tu ajoutes ;</li>
+          <li>les échéances que tu ajoutes, tes disponibilités d&apos;entraînement et les séances que tu coches ;</li>
           <li>un journal des opérations sensibles (imports, suppression de compte), lisible par l&apos;administrateur seul.</li>
         </ul>
         <p>
