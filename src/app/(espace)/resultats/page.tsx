@@ -5,6 +5,9 @@ import { Fiabilite } from "@/components/ui";
 import { SEUIL_TENTATIVES } from "@/lib/stats/calculs";
 import { chargerStats } from "@/lib/stats/donnees";
 import { getUtilisateur } from "@/lib/supabase/server";
+import { iaConfiguree } from "@/lib/analyse/ia";
+import { analysable } from "@/lib/analyse/resume";
+import { AnalyseIA, type AnalyseEnregistree } from "./analyse";
 import { ImportPilotest } from "./import";
 
 export const metadata: Metadata = { title: "Résultats" };
@@ -17,7 +20,7 @@ type Rejet = { ligne: number; raison: string };
 
 export default async function Resultats() {
   const { supabase, user } = await getUtilisateur();
-  const [stats, imports] =
+  const [stats, imports, analyse] =
     supabase && user
       ? await Promise.all([
           chargerStats(),
@@ -26,8 +29,15 @@ export default async function Resultats() {
             .select("id, fichier_nom, lignes_lues, nouvelles, deja_importees, rejetees, identiques_dans_fichier, rejets, created_at")
             .order("created_at", { ascending: false })
             .limit(30),
+          supabase
+            .from("analyses")
+            .select("created_at, tentatives, bilan, priorites")
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle(),
         ])
-      : [null, null];
+      : [null, null, null];
+  const derniereAnalyse = (analyse?.data as AnalyseEnregistree | null) ?? null;
   const g = stats?.global;
   const vide = !g || g.tentatives === 0;
 
@@ -56,6 +66,13 @@ export default async function Resultats() {
               detail={new Date(g.derniere!).toLocaleDateString("fr-FR", { year: "numeric", timeZone: "Europe/Paris" })}
             />
           </section>
+
+          <AnalyseIA
+            derniere={derniereAnalyse}
+            disponible={iaConfiguree()}
+            analysable={analysable(stats.epreuves)}
+            nouvelles={derniereAnalyse?.tentatives !== g.tentatives}
+          />
 
           <section className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">

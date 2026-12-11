@@ -7,13 +7,14 @@ export async function GET() {
   const { supabase, user } = await getUtilisateur();
   if (!supabase || !user) return NextResponse.json({ erreur: "Connexion requise." }, { status: 401 });
 
-  const [profil, imports, tentatives, echeances] = await Promise.all([
+  const [profil, imports, tentatives, echeances, analyses] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
     supabase.from("imports").select("*").order("created_at"),
     supabase.from("tentatives").select("*").order("faite_le"),
     supabase.from("echeances").select("*").order("date_cible"),
+    supabase.from("analyses").select("*").order("created_at"),
   ]);
-  const erreur = profil.error ?? imports.error ?? tentatives.error ?? echeances.error;
+  const erreur = profil.error ?? imports.error ?? tentatives.error ?? echeances.error ?? analyses.error;
   if (erreur) return NextResponse.json({ erreur: "Export impossible pour le moment." }, { status: 500 });
 
   const contenu = {
@@ -23,6 +24,7 @@ export async function GET() {
     imports: imports.data,
     tentatives: tentatives.data,
     echeances: echeances.data,
+    analyses: analyses.data,
   };
   return new NextResponse(JSON.stringify(contenu, null, 2), {
     headers: {

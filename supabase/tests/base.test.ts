@@ -84,7 +84,7 @@ describe("comptes", () => {
     expect(await echoue(A, "update public.profiles set theme = 'rose' where id = $1", [A])).not.toBeNull();
   });
   it("un visiteur non connecté n'a accès à rien", async () => {
-    for (const table of ["profiles", "epreuves", "aptitudes", "imports", "tentatives", "echeances", "journal", "administrateurs"]) {
+    for (const table of ["profiles", "epreuves", "aptitudes", "imports", "tentatives", "echeances", "journal", "administrateurs", "analyses"]) {
       expect(await echoue(null, `select count(*) n from public.${table}`)).toMatch(/permission denied/);
     }
   });
@@ -164,6 +164,28 @@ describe("échéances", () => {
   });
 });
 
+describe("analyses", () => {
+  const ajout = `insert into public.analyses (modele, tentatives, resume, bilan, priorites)
+    values ('claude-haiku-5-5', 10, '{}', 'Bilan.', '[{"titre":"t","justification":"j"}]') returning user_id`;
+  it("chacun ajoute et lit les siennes, rattachées à son compte", async () => {
+    expect((await en(A, ajout)).rows[0].user_id).toBe(A);
+    expect(await n(A, "select count(*) n from public.analyses")).toBe(1);
+    expect(await n(B, "select count(*) n from public.analyses")).toBe(0);
+  });
+  it("impossible d'écrire au nom d'un autre, de modifier ou de supprimer", async () => {
+    expect(
+      await echoue(B, `insert into public.analyses (user_id, modele, tentatives, resume, bilan, priorites) values ($1, 'm', 1, '{}', 'b', '[]')`, [A]),
+    ).toMatch(/permission denied/);
+    expect(await echoue(A, "update public.analyses set bilan = 'x' where true")).toMatch(/permission denied/);
+    expect(await echoue(A, "delete from public.analyses where true")).toMatch(/permission denied/);
+  });
+  it("au plus 3 priorités", async () => {
+    expect(
+      await echoue(A, `insert into public.analyses (modele, tentatives, resume, bilan, priorites) values ('m', 1, '{}', 'b', '[1,2,3,4]')`),
+    ).not.toBeNull();
+  });
+});
+
 describe("suppression du compte", () => {
   it("efface tout ce qui appartient au compte, et seulement lui", async () => {
     await en(A, "select public.supprimer_mon_compte()");
@@ -172,6 +194,7 @@ describe("suppression du compte", () => {
     expect(await reel(`select count(*) n from public.imports where user_id = '${A}'`)).toBe(0);
     expect(await reel(`select count(*) n from public.echeances where user_id = '${A}'`)).toBe(0);
     expect(await reel(`select count(*) n from public.profiles where id = '${A}'`)).toBe(0);
+    expect(await reel(`select count(*) n from public.analyses where user_id = '${A}'`)).toBe(0);
     expect(await n(B, "select count(*) n from public.tentatives")).toBe(4);
     expect(await n(ADMIN, "select count(*) n from public.journal where action = 'suppression_compte'")).toBe(1);
   });
