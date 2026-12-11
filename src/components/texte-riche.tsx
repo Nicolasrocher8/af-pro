@@ -4,6 +4,13 @@ import { blocs, type Segment } from "@/lib/contenus/texte";
 function Segments({ liste }: { liste: Segment[] }) {
   return liste.map((s, i) => {
     if (s.type === "gras") return <strong key={i} className="font-semibold">{s.texte}</strong>;
+    if (s.type === "code") {
+      return (
+        <code key={i} className="rounded bg-surligneur px-1 py-0.5 font-mono text-[0.9em] break-all">
+          {s.texte}
+        </code>
+      );
+    }
     if (s.type === "lien") {
       return s.url.startsWith("/") ? (
         <Link key={i} href={s.url} className="text-vert underline underline-offset-2">

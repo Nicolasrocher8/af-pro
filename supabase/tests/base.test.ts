@@ -225,6 +225,13 @@ describe("contenus", () => {
 });
 
 describe("quiz", () => {
+  it("0011 ajoute trois fiches de culture en brouillon et 23 questions ; seule celle des instruments est gratuite", async () => {
+    expect(await reel("select count(*) n from public.contenus where rubrique = 'culture'")).toBe(10);
+    expect(await reel("select count(*) n from public.quiz_questions")).toBe(62);
+    expect(await reel("select count(*) n from public.contenus where slug in ('culture-instruments-pression','culture-metar-taf','culture-espaces-aeriens') and publie")).toBe(0);
+    expect(await reel("select count(*) n from public.contenus where slug in ('culture-metar-taf','culture-espaces-aeriens') and premium")).toBe(2);
+    expect(await reel("select count(*) n from public.contenus where slug = 'culture-instruments-pression' and not premium")).toBe(1);
+  });
   it("la bonne réponse n'est pas lisible ; une question de fiche en brouillon n'est ni lue ni répondue", async () => {
     expect(await echoue(B, "select bonne from public.quiz_questions")).toMatch(/permission denied/);
     expect(await n(B, "select count(*) n from public.quiz_questions")).toBe(0);

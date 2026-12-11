@@ -70,3 +70,15 @@ describe("tirage du quiz", () => {
     expect(tirerAuSort([1, 2], 10)).toHaveLength(2);
   });
 });
+
+describe("segments de code", () => {
+  it("lit un code météo entre accents graves, sans interpréter ce qu'il contient", () => {
+    expect(segments("Vent `24015G27KT` et **rafales**")).toEqual([
+      { type: "texte", texte: "Vent " },
+      { type: "code", texte: "24015G27KT" },
+      { type: "texte", texte: " et " },
+      { type: "gras", texte: "rafales" },
+    ]);
+    expect(segments("`**pas gras**`")).toEqual([{ type: "code", texte: "**pas gras**" }]);
+  });
+});

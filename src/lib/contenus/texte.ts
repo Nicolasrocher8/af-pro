@@ -1,8 +1,12 @@
 // Mise en forme légère des fiches, sans HTML : le texte est découpé en blocs que React affiche.
 // Syntaxe acceptée : « ## titre », « ### sous-titre », « - puce », « 1. étape », « > encadré »,
-// **gras** et [lien](https://… ou /chemin-interne). Tout le reste reste du texte brut.
+// **gras**, `code` (codes météo, messages radio) et [lien](https://… ou /chemin-interne). Tout le reste reste du texte brut.
 
-export type Segment = { type: "texte"; texte: string } | { type: "gras"; texte: string } | { type: "lien"; texte: string; url: string };
+export type Segment =
+  | { type: "texte"; texte: string }
+  | { type: "gras"; texte: string }
+  | { type: "code"; texte: string }
+  | { type: "lien"; texte: string; url: string };
 
 export type Bloc =
   | { type: "titre"; niveau: 2 | 3; segments: Segment[] }
@@ -14,11 +18,12 @@ const LIEN_SUR = /^(https:\/\/[^\s)]+|\/[a-z0-9\-/#?=&]*)$/i;
 
 export function segments(ligne: string): Segment[] {
   const sortie: Segment[] = [];
-  const motif = /\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
+  const motif = /\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|`([^`]+)`/g;
   let dernier = 0;
   for (const m of ligne.matchAll(motif)) {
     if (m.index > dernier) sortie.push({ type: "texte", texte: ligne.slice(dernier, m.index) });
     if (m[1] !== undefined) sortie.push({ type: "gras", texte: m[1] });
+    else if (m[4] !== undefined) sortie.push({ type: "code", texte: m[4] });
     else if (LIEN_SUR.test(m[3])) sortie.push({ type: "lien", texte: m[2], url: m[3] });
     else sortie.push({ type: "texte", texte: m[0] }); // lien refusé (javascript:, http:…) : affiché tel quel
     dernier = m.index + m[0].length;
