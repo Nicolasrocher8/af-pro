@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Inter, Newsreader } from "next/font/google";
 import { textes } from "@/i18n";
+import { cookies } from "next/headers";
+import { COOKIE_LOGO, lireChoixLogo, versionIcone } from "@/lib/logo/logo";
 import { getUtilisateur } from "@/lib/supabase/server";
 import "./globals.css";
 
@@ -10,12 +12,19 @@ const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "600"], var
 
 const t = textes();
 
-export const metadata: Metadata = {
-  title: { default: t.appli.nom, template: `%s · ${t.appli.nom}` },
-  description: t.appli.accroche,
-  appleWebApp: { capable: true, title: t.appli.nom, statusBarStyle: "default" },
-  robots: { index: false, follow: false },
-};
+const choixLogo = async () => lireChoixLogo((await cookies()).get(COOKIE_LOGO)?.value);
+
+// L'icône de l'écran d'accueil suit le logo choisi dans le profil (lue au moment de l'ajout à l'écran d'accueil).
+export async function generateMetadata(): Promise<Metadata> {
+  const v = versionIcone(await choixLogo(), await themeDuProfil());
+  return {
+    title: { default: t.appli.nom, template: `%s · ${t.appli.nom}` },
+    description: t.appli.accroche,
+    appleWebApp: { capable: true, title: t.appli.nom, statusBarStyle: "default" },
+    robots: { index: false, follow: false },
+    icons: { icon: `/icones/${v}-64.png`, apple: `/icones/${v}-180.png` },
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -36,9 +45,9 @@ async function themeDuProfil(): Promise<"clair" | "sombre" | undefined> {
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const theme = await themeDuProfil();
+  const [theme, logo] = await Promise.all([themeDuProfil(), choixLogo()]);
   return (
-    <html lang="fr" data-theme={theme} className={`${inter.variable} ${newsreader.variable} ${plexMono.variable}`}>
+    <html lang="fr" data-theme={theme} data-logo={logo === "auto" ? undefined : logo} className={`${inter.variable} ${newsreader.variable} ${plexMono.variable}`}>
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );

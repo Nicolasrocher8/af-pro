@@ -127,3 +127,12 @@ body {
 :root[data-theme="sombre"] .logo-sombre {
   display: inline-block;
 }
+/* Logo imposé depuis le profil, quelle que soit l'apparence. */
+:root[data-logo="clair"] .logo-clair,
+:root[data-logo="sombre"] .logo-sombre {
+  display: inline-block;
+}
+:root[data-logo="clair"] .logo-sombre,
+:root[data-logo="sombre"] .logo-clair {
+  display: none;
+}

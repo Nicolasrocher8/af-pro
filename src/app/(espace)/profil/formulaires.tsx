@@ -9,7 +9,10 @@ const t = textes();
 
 type Profil = { prenom: string | null; profil_candidat: string | null; theme: string };
 
-export function FormulaireProfil({ profil }: { profil: Profil }) {
+const PILULE =
+  "flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-filet px-4 text-sm has-checked:border-encre has-checked:bg-encre has-checked:text-sur-encre";
+
+export function FormulaireProfil({ profil, logo }: { profil: Profil; logo: string }) {
   const [etat, envoyer, enCours] = useActionState(enregistrerProfil, {});
   return (
     <form action={envoyer} className="flex max-w-md flex-col gap-6">
@@ -36,6 +39,22 @@ export function FormulaireProfil({ profil }: { profil: Profil }) {
             </label>
           ))}
         </div>
+      </fieldset>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 text-sm text-doux">{t.profil.logo}</legend>
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(t.profil.logos).map(([valeur, nom]) => (
+            <label key={valeur} className={PILULE}>
+              <input type="radio" name="logo" value={valeur} defaultChecked={logo === valeur} className="sr-only" />
+              {valeur === "auto" ? null : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={`/logos/logo-${valeur}.png`} alt="" width={20} height={20} className="rounded-[22%]" />
+              )}
+              {nom}
+            </label>
+          ))}
+        </div>
+        <p className="text-xs leading-5 text-doux">{t.profil.logoAide}</p>
       </fieldset>
       {etat.erreur ? <Message type="erreur">{etat.erreur}</Message> : null}
       {etat.info ? <Message>{etat.info}</Message> : null}

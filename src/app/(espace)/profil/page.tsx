@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Message } from "@/components/ui";
 import { textes } from "@/i18n";
+import { cookies } from "next/headers";
+import { COOKIE_LOGO, lireChoixLogo } from "@/lib/logo/logo";
 import { getUtilisateur } from "@/lib/supabase/server";
 import { seDeconnecter } from "../../(compte)/actions";
 import { SectionAbonnement } from "./abonnement";
@@ -23,7 +25,10 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
         <h1 className="font-serif text-3xl font-medium sm:text-4xl">{t.profil.titre}</h1>
         <p className="text-sm text-doux">{user.email}</p>
       </header>
-      <FormulaireProfil profil={profil ?? { prenom: null, profil_candidat: null, theme: "systeme" }} />
+      <FormulaireProfil
+        profil={profil ?? { prenom: null, profil_candidat: null, theme: "systeme" }}
+        logo={lireChoixLogo((await cookies()).get(COOKIE_LOGO)?.value)}
+      />
       <SectionAbonnement />
       {portail === "indisponible" ? (
         <Message type="erreur">La page de gestion de l&apos;abonnement n&apos;a pas pu s&apos;ouvrir. Réessaie dans un instant.</Message>

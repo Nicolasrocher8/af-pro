@@ -167,7 +167,8 @@ Ordre : 6a vérifications (0 €) · 6b nom de domaine et e-mails · 6c bêta fe
   - Messages d'avertissement retirés (indice, résultats, programme, anglais, test d'anglais, administration). Décision : l'indice n'est toujours présenté nulle part comme une probabilité ; la mention reste seulement dans les pages publiques (Découvrir, Tarifs, Conditions). Fiches : le niveau de fiabilité devient une pastille discrète (règle N1 à N4 du cahier des charges), sources datées en bas de fiche.
   - « Bonjour Prénom » écrit lettre par lettre à l'ouverture (une fois par ouverture, désactivé si « réduire les animations ») ; formule selon l'heure de Paris : Hey / Bonjour / Salut le matin, Bonjour / Salut la journée, Bonsoir / Salut le soir.
   - Jauge Stanine en couleurs par classe (1-3, 4-6, 7-9), palette vérifiée daltonisme en clair et sombre. Couleurs exactes de Pilotest pas reprises : Nicolas doit envoyer une capture pour les caler.
-  - En attente : les logos clair et sombre de Nicolas (pas reçus), à rendre modifiables dans les réglages.
+  - Logos de Nicolas (clair et sombre) en place : `public/logos/` dans l'appli, `public/icones/` (64, 180, 512) pour l'onglet et l'écran d'accueil. Profil › Logo : « Selon l'apparence », « Clair » ou « Sombre », gardé dans un cookie d'affichage (`afpro-logo`, sans donnée personnelle). L'icône de l'écran d'accueil suit ce choix au moment de l'ajout (sombre par défaut) ; Android (manifeste) garde le sombre. Images découpées dans la planche envoyée en chat (~580 px par logo) : demander des fichiers 1024 px pour plus de netteté.
+  - À faire valider par le juriste (6d) : avion bleu marine à traînée bleu-blanc-rouge + nom « AF Pro » peut évoquer Air France (règle « aucune affiliation suggérée »).
 - Prochaine séance : traiter les retours de la bêta ; puis 6d (démarches de Nicolas) et 6e (passage au payant, chaque dépense avec son accord).
 
 ## Phases suivantes
