@@ -108,3 +108,22 @@ body {
   outline: 2px solid var(--vert);
   outline-offset: 2px;
 }
+
+/* Logo : version claire ou sombre selon l'apparence. */
+.logo-sombre {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"]) .logo-clair {
+    display: none;
+  }
+  :root:not([data-theme="clair"]) .logo-sombre {
+    display: inline-block;
+  }
+}
+:root[data-theme="sombre"] .logo-clair {
+  display: none;
+}
+:root[data-theme="sombre"] .logo-sombre {
+  display: inline-block;
+}

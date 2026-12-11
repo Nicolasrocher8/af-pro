@@ -2,19 +2,15 @@ import type { ComponentProps, ReactNode } from "react";
 
 /** Logo « Carnet » : balise de navigation hexagonale traversée par une route. */
 export function Logo({ taille = 28, titre }: { taille?: number; titre?: string }) {
+  // Deux versions dessinées par Nicolas : la claire en mode clair, la sombre en mode sombre (voir globals.css).
+  const commun = { width: taille, height: taille, "aria-hidden": titre ? undefined : true } as const;
   return (
-    <svg
-      width={taille}
-      height={taille}
-      viewBox="0 0 48 48"
-      role={titre ? "img" : undefined}
-      aria-label={titre}
-      aria-hidden={titre ? undefined : true}
-    >
-      <path d="M24 4 L41 14 L41 34 L24 44 L7 34 L7 14 Z" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
-      <circle cx="24" cy="24" r="4" className="fill-vert" />
-      <path d="M2 38 L46 10" className="stroke-vert" strokeWidth="2.5" />
-    </svg>
+    <span className="inline-flex shrink-0">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/logos/logo-clair.png" alt={titre ?? ""} className="logo-clair rounded-[22%]" {...commun} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/logos/logo-sombre.png" alt="" className="logo-sombre rounded-[22%]" {...commun} />
+    </span>
   );
 }
 
