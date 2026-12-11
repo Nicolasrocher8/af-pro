@@ -4,7 +4,7 @@
 Dossier : https://claude.ai/artifact/YJwqmgC8gybkWsaz7ZowPq · Planche : https://claude.ai/artifact/G5UaXZHLXez25jo5KyvvKB
 Décisions : nom AF Pro gardé ; direction B « Carnet » + jauge Stanine de A ; code dans `~/Downloads/af-pro`, dépôt GitHub privé.
 
-## Phase 2 : fondations techniques - construite le 11 décembre 2026, en attente de validation
+## Phase 2 : fondations techniques - construite et testée le 11 décembre 2026, en attente de validation
 
 ### Fait et testé
 - Projet Next.js 16 / React 19 / TypeScript / Tailwind 4, en-têtes de sécurité, manifeste et icônes (installable sur l'écran d'accueil).
@@ -26,7 +26,7 @@ Décisions : nom AF Pro gardé ; direction B « Carnet » + jauge Stanine de A ;
 - Correction : les projets Supabase récents n'accordent plus les tables d'office ; `0002_droits.sql` accorde le strict nécessaire (visiteur non connecté : rien ; profil : seulement prénom, situation, apparence). Le banc de test imite désormais ce comportement strict.
 - Administration : compte de Nicolas déclaré administrateur ; tableau des 19 épreuves affiché, noms identiques à ceux des exports réels (vérifié). Les accents avaient été abîmés par un copier-coller (presse-papiers non UTF-8) : référentiel effacé et recréé, propre.
 - Export des données (JSON) : téléchargé par Nicolas.
-- Mot de passe oublié : demande envoyée ; lien périmé → message « lien invalide » ; lien ouvert dans un autre navigateur → message d'explication (vérifié dans Safari). Le parcours complet jusqu'au nouveau mot de passe reste à faire : limite d'envoi d'e-mails de Supabase atteinte le 11 décembre, à refaire le soir même.
+- Mot de passe oublié : parcours complet réussi dans Safari (demande, lien, nouveau mot de passe, retour au carnet) ; lien périmé → message « lien invalide » ; lien ouvert dans un autre navigateur → message d'explication.
 - Suppression du compte : compte d'essai (créé dans Supabase, confirmé sans e-mail) connecté, profil rempli puis supprimé avec « SUPPRIMER » ; il disparaît de Supabase et le journal de l'administration affiche « suppression_compte », sans l'adresse.
 - Ajout : bouton « Se déconnecter » dans le profil (il manquait sur iPhone, la colonne de gauche n'existant qu'en format ordinateur).
 - Lien d'e-mail ouvert dans un autre navigateur (Mail › Safari) : l'adresse est quand même confirmée et l'appli le dit ; pour un nouveau mot de passe, elle explique de refaire la demande dans le bon navigateur.
@@ -40,11 +40,8 @@ Décisions : nom AF Pro gardé ; direction B « Carnet » + jauge Stanine de A ;
 ### Limite connue
 - Appli installée sur l'écran d'accueil de l'iPhone : un lien d'e-mail s'ouvre dans Safari, qui ne partage pas la session de l'appli. La confirmation d'adresse marche quand même ; le mot de passe oublié demande de refaire la demande dans Safari. Correction définitive : les modèles d'e-mails de `supabase/emails/` (liens « token_hash »), qui exigent un service d'e-mails à soi.
 
-### Pas encore testé
-- Mot de passe oublié jusqu'au nouveau mot de passe (limite d'e-mails atteinte, à refaire).
-
 ### Reste avant validation de la phase 2
-1. Mot de passe oublié jusqu'au bout, dans Safari (le soir du 11 décembre).
+Rien : tout est testé. Attente de la validation explicite de Nicolas.
 
 ### À décider avant d'ouvrir à d'autres personnes
 - Service d'e-mails (« custom SMTP ») + nom de domaine : sans lui, Supabase n'envoie qu'aux membres du projet et ses modèles restent en anglais. Modèles français prêts dans `supabase/emails/`.
