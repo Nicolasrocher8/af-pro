@@ -3,6 +3,7 @@
  * C'est une aide à l'entraînement, jamais une probabilité de réussite.
  * Une composante sans donnée est « non mesurée » : elle est exclue et les poids restants sont ramenés à 100 %.
  */
+import { valeurAnglais, type NiveauAnglais, type Objectif } from "@/lib/anglais/test";
 import type { StatsAptitude, StatsEpreuve, StatsGlobales, Tentative } from "./calculs";
 
 export type Composante = {
@@ -34,6 +35,8 @@ export const CULTURE_MIN = 10;
 /** Mesures des modules AF Pro (phase 4), déjà filtrées sur leur période. */
 export type Modules = {
   culture?: { bonnes: number; total: number } | null;
+  /** Dernier test de niveau d'AF Pro et objectif choisi par le candidat. */
+  anglais?: { niveau: NiveauAnglais; objectif: Objectif } | null;
 };
 
 /** Stanine 1 → 0, Stanine 9 → 100. */
@@ -96,7 +99,7 @@ export function calculerIndice(
           ? `${global.semainesActives8} semaine${global.semainesActives8 > 1 ? "s" : ""} sur les 8 dernières avec au moins une tentative.`
           : "Aucune tentative importée.",
     },
-    { id: "anglais", nom: "Anglais", poids: 10, valeur: null, detail: "Mesuré par le module d'anglais (phase 4)." },
+    anglais(modules.anglais ?? null),
     culture(modules.culture ?? null),
   ];
 
@@ -120,5 +123,15 @@ function culture(q: { bonnes: number; total: number } | null): Composante {
     ...base,
     valeur: arrondi((q.bonnes / q.total) * 100),
     detail: `${q.bonnes} bonne${q.bonnes > 1 ? "s" : ""} réponse${q.bonnes > 1 ? "s" : ""} sur ${q.total} aux quiz des ${CULTURE_JOURS} derniers jours.`,
+  };
+}
+
+function anglais(a: { niveau: NiveauAnglais; objectif: Objectif } | null): Composante {
+  const base = { id: "anglais" as const, nom: "Anglais", poids: 10 };
+  if (!a) return { ...base, valeur: null, detail: "Passe le test de niveau dans Anglais pour la mesurer." };
+  return {
+    ...base,
+    valeur: valeurAnglais(a.niveau, a.objectif),
+    detail: `Niveau estimé ${a.niveau === "A2" ? "A2 ou moins" : a.niveau} au dernier test d'AF Pro (estimation, pas une certification), rapporté à ton objectif ${a.objectif}.`,
   };
 }

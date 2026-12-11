@@ -2,6 +2,7 @@ import "server-only";
 
 import { getUtilisateur } from "@/lib/supabase/server";
 import { statsGlobales, statsParAptitude, statsParEpreuve, type Tentative } from "./calculs";
+import { bilanAnglais } from "@/lib/anglais/donnees";
 import { bilanQuiz } from "@/lib/contenus/donnees";
 import { calculerIndice } from "./indice";
 
@@ -23,10 +24,11 @@ export async function chargerStats() {
     if (data.length < 1000) break;
   }
 
-  const [referentiel, aptitudes, culture] = await Promise.all([
+  const [referentiel, aptitudes, culture, anglais] = await Promise.all([
     supabase.from("epreuves").select("nom_pilotest, aptitude_id"),
     supabase.from("aptitudes").select("id, nom").order("ordre"),
     bilanQuiz(),
+    bilanAnglais(),
   ]);
   const epreuves = statsParEpreuve(
     tentatives,
@@ -45,7 +47,7 @@ export async function chargerStats() {
     epreuves,
     aptitudes: parAptitude,
     global,
-    indice: calculerIndice(epreuves, parAptitude, global, tentatives, new Date(), { culture }),
+    indice: calculerIndice(epreuves, parAptitude, global, tentatives, new Date(), { culture, anglais }),
     culture,
     aDecouvrir,
   };

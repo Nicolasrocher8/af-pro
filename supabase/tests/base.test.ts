@@ -84,7 +84,7 @@ describe("comptes", () => {
     expect(await echoue(A, "update public.profiles set theme = 'rose' where id = $1", [A])).not.toBeNull();
   });
   it("un visiteur non connecté n'a accès à rien", async () => {
-    for (const table of ["profiles", "epreuves", "aptitudes", "imports", "tentatives", "echeances", "journal", "administrateurs", "analyses", "seances_faites", "contenus", "signalements", "quiz_questions", "quiz_reponses"]) {
+    for (const table of ["profiles", "epreuves", "aptitudes", "imports", "tentatives", "echeances", "journal", "administrateurs", "analyses", "seances_faites", "contenus", "signalements", "quiz_questions", "quiz_reponses", "anglais_tests", "anglais_revisions"]) {
       expect(await echoue(null, `select count(*) n from public.${table}`)).toMatch(/permission denied/);
     }
   });
@@ -245,6 +245,29 @@ describe("quiz", () => {
     expect(await n(ADMIN, "select count(*) n from public.quiz_reponses")).toBe(0);
     expect(await echoue(B, "insert into public.quiz_reponses (question_id, choix, correcte) values ($1, 1, true)", [id])).toMatch(/permission denied/);
     expect(await echoue(null, "select public.repondre_quiz($1, 1)", [id])).not.toBeNull();
+  });
+});
+
+describe("anglais", () => {
+  it("objectif : trois valeurs possibles, chacun le sien", async () => {
+    expect((await en(B, "update public.profiles set objectif_anglais = 'C1' where id = $1 returning id", [B])).rows).toHaveLength(1);
+    expect(await echoue(B, "update public.profiles set objectif_anglais = 'A1' where id = $1", [B])).not.toBeNull();
+  });
+  it("tests de niveau : chacun ajoute et lit les siens, sans modifier", async () => {
+    await en(B, "insert into public.anglais_tests (bonnes, total, niveau) values (15, 24, 'B2')");
+    expect(await echoue(B, "insert into public.anglais_tests (bonnes, total, niveau) values (30, 24, 'C1')")).not.toBeNull();
+    expect(await echoue(B, "insert into public.anglais_tests (user_id, bonnes, total, niveau) values ($1, 1, 24, 'A2')", [ADMIN])).toMatch(/permission denied/);
+    expect(await n(B, "select count(*) n from public.anglais_tests")).toBe(1);
+    expect(await n(ADMIN, "select count(*) n from public.anglais_tests")).toBe(0);
+    expect(await echoue(B, "update public.anglais_tests set niveau = 'C1' where true")).toMatch(/permission denied/);
+  });
+  it("révisions : une ligne par mot, mise à jour possible, invisible des autres", async () => {
+    const ajout = "insert into public.anglais_revisions (carte, boite, prochaine_le) values ('runway', 1, '2026-12-12')";
+    await en(B, ajout);
+    expect(await echoue(B, ajout)).not.toBeNull();
+    expect((await en(B, "update public.anglais_revisions set boite = 2, prochaine_le = '2026-12-14' where carte = 'runway' returning carte")).rows).toHaveLength(1);
+    expect(await echoue(B, "update public.anglais_revisions set boite = 9 where carte = 'runway'")).not.toBeNull();
+    expect(await n(ADMIN, "select count(*) n from public.anglais_revisions")).toBe(0);
   });
 });
 

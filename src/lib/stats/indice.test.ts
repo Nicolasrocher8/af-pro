@@ -79,4 +79,9 @@ describe.skipIf(!existsSync(reel))("export réel", () => {
     expect(i.partMesuree).toBe(10);
     expect(i.valeur).toBe(80);
   });
+  it("anglais : niveau estimé rapporté à l'objectif", () => {
+    const i = calculerIndice([], [], statsGlobales([], [], MAINTENANT), [], MAINTENANT, { anglais: { niveau: "B1", objectif: "C1" } });
+    expect(i.composantes.find((c) => c.id === "anglais")?.valeur).toBe(50);
+    expect(i.partMesuree).toBe(10);
+  });
 });

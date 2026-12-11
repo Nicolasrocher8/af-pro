@@ -100,7 +100,18 @@ Plan : 4a socle des contenus · 4b cours PSY0, PSY1, PSY2 · 4c culture aéronau
 - 39 questions rattachées aux fiches ; posées seulement si la fiche est publiée. La bonne réponse reste en base : la fonction `repondre_quiz` corrige (300 réponses par jour au plus).
 - Indice : composante « Culture aéronautique » = taux de réussite des 60 derniers jours, à partir de 10 réponses.
 - Moins que prévu (environ 10 fiches et 60 questions annoncées) : seulement ce qui a pu être vérifié.
-- **En attente : relecture de Nicolas, publication, essai du quiz** (pas essayé en vrai : il aurait enregistré des réponses sur le compte de Nicolas).
+- Relues et publiées par Nicolas le 11 décembre 2026 ; quiz essayé sur iPhone : ça marche.
+
+### 4d Anglais gratuit - fait le 11 décembre 2026 (0009)
+- Test de niveau : 24 questions (grammaire, vocabulaire), 6 par niveau de A2 à C1, corrigées côté serveur ; niveau estimé par paliers (4 sur 6). Estimation N4, pas une certification ; ne mesure ni l'écoute ni l'oral.
+- Objectif choisi par le candidat (B1, B2 ou C1 ; B2 par défaut) : Air France ne publie pas de niveau attendu.
+- Vocabulaire : 48 mots aéronautiques, révisions espacées (6 boîtes : 1, 2, 4, 8, 16, 32 jours), 10 nouveaux mots par jour au plus.
+- Écoute : 4 textes fictifs lus par la voix anglaise de l'appareil (gratuite), 3 questions chacun.
+- Oral : 6 mises en situation d'entretien, réponse modèle, auto-évaluation ; dictée du clavier possible ; rien n'est enregistré.
+- Indice : composante « Anglais » = dernier niveau estimé rapporté à l'objectif (plafonnée à 100).
+- Conversation avec une IA : éteinte (payante, accord de Nicolas nécessaire).
+- Export RGPD et page Confidentialité à jour.
+- **En attente : essai sur iPhone par Nicolas, puis validation de la phase 4.**
 
 ## Phases suivantes
 5. Commercialisation · 6. Tests et lancement.
