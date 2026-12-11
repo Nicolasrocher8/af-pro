@@ -31,12 +31,20 @@ Décisions : nom AF Pro gardé ; direction B « Carnet » + jauge Stanine de A ;
 - Ajout : bouton « Se déconnecter » dans le profil (il manquait sur iPhone, la colonne de gauche n'existant qu'en format ordinateur).
 - Lien d'e-mail ouvert dans un autre navigateur (Mail › Safari) : l'adresse est quand même confirmée et l'appli le dit ; pour un nouveau mot de passe, elle explique de refaire la demande dans le bon navigateur.
 
+### Mise en ligne (11 décembre 2026)
+- Vercel, offre Hobby gratuite (équipe « AF Pro », accès GitHub limité au dépôt af-pro), serveur à Paris (`vercel.json`, cdg1). Adresse : https://af-pro-three.vercel.app
+- Clés Supabase saisies par Nicolas dans Vercel ; l'adresse du site pour les e-mails est déduite de Vercel. Supabase : Site URL = l'adresse Vercel, Redirect URLs = Vercel + localhost:3100.
+- Vérifié : renvoi vers la connexion, API refusée sans session (401), en-têtes de sécurité, manifeste et icônes ; Nicolas connecté depuis son iPhone et appli ajoutée à l'écran d'accueil.
+- ⚠️ L'offre Hobby de Vercel est réservée aux projets non commerciaux : passer en Pro (20 $/mois) avant d'encaisser quoi que ce soit (phase 5), avec l'accord de Nicolas.
+
+### Limite connue
+- Appli installée sur l'écran d'accueil de l'iPhone : un lien d'e-mail s'ouvre dans Safari, qui ne partage pas la session de l'appli. La confirmation d'adresse marche quand même ; le mot de passe oublié demande de refaire la demande dans Safari. Correction définitive : les modèles d'e-mails de `supabase/emails/` (liens « token_hash »), qui exigent un service d'e-mails à soi.
+
 ### Pas encore testé
 - Mot de passe oublié jusqu'au nouveau mot de passe (limite d'e-mails atteinte, à refaire).
 
 ### Reste avant validation de la phase 2
-1. Essais restants ci-dessus.
-2. Hébergement (Vercel recommandé) : compte créé par Nicolas, avec son accord sur l'offre.
+1. Mot de passe oublié jusqu'au bout, dans Safari (le soir du 11 décembre).
 
 ### À décider avant d'ouvrir à d'autres personnes
 - Service d'e-mails (« custom SMTP ») + nom de domaine : sans lui, Supabase n'envoie qu'aux membres du projet et ses modèles restent en anglais. Modèles français prêts dans `supabase/emails/`.
