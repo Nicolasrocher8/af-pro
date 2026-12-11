@@ -48,7 +48,11 @@ export const fr = {
     erreurEmail: "Adresse e-mail invalide.",
     erreurMotDePasse: "Le mot de passe doit faire 8 caractères au moins.",
     erreurGenerique: "Une erreur est survenue. Réessaie dans un instant.",
-    erreurLien: "Ce lien est invalide ou a expiré. Demande un nouveau lien.",
+    erreurLien:
+      "Ce lien n'a pas pu être utilisé dans ce navigateur, ou il a expiré. Si tu confirmais ton adresse, elle l'est peut-être déjà : essaie de te connecter. Sinon, demande un nouveau lien.",
+    adresseConfirmee: "Ton adresse est confirmée. Connecte-toi pour commencer.",
+    erreurNavigateur:
+      "Ce lien a été ouvert dans un autre navigateur que celui de ta demande. Refais la demande ici, puis ouvre le nouvel e-mail dans ce même navigateur.",
     consentement: "En créant un compte, tu acceptes les conditions d'utilisation et la politique de confidentialité.",
   },
   aVenir: {

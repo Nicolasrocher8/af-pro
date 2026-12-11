@@ -19,14 +19,20 @@ Décisions : nom AF Pro gardé ; direction B « Carnet » + jauge Stanine de A ;
   **Administration** réservée aux admins : référentiel des épreuves et journal.
 - 33 tests automatiques, vérification des types, lint et construction : tout passe.
 
+### Branchement Supabase (11 décembre 2026)
+- Projet `af-pro` créé par Nicolas dans une organisation Supabase à part (« AF Pro », offre Free, quotas séparés de NOVA), région UE ; script `0001_socle.sql` exécuté ; adresses de connexion réglées sur `http://localhost:3100`.
+- **Vérifié sur l'aperçu** : inscription, e-mail de confirmation reçu, connexion de Nicolas, accès au carnet, page protégée renvoyée vers la connexion, affichage iPhone clair et sombre.
+- Lien d'e-mail ouvert dans un autre navigateur (Mail › Safari) : l'adresse est quand même confirmée et l'appli le dit ; pour un nouveau mot de passe, elle explique de refaire la demande dans le bon navigateur.
+
 ### Pas encore testé
-- Tout ce qui demande un vrai projet Supabase (inscription, e-mails, connexion, profil, export, admin) : à faire dès que Nicolas a branché Supabase (`docs/mise-en-place-supabase.md`).
-- Aperçu visuel dans le navigateur : à faire.
+- Mot de passe oublié de bout en bout, profil (enregistrement, export, suppression), administration.
 
 ### Reste avant validation de la phase 2
-1. Nicolas crée le projet Supabase (UE) et remplit `.env.local`.
-2. Essai complet des comptes sur l'aperçu.
-3. Hébergement (Vercel recommandé) : compte créé par Nicolas, avec son accord sur l'offre.
+1. Essais restants ci-dessus.
+2. Hébergement (Vercel recommandé) : compte créé par Nicolas, avec son accord sur l'offre.
+
+### À décider avant d'ouvrir à d'autres personnes
+- Service d'e-mails (« custom SMTP ») + nom de domaine : sans lui, Supabase n'envoie qu'aux membres du projet et ses modèles restent en anglais. Modèles français prêts dans `supabase/emails/`.
 
 ## Phases suivantes
 3. Fonctionnalités principales (import dans l'appli, statistiques, analyse IA, indice, programme, compte à rebours) · 4. Modules pédagogiques · 5. Commercialisation · 6. Tests et lancement.

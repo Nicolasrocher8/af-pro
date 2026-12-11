@@ -16,12 +16,13 @@ const ERREURS: Record<string, string> = {
 };
 
 export default async function Connexion({ searchParams }: PageProps<"/connexion">) {
-  const { erreur } = await searchParams;
+  const { erreur, info } = await searchParams;
   const { google } = await fournisseursActifs();
   return (
     <section className="flex flex-col gap-6">
       <h1 className="font-serif text-3xl font-medium">{t.comptes.connexionTitre}</h1>
       {typeof erreur === "string" && ERREURS[erreur] ? <Message type="erreur">{ERREURS[erreur]}</Message> : null}
+      {info === "confirmee" ? <Message>{t.comptes.adresseConfirmee}</Message> : null}
       {google ? (
         <>
           <form action={continuerAvecGoogle}>
