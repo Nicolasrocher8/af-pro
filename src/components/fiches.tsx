@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { fichesDe } from "@/lib/contenus/donnees";
 import type { Rubrique } from "@/lib/contenus/fiche";
+import { BadgePremium } from "./premium";
 
 const NOM_NIVEAU = { N1: "officiel", N2: "témoignage", N3: "consensus", N4: "méthode AF Pro" } as const;
 
@@ -18,6 +19,7 @@ export async function ListeFiches({ rubrique }: { rubrique: Rubrique }) {
               <span className="font-mono text-xs text-doux">
                 {f.niveau_fiabilite} · {NOM_NIVEAU[f.niveau_fiabilite]}
               </span>
+              {f.premium ? <BadgePremium /> : null}
               {f.publie ? null : <span className="text-xs font-semibold tracking-wider text-ocre uppercase">Brouillon</span>}
             </span>
             {f.resume ? <span className="text-sm text-doux">{f.resume}</span> : null}

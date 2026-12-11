@@ -3,7 +3,19 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseConfigured, supabaseKey, supabaseUrl } from "@/lib/supabase/config";
 
 // Pages accessibles sans être connecté.
-const PAGES_PUBLIQUES = ["/connexion", "/inscription", "/mot-de-passe-oublie", "/auth", "/confidentialite", "/conditions"];
+const PAGES_PUBLIQUES = [
+  "/connexion",
+  "/inscription",
+  "/mot-de-passe-oublie",
+  "/auth",
+  "/confidentialite",
+  "/conditions",
+  "/decouvrir",
+  "/tarifs",
+  "/mentions-legales",
+  "/conditions-de-vente",
+  "/api/stripe/webhook", // appelée par Stripe, protégée par sa signature
+];
 
 const estPublique = (chemin: string) => PAGES_PUBLIQUES.some((p) => chemin === p || chemin.startsWith(p + "/"));
 
@@ -34,7 +46,13 @@ export async function proxy(request: NextRequest) {
   const connecte = Boolean(data?.claims?.sub);
   const chemin = request.nextUrl.pathname;
 
-  if (!connecte && chemin.startsWith("/api/")) {
+  if (!connecte && chemin === "/") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/decouvrir";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+  if (!connecte && chemin.startsWith("/api/") && !estPublique(chemin)) {
     return NextResponse.json({ erreur: "Connexion requise." }, { status: 401 });
   }
   if (!connecte && !estPublique(chemin)) {

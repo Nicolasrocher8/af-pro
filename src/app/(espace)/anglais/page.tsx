@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BadgePremium } from "@/components/premium";
 import { Bouton, Fiabilite } from "@/components/ui";
 import { sessionDuJour, type Revision } from "@/lib/anglais/vocabulaire";
 import { jourParis } from "@/lib/programme/programme";
@@ -23,10 +24,10 @@ export default async function Anglais() {
   const aRevoir = session.dues.length;
 
   const cartes = [
-    ["/anglais/test", "Test de niveau", test.data ? "Repasser le test (24 questions, environ 10 minutes)" : "24 questions, environ 10 minutes"],
-    ["/anglais/vocabulaire", "Vocabulaire aéronautique", aRevoir ? `${aRevoir} mot${aRevoir > 1 ? "s" : ""} à revoir aujourd'hui` : `${session.apprises} mot${session.apprises > 1 ? "s" : ""} bien retenu${session.apprises > 1 ? "s" : ""}`],
-    ["/anglais/ecoute", "Compréhension orale", "Annonces et témoignages lus à voix haute, avec questions"],
-    ["/anglais/oral", "Expression orale", "Mises en situation, réponse modèle et auto-évaluation"],
+    ["/anglais/test", "Test de niveau", test.data ? "Repasser le test (24 questions, environ 10 minutes)" : "24 questions, environ 10 minutes", false],
+    ["/anglais/vocabulaire", "Vocabulaire aéronautique", aRevoir ? `${aRevoir} mot${aRevoir > 1 ? "s" : ""} à revoir aujourd'hui` : `${session.apprises} mot${session.apprises > 1 ? "s" : ""} bien retenu${session.apprises > 1 ? "s" : ""}`, true],
+    ["/anglais/ecoute", "Compréhension orale", "Annonces et témoignages lus à voix haute, avec questions", true],
+    ["/anglais/oral", "Expression orale", "Mises en situation, réponse modèle et auto-évaluation", true],
   ] as const;
 
   return (
@@ -82,10 +83,13 @@ export default async function Anglais() {
       </section>
 
       <ul className="grid gap-3 sm:grid-cols-2">
-        {cartes.map(([href, titre, texte]) => (
+        {cartes.map(([href, titre, texte, premium]) => (
           <li key={href}>
             <Link href={href} className="flex h-full flex-col gap-1 rounded-lg border border-filet bg-carte p-4 hover:border-encre">
-              <span className="font-serif text-lg font-medium">{titre}</span>
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="font-serif text-lg font-medium">{titre}</span>
+                {premium ? <BadgePremium /> : null}
+              </span>
               <span className="text-sm text-doux">{texte}</span>
             </Link>
           </li>

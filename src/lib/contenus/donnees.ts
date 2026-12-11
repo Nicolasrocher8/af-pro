@@ -4,7 +4,8 @@ import { getUtilisateur } from "@/lib/supabase/server";
 import { CULTURE_JOURS } from "@/lib/stats/indice";
 import type { Fiche, Rubrique } from "./fiche";
 
-const COLONNES = "id, slug, rubrique, titre, resume, corps, aptitude_id, niveau_fiabilite, sources, ordre, publie, publie_le, verifie_le";
+// Le texte (corps) n'est jamais lu directement : la fonction texte_fiche vérifie l'accès Premium.
+const COLONNES = "id, slug, rubrique, titre, resume, aptitude_id, niveau_fiabilite, sources, ordre, publie, premium, publie_le, verifie_le";
 
 /** Fiches d'une rubrique : publiées pour tous, brouillons en plus pour un administrateur (règles RLS). */
 export async function fichesDe(rubrique: Rubrique) {
@@ -12,14 +13,24 @@ export async function fichesDe(rubrique: Rubrique) {
   if (!supabase || !user) return [];
   const { data, error } = await supabase.from("contenus").select(COLONNES).eq("rubrique", rubrique).order("ordre").order("titre");
   if (error) console.error("fichesDe", { code: error.code, message: error.message });
-  return (data ?? []) as Fiche[];
+  return (data ?? []) as Omit<Fiche, "corps">[];
 }
 
 export async function ficheParSlug(slug: string) {
   const { supabase, user } = await getUtilisateur();
   if (!supabase || !user || !/^[a-z0-9-]{2,80}$/.test(slug)) return null;
   const { data } = await supabase.from("contenus").select(COLONNES).eq("slug", slug).maybeSingle();
-  return (data as Fiche | null) ?? null;
+  if (!data) return null;
+  return { ...(data as Omit<Fiche, "corps">), corps: await texteFiche(data.id) };
+}
+
+/** Texte d'une fiche, ou null si elle est Premium et que le candidat n'y a pas accès. */
+export async function texteFiche(id: string) {
+  const { supabase } = await getUtilisateur();
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc("texte_fiche", { p_id: id });
+  if (error) console.error("texteFiche", { code: error.code, message: error.message });
+  return typeof data === "string" ? data : null;
 }
 
 export async function estAdmin() {

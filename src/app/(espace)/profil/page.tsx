@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
+import { Message } from "@/components/ui";
 import { textes } from "@/i18n";
 import { getUtilisateur } from "@/lib/supabase/server";
 import { seDeconnecter } from "../../(compte)/actions";
+import { SectionAbonnement } from "./abonnement";
 import { FormulaireProfil, FormulaireSuppression } from "./formulaires";
 
 const t = textes();
 
 export const metadata: Metadata = { title: t.nav.profil };
 
-export default async function Profil() {
+export default async function Profil({ searchParams }: { searchParams: Promise<{ portail?: string }> }) {
+  const { portail } = await searchParams;
   const { supabase, user } = await getUtilisateur();
   if (!supabase || !user) {
     return <h1 className="font-serif text-3xl font-medium">{t.profil.titre}</h1>;
@@ -21,6 +24,10 @@ export default async function Profil() {
         <p className="text-sm text-doux">{user.email}</p>
       </header>
       <FormulaireProfil profil={profil ?? { prenom: null, profil_candidat: null, theme: "systeme" }} />
+      <SectionAbonnement />
+      {portail === "indisponible" ? (
+        <Message type="erreur">La page de gestion de l&apos;abonnement n&apos;a pas pu s&apos;ouvrir. Réessaie dans un instant.</Message>
+      ) : null}
       <form action={seDeconnecter} className="border-t border-filet pt-6">
         <button type="submit" className="min-h-11 rounded-full border border-encre px-5 text-sm font-semibold hover:bg-surligneur">
           {t.comptes.deconnexion}

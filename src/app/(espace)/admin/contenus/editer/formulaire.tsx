@@ -70,7 +70,7 @@ export function FormulaireFiche({ fiche, aptitudes }: { fiche: Fiche | null; apt
       <Champ id="resume" name="resume" label="Résumé (facultatif)" maxLength={300} defaultValue={fiche?.resume} />
       <div className="flex flex-col gap-1.5">
         <Etiquette pour="corps">Texte</Etiquette>
-        <textarea id="corps" name="corps" required rows={18} maxLength={30000} className={styleZone} defaultValue={fiche?.corps} />
+        <textarea id="corps" name="corps" required rows={18} maxLength={30000} className={styleZone} defaultValue={fiche?.corps ?? ""} />
         <p className="text-xs leading-5 text-doux">
           ## titre · ### sous-titre · - puce · 1. étape · &gt; encadré · **gras** · [texte](https://lien)
         </p>
@@ -94,6 +94,10 @@ export function FormulaireFiche({ fiche, aptitudes }: { fiche: Fiche | null; apt
       <label className="flex items-center gap-3 text-base">
         <input type="checkbox" name="publie" defaultChecked={fiche?.publie ?? false} className="size-5 accent-[var(--vert)]" />
         Publiée (visible des candidats)
+      </label>
+      <label className="flex items-center gap-3 text-base">
+        <input type="checkbox" name="premium" defaultChecked={fiche?.premium ?? false} className="size-5 accent-[var(--vert)]" />
+        Premium (titre et résumé visibles de tous, texte réservé aux abonnés)
       </label>
       <Bouton type="submit" disabled={enCours}>
         Enregistrer

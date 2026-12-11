@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TexteRiche } from "@/components/texte-riche";
+import { BadgePremium, InvitationPremium } from "@/components/premium";
 import { Fiabilite } from "@/components/ui";
 import { estAdmin, ficheParSlug } from "@/lib/contenus/donnees";
 import { RUBRIQUES } from "@/lib/contenus/fiche";
@@ -35,11 +36,19 @@ export default async function PageFiche({ params }: { params: Promise<{ slug: st
           {RUBRIQUES[fiche.rubrique]}
         </Link>
         <h1 className="font-serif text-3xl font-medium leading-tight sm:text-4xl">{fiche.titre}</h1>
+        {fiche.premium ? <BadgePremium /> : null}
         {fiche.publie ? null : <p className="text-xs font-semibold tracking-wider text-ocre uppercase">Brouillon : visible des administrateurs seulement</p>}
         <Fiabilite niveau={fiche.niveau_fiabilite}>{EXPLICATION[fiche.niveau_fiabilite]}</Fiabilite>
       </header>
 
-      <TexteRiche corps={fiche.corps} />
+      {fiche.corps !== null ? (
+        <TexteRiche corps={fiche.corps} />
+      ) : (
+        <>
+          {fiche.resume ? <p className="max-w-prose text-base leading-7">{fiche.resume}</p> : null}
+          <InvitationPremium>Cette fiche fait partie de Premium.</InvitationPremium>
+        </>
+      )}
 
       {fiche.aptitude_id ? (
         <p className="text-sm">

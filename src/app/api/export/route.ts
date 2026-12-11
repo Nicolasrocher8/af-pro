@@ -7,7 +7,7 @@ export async function GET() {
   const { supabase, user } = await getUtilisateur();
   if (!supabase || !user) return NextResponse.json({ erreur: "Connexion requise." }, { status: 401 });
 
-  const [profil, imports, tentatives, echeances, analyses, seances, signalements, quiz, testsAnglais, revisions] = await Promise.all([
+  const [profil, imports, tentatives, echeances, analyses, seances, signalements, quiz, testsAnglais, revisions, abonnement] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
     supabase.from("imports").select("*").order("created_at"),
     supabase.from("tentatives").select("*").order("faite_le"),
@@ -18,8 +18,9 @@ export async function GET() {
     supabase.from("quiz_reponses").select("*").order("repondu_le").limit(100000),
     supabase.from("anglais_tests").select("*").order("fait_le"),
     supabase.from("anglais_revisions").select("*").order("carte"),
+    supabase.from("abonnements").select("*").eq("user_id", user.id).maybeSingle(),
   ]);
-  const erreur = profil.error ?? imports.error ?? tentatives.error ?? echeances.error ?? analyses.error ?? seances.error ?? signalements.error ?? quiz.error ?? testsAnglais.error ?? revisions.error;
+  const erreur = profil.error ?? imports.error ?? tentatives.error ?? echeances.error ?? analyses.error ?? seances.error ?? signalements.error ?? quiz.error ?? testsAnglais.error ?? revisions.error ?? abonnement.error;
   if (erreur) return NextResponse.json({ erreur: "Export impossible pour le moment." }, { status: 500 });
 
   const contenu = {
@@ -35,6 +36,7 @@ export async function GET() {
     reponses_quiz: quiz.data,
     tests_anglais: testsAnglais.data,
     revisions_anglais: revisions.data,
+    abonnement: abonnement.data,
   };
   return new NextResponse(JSON.stringify(contenu, null, 2), {
     headers: {

@@ -49,14 +49,14 @@ const lue = (epreuve: string, scorePct: number, stanine: number, faiteLe: string
 beforeAll(async () => {
   db = new PGlite();
   await db.exec(`
-    create role anon nologin; create role authenticated nologin;
+    create role anon nologin; create role authenticated nologin; create role service_role nologin;
     create schema auth;
     create table auth.users (id uuid primary key, email text, created_at timestamptz not null default now());
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('request.jwt.claims', true)::jsonb ->> 'sub', '')::uuid $$;
     grant usage on schema auth to anon, authenticated;
     grant execute on function auth.uid() to anon, authenticated;
-    grant usage on schema public to anon, authenticated;
+    grant usage on schema public to anon, authenticated, service_role;
     -- Comme un projet Supabase récent : aucun droit d'office sur les tables ni sur les fonctions.
     alter default privileges in schema public revoke execute on functions from public;
   `);
@@ -84,7 +84,7 @@ describe("comptes", () => {
     expect(await echoue(A, "update public.profiles set theme = 'rose' where id = $1", [A])).not.toBeNull();
   });
   it("un visiteur non connecté n'a accès à rien", async () => {
-    for (const table of ["profiles", "epreuves", "aptitudes", "imports", "tentatives", "echeances", "journal", "administrateurs", "analyses", "seances_faites", "contenus", "signalements", "quiz_questions", "quiz_reponses", "anglais_tests", "anglais_revisions"]) {
+    for (const table of ["profiles", "epreuves", "aptitudes", "imports", "tentatives", "echeances", "journal", "administrateurs", "analyses", "seances_faites", "contenus", "signalements", "quiz_questions", "quiz_reponses", "anglais_tests", "anglais_revisions", "abonnements"]) {
       expect(await echoue(null, `select count(*) n from public.${table}`)).toMatch(/permission denied/);
     }
   });
@@ -233,7 +233,7 @@ describe("quiz", () => {
     expect(await echoue(B, "select public.repondre_quiz($1, 1)", [id])).toMatch(/introuvable/);
   });
   it("répondre enregistre la réponse et renvoie la correction", async () => {
-    await db.exec("update public.contenus set publie = true where slug = 'culture-atmosphere-standard'");
+    await db.exec("update public.contenus set publie = true, premium = false where slug = 'culture-atmosphere-standard'");
     expect(await n(B, "select count(*) n from public.quiz_questions")).toBe(5);
     const id = (await db.query<{ id: string }>("select id from public.quiz_questions where cle = 'isa-1'")).rows[0].id;
     const r = (await en(B, "select public.repondre_quiz($1, 1) r", [id])).rows[0].r as { correcte: boolean; bonne: number };
@@ -262,12 +262,79 @@ describe("anglais", () => {
     expect(await echoue(B, "update public.anglais_tests set niveau = 'C1' where true")).toMatch(/permission denied/);
   });
   it("révisions : une ligne par mot, mise à jour possible, invisible des autres", async () => {
+    await db.exec(`insert into public.abonnements (user_id, statut) values ('${B}', 'active') on conflict (user_id) do update set statut = 'active'`);
     const ajout = "insert into public.anglais_revisions (carte, boite, prochaine_le) values ('runway', 1, '2026-12-12')";
     await en(B, ajout);
     expect(await echoue(B, ajout)).not.toBeNull();
     expect((await en(B, "update public.anglais_revisions set boite = 2, prochaine_le = '2026-12-14' where carte = 'runway' returning carte")).rows).toHaveLength(1);
     expect(await echoue(B, "update public.anglais_revisions set boite = 9 where carte = 'runway'")).not.toBeNull();
     expect(await n(ADMIN, "select count(*) n from public.anglais_revisions")).toBe(0);
+  });
+});
+
+describe("premium", () => {
+  const stripe = async (sql: string, params: unknown[] = []) => {
+    await db.exec(`reset role; select set_config('request.jwt.claims', '{"role":"service_role"}', false); set role service_role;`);
+    try {
+      return await db.query(sql, params);
+    } finally {
+      await db.exec("reset role;");
+    }
+  };
+  const premium = async (uid: string) => (await en(uid, "select public.est_premium() p")).rows[0].p;
+
+  it("personne ne modifie son abonnement soi-même", async () => {
+    expect(await premium(A)).toBe(false);
+    expect(await echoue(A, "insert into public.abonnements (user_id, statut) values ($1, 'active')", [A])).toMatch(/permission denied/);
+    expect(await echoue(A, "select public.enregistrer_abonnement_stripe($1, null, null, 'active', null, null, false)", [A])).toMatch(/permission denied/);
+    expect(await n(A, "select count(*) n from public.abonnements")).toBe(0);
+  });
+  it("Stripe : essai et actif ouvrent Premium ; résilié ou période passée le ferment", async () => {
+    const ecrire = (statut: string, fin: string) =>
+      stripe("select public.enregistrer_abonnement_stripe($1, 'cus_A1', 'sub_A1', $2, 'mensuel', $3, false)", [A, statut, fin]);
+    await ecrire("trialing", "2099-01-01");
+    expect(await premium(A)).toBe(true);
+    await ecrire("active", "2000-01-01");
+    expect(await premium(A)).toBe(false);
+    await ecrire("canceled", "2099-01-01");
+    expect(await premium(A)).toBe(false);
+    expect((await stripe("select public.compte_du_client_stripe('cus_A1') u")).rows[0]).toEqual({ u: A });
+    expect(await n(A, "select count(*) n from public.abonnements")).toBe(1);
+    expect(await n(B, "select count(*) n from public.abonnements where user_id = $1", [A])).toBe(0);
+    expect(await reel("select count(*) n from public.journal where action = 'abonnement_stripe'")).toBe(3);
+  });
+  it("Premium offert : administrateur seulement, un an au plus", async () => {
+    expect(await echoue(A, "select public.offrir_premium('a@test', current_date + 30)")).toMatch(/administrateurs/);
+    expect(await echoue(ADMIN, "select public.offrir_premium('a@test', current_date + 400)")).toMatch(/un an/);
+    expect((await en(ADMIN, "select public.offrir_premium('inconnu@test', current_date + 30) r")).rows[0].r).toBe(false);
+    expect((await en(ADMIN, "select public.offrir_premium(' A@test ', current_date + 30) r")).rows[0].r).toBe(true);
+    expect(await premium(A)).toBe(true);
+    expect(await n(ADMIN, "select count(*) n from public.liste_premium()")).toBeGreaterThanOrEqual(1);
+    expect(await echoue(A, "select * from public.liste_premium()")).toMatch(/administrateurs/);
+    await en(ADMIN, "select public.offrir_premium('a@test', null)");
+    expect(await premium(A)).toBe(false);
+  });
+  it("fiches Premium : titre visible, texte réservé", async () => {
+    await db.exec("update public.contenus set publie = true where slug in ('psy0-deroule', 'methode-vision-spatiale')");
+    const id = async (slug: string) => (await db.query<{ id: string }>("select id from public.contenus where slug = $1", [slug])).rows[0].id;
+    const [gratuite, payante] = [await id("psy0-deroule"), await id("methode-vision-spatiale")];
+    expect(await echoue(A, "select corps from public.contenus limit 1")).toMatch(/permission denied/);
+    expect(await n(A, "select count(*) n from public.contenus where id = $1 and premium", [payante])).toBe(1);
+    const texte = async (uid: string, fiche: string) => (await en(uid, "select public.texte_fiche($1) t", [fiche])).rows[0].t;
+    expect(await texte(A, gratuite)).toBeTruthy();
+    expect(await texte(A, payante)).toBeNull();
+    expect(await texte(ADMIN, payante)).toBeTruthy();
+    await en(ADMIN, "select public.offrir_premium('a@test', current_date)");
+    expect(await texte(A, payante)).toBeTruthy();
+    await en(ADMIN, "select public.offrir_premium('a@test', null)");
+  });
+  it("quiz et vocabulaire Premium fermés sans abonnement", async () => {
+    await db.exec("update public.contenus set publie = true where slug = 'culture-pionniers'");
+    expect(await n(A, "select count(*) n from public.quiz_questions q join public.contenus c on c.id = q.contenu_id where c.slug = 'culture-pionniers'")).toBe(0);
+    const q = (await db.query<{ id: string }>("select id from public.quiz_questions where cle = 'pionniers-1'")).rows[0].id;
+    expect(await echoue(A, "select public.repondre_quiz($1, 0)", [q])).toMatch(/introuvable/);
+    expect(await echoue(A, "insert into public.anglais_revisions (carte, boite, prochaine_le) values ('runway', 1, '2026-12-12')")).not.toBeNull();
+    expect(await n(ADMIN, "select count(*) n from public.quiz_questions q join public.contenus c on c.id = q.contenu_id where c.slug = 'culture-pionniers'")).toBe(4);
   });
 });
 

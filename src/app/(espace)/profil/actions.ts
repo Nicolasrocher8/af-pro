@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { textes } from "@/i18n";
 import { getUtilisateur } from "@/lib/supabase/server";
+import { stripe, stripeConfigure } from "@/lib/stripe/serveur";
 
 const t = textes();
 
@@ -38,6 +39,20 @@ export async function supprimerCompte(_: EtatProfil, f: FormData): Promise<EtatP
   if (String(f.get("confirmation") ?? "").trim() !== "SUPPRIMER") return { erreur: t.profil.suppressionRefusee };
   const { supabase, user } = await getUtilisateur();
   if (!supabase || !user) return { erreur: t.comptes.nonConfigure };
+  // Un abonnement en cours est arrêté chez Stripe avant la suppression, pour qu'aucun prélèvement ne continue.
+  const { data: a } = await supabase.from("abonnements").select("stripe_abonnement, statut").eq("user_id", user.id).maybeSingle();
+  if (a?.stripe_abonnement && a.statut !== "canceled" && a.statut !== "incomplete_expired") {
+    if (!stripeConfigure()) return { erreur: "Résilie d'abord ton abonnement, puis supprime ton compte." };
+    try {
+      await stripe().subscriptions.cancel(a.stripe_abonnement);
+    } catch (e) {
+      const code = (e as { code?: string }).code;
+      if (code !== "resource_missing") {
+        console.error("supprimerCompte : résiliation", (e as Error).message);
+        return { erreur: "L'abonnement n'a pas pu être résilié. Réessaie, ou résilie-le depuis « Gérer mon abonnement »." };
+      }
+    }
+  }
   const { error } = await supabase.rpc("supprimer_mon_compte");
   if (error) return { erreur: t.comptes.erreurGenerique };
   await supabase.auth.signOut();

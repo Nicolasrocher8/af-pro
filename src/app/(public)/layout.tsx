@@ -1,0 +1,53 @@
+import Link from "next/link";
+import { Logo } from "@/components/ui";
+import { textes } from "@/i18n";
+import { getUtilisateur } from "@/lib/supabase/server";
+
+const t = textes();
+
+// Pages publiques : présentation, tarifs et pages juridiques. Aucun compte à rebours, aucune pression.
+export default async function LayoutPublic({ children }: { children: React.ReactNode }) {
+  const { user } = await getUtilisateur();
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-10 px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-10 md:px-8">
+      <header className="flex items-center justify-between gap-4">
+        <Link href={user ? "/" : "/decouvrir"} className="flex items-center gap-2.5">
+          <Logo taille={28} />
+          <span className="font-serif text-xl font-medium">{t.appli.nom}</span>
+        </Link>
+        <nav className="flex items-center gap-4 text-sm">
+          <Link href="/tarifs" className="underline-offset-2 hover:underline">
+            Tarifs
+          </Link>
+          {user ? (
+            <Link href="/" className="rounded-full border border-encre px-4 py-2 font-semibold">
+              Mon carnet
+            </Link>
+          ) : (
+            <Link href="/connexion" className="rounded-full border border-encre px-4 py-2 font-semibold">
+              Connexion
+            </Link>
+          )}
+        </nav>
+      </header>
+      <main className="flex flex-1 flex-col gap-10">{children}</main>
+      <footer className="flex flex-col gap-2 border-t border-filet pt-6 text-xs leading-5 text-doux">
+        <p>{t.appli.nonOfficielle} Elle n&apos;est pas non plus liée à Pilotest.</p>
+        <p className="flex flex-wrap gap-x-4 gap-y-1">
+          <Link href="/mentions-legales" className="underline underline-offset-2">
+            Mentions légales
+          </Link>
+          <Link href="/conditions-de-vente" className="underline underline-offset-2">
+            Conditions de vente
+          </Link>
+          <Link href="/conditions" className="underline underline-offset-2">
+            Conditions d&apos;utilisation
+          </Link>
+          <Link href="/confidentialite" className="underline underline-offset-2">
+            Confidentialité
+          </Link>
+        </p>
+      </footer>
+    </div>
+  );
+}

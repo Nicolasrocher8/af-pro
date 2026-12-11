@@ -115,5 +115,28 @@ Plan : 4a socle des contenus · 4b cours PSY0, PSY1, PSY2 · 4c culture aéronau
 
 **Phase 4 validée par Nicolas le 11 décembre 2026.** Prochaine étape : proposer le plan de la phase 5 (commercialisation) et attendre son accord.
 
+## Phase 5 : commercialisation (plan validé par Nicolas le 11 décembre 2026)
+Principe : tout en mode test Stripe (0 €). Les vrais paiements ne s'allument qu'en phase 6, avec l'accord de Nicolas pour chaque dépense.
+
+### 5a Gratuit et Premium - fait le 11 décembre 2026 (0010)
+- Gratuit : import, résultats, indice, analyse, programme, échéances, fiches N1 des épreuves, test d'anglais, 2 fiches de culture (quatre forces, alphabet OACI) et leur quiz.
+- Premium : fiches N4 (méthode, entretien, stress), toute la culture et le quiz complet, vocabulaire, écoute et oral d'anglais.
+- Contrôlé par la base : le texte d'une fiche (`corps`) n'est plus lisible directement ; `texte_fiche()` le sert aux ayants droit. Quiz et révisions d'anglais filtrés par RLS. Les administrateurs voient tout (relecture).
+- Table `abonnements` écrite seulement par le serveur (fonction `enregistrer_abonnement_stripe`, clé secrète Supabase) ; `est_premium()` : essai, actif ou paiement en relance, ou Premium offert.
+- Administration › Premium : offrir Premium à un testeur jusqu'à une date (un an au plus), journalisé.
+
+### 5b Paiement Stripe (mode test) - écrit le 11 décembre 2026, pas encore essayé
+- Bibliothèque `stripe` 23.3. Prix lus chez Stripe par clé de recherche (`af-pro-mensuel`, `af-pro-annuel`) ; `npm run stripe:prix` les crée (refuse une clé live). Proposé : 9,99 €/mois, 79 €/an.
+- Page de paiement Stripe (Checkout), 7 jours d'essai pour un premier abonnement, case de consentement obligatoire.
+- Webhook `/api/stripe/webhook` (signature vérifiée, abonnement relu chez Stripe) et page `/abonnement/merci` qui enregistre aussitôt.
+- Profil : état de l'abonnement en clair, bouton « Gérer mon abonnement » (portail Stripe : résilier, carte, factures). Suppression du compte : résilie d'abord chez Stripe.
+- **Ta part (Nicolas)** : compte Stripe en mode test, clés `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_SECRET_KEY` dans `.env.local` et Vercel, portail client enregistré dans Stripe, webhook déclaré.
+
+### 5c Pages juridiques - brouillons
+- Mentions légales et conditions de vente avec bandeau « en attente de relecture juridique » ; éléments entre crochets à compléter (éditeur, SIRET, adresse, TVA, rétractation, médiateur). Confidentialité et conditions d'utilisation mises à jour.
+
+### 5d Pages publiques
+- `/decouvrir` (présentation, FAQ ; un visiteur non connecté y arrive), `/tarifs` (prix lus chez Stripe).
+
 ## Phases suivantes
-5. Commercialisation · 6. Tests et lancement.
+6. Tests et lancement (statut pour vendre, relecture juridique, contact Pilotest, Vercel Pro, domaine, e-mails, Stripe en mode réel).

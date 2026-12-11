@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Message } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Conditions d'utilisation" };
@@ -8,8 +9,8 @@ export default function Conditions() {
     <section className="flex flex-col gap-5">
       <h1 className="font-serif text-3xl font-medium">Conditions d&apos;utilisation</h1>
       <Message>
-        Version provisoire. Les conditions complètes (abonnement, essai, résiliation) seront rédigées et relues avant
-        l&apos;ouverture au public.
+        Version provisoire, en attente de relecture juridique. L&apos;abonnement, l&apos;essai et la résiliation sont
+        décrits dans les <Link href="/conditions-de-vente" className="underline underline-offset-2">conditions de vente</Link>.
       </Message>
       <div className="flex flex-col gap-4 font-serif text-base leading-6">
         <p>

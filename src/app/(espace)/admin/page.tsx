@@ -29,6 +29,10 @@ export default async function Admin() {
         <span className="font-serif text-lg font-medium">Contenus</span>
         <span className="text-sm text-doux">Fiches des cours, sources, signalements d&apos;erreur</span>
       </Link>
+      <Link href="/admin/premium" className="flex flex-col gap-1 rounded-lg border border-filet bg-carte p-4 hover:border-encre">
+        <span className="font-serif text-lg font-medium">Premium</span>
+        <span className="text-sm text-doux">Abonnements, Premium offert aux testeurs</span>
+      </Link>
       <section className="flex flex-col gap-3">
         <h2 className="font-serif text-xl font-medium">Épreuves Pilotest et aptitudes</h2>
         <Fiabilite niveau="N4">

@@ -20,12 +20,14 @@ export type Fiche = {
   rubrique: Rubrique;
   titre: string;
   resume: string;
-  corps: string;
+  /** Null quand la fiche est Premium et que le candidat n'y a pas accès. */
+  corps: string | null;
   aptitude_id: string | null;
   niveau_fiabilite: Niveau;
   sources: Source[];
   ordre: number;
   publie: boolean;
+  premium: boolean;
   publie_le: string;
   verifie_le: string;
 };
@@ -87,6 +89,7 @@ export function validerFiche(f: Record<string, string>): { ok: true; valeur: Cha
       sources: s.sources,
       ordre,
       publie: f.publie === "on",
+      premium: f.premium === "on",
       publie_le: f.publie_le,
       verifie_le: f.verifie_le,
     },

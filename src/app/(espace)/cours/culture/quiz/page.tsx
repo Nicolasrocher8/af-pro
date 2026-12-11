@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { InvitationPremium } from "@/components/premium";
 import { tirerAuSort } from "@/lib/contenus/quiz";
+import { accesPremium } from "@/lib/premium/donnees";
 import { getUtilisateur } from "@/lib/supabase/server";
 import { Quiz, type QuestionQuiz } from "./quiz";
 
@@ -8,7 +10,7 @@ export const metadata: Metadata = { title: "Quiz de culture aéronautique" };
 export const dynamic = "force-dynamic";
 
 export default async function PageQuiz() {
-  const { supabase, user } = await getUtilisateur();
+  const [{ supabase, user }, premium] = await Promise.all([getUtilisateur(), accesPremium()]);
   const { data } = supabase && user
     ? await supabase.from("quiz_questions").select("id, enonce, choix, contenus(slug, titre)").limit(1000)
     : { data: null };
@@ -29,6 +31,7 @@ export default async function PageQuiz() {
           source.
         </p>
       </header>
+      {premium ? null : <InvitationPremium>Sans Premium, le quiz porte sur les deux fiches de culture gratuites.</InvitationPremium>}
       {questions.length ? <Quiz questions={questions} /> : <p className="text-sm text-doux">Aucune question disponible pour l&apos;instant.</p>}
     </section>
   );
