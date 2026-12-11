@@ -1,0 +1,32 @@
+# AF Pro - avancement
+
+## Phase 1 : cadrage et directions artistiques - validée le 11 décembre 2026
+Dossier : https://claude.ai/artifact/YJwqmgC8gybkWsaz7ZowPq · Planche : https://claude.ai/artifact/G5UaXZHLXez25jo5KyvvKB
+Décisions : nom AF Pro gardé ; direction B « Carnet » + jauge Stanine de A ; code dans `~/Downloads/af-pro`, dépôt GitHub privé.
+
+## Phase 2 : fondations techniques - construite le 11 décembre 2026, en attente de validation
+
+### Fait et testé
+- Projet Next.js 16 / React 19 / TypeScript / Tailwind 4, en-têtes de sécurité, manifeste et icônes (installable sur l'écran d'accueil).
+- **Lecteur Pilotest CSV** (`src/lib/pilotest/lecteur.ts`) : dates françaises à l'heure de Paris converties en UTC (hiver et été), texte d'origine conservé, lignes illisibles rejetées avec numéro et raison, lignes identiques gardées et signalées, JSON refusé avec explication (aucun export JSON réel examiné).
+  Sur les deux exports réels : 270 puis 289 tentatives, 0 rejet ; au second import, 19 nouvelles et 270 déjà importées.
+- **Base de données** (`supabase/migrations/0001_socle.sql`) : profils, administrateurs, journal des opérations sensibles, aptitudes et épreuves (classement N4 modifiable par l'admin), imports, tentatives (ligne d'origine gardée, impossibles à modifier, aucune écriture directe), échéances avec nature de la date, suppression du compte.
+  Tests sur PostgreSQL en mémoire : chaque compte ne voit que ses données, personne ne se déclare admin, import cumulatif sans doublon, Stanine intacte, suppression complète du compte.
+- **Comptes** : inscription avec e-mail de confirmation, connexion, mot de passe oublié et nouveau mot de passe, déconnexion, Google affiché seulement s'il est activé dans Supabase, pages protégées par `src/proxy.ts`.
+- **Charte Carnet** clair et sombre (suit l'appareil ou le choix du profil), Newsreader + Inter + IBM Plex Mono, logo balise, jauge Stanine, notes de fiabilité.
+- **Espaces** : Carnet, Résultats, Programme, Cours (PSY0, PSY1, PSY2, Culture aéro), Anglais : pages « À venir » qui disent la phase, sans fausse donnée.
+  **Profil** fonctionnel : prénom, situation, apparence, téléchargement de toutes les données (JSON), suppression du compte.
+  **Administration** réservée aux admins : référentiel des épreuves et journal.
+- 33 tests automatiques, vérification des types, lint et construction : tout passe.
+
+### Pas encore testé
+- Tout ce qui demande un vrai projet Supabase (inscription, e-mails, connexion, profil, export, admin) : à faire dès que Nicolas a branché Supabase (`docs/mise-en-place-supabase.md`).
+- Aperçu visuel dans le navigateur : à faire.
+
+### Reste avant validation de la phase 2
+1. Nicolas crée le projet Supabase (UE) et remplit `.env.local`.
+2. Essai complet des comptes sur l'aperçu.
+3. Hébergement (Vercel recommandé) : compte créé par Nicolas, avec son accord sur l'offre.
+
+## Phases suivantes
+3. Fonctionnalités principales (import dans l'appli, statistiques, analyse IA, indice, programme, compte à rebours) · 4. Modules pédagogiques · 5. Commercialisation · 6. Tests et lancement.

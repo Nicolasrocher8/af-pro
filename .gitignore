@@ -1,0 +1,27 @@
+# Secrets : jamais dans le dépôt
+.env
+.env*
+!.env.example
+
+# Dépendances et constructions
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Exports Pilotest réels : données personnelles, jamais dans le dépôt
+donnees-privees/
+
+# Tests de navigateur
+test-results/
+playwright-report/
+
+# Divers
+.DS_Store
+*.log
+.vercel
+.netlify
+supabase/.temp/

@@ -1,0 +1,34 @@
+import { NextResponse } from "next/server";
+import { getUtilisateur } from "@/lib/supabase/server";
+
+// Droit d'accès et de portabilité (RGPD) : toutes les données du candidat, en JSON.
+// Les règles RLS garantissent que chaque requête ne renvoie que ses propres lignes.
+export async function GET() {
+  const { supabase, user } = await getUtilisateur();
+  if (!supabase || !user) return NextResponse.json({ erreur: "Connexion requise." }, { status: 401 });
+
+  const [profil, imports, tentatives, echeances] = await Promise.all([
+    supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+    supabase.from("imports").select("*").order("created_at"),
+    supabase.from("tentatives").select("*").order("faite_le"),
+    supabase.from("echeances").select("*").order("date_cible"),
+  ]);
+  const erreur = profil.error ?? imports.error ?? tentatives.error ?? echeances.error;
+  if (erreur) return NextResponse.json({ erreur: "Export impossible pour le moment." }, { status: 500 });
+
+  const contenu = {
+    exporte_le: new Date().toISOString(),
+    compte: { id: user.id, email: user.email, cree_le: user.created_at },
+    profil: profil.data,
+    imports: imports.data,
+    tentatives: tentatives.data,
+    echeances: echeances.data,
+  };
+  return new NextResponse(JSON.stringify(contenu, null, 2), {
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Disposition": `attachment; filename="af-pro-mes-donnees-${contenu.exporte_le.slice(0, 10)}.json"`,
+      "Cache-Control": "no-store",
+    },
+  });
+}

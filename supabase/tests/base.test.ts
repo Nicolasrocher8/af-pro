@@ -1,0 +1,171 @@
+// Teste les migrations sur un PostgreSQL en mémoire (PGlite), avec une imitation minimale de Supabase.
+import { PGlite } from "@electric-sql/pglite";
+import { readdirSync, readFileSync } from "node:fs";
+import { beforeAll, describe, expect, it } from "vitest";
+
+const dossier = new URL("../migrations/", import.meta.url);
+const migrations = readdirSync(dossier).filter((f) => f.endsWith(".sql")).sort();
+
+const A = "11111111-1111-1111-1111-111111111111";
+const B = "22222222-2222-2222-2222-222222222222";
+const ADMIN = "33333333-3333-3333-3333-333333333333";
+
+let db: PGlite;
+
+async function en(uid: string | null, sql: string, params: unknown[] = []) {
+  const claims = uid ? JSON.stringify({ sub: uid }) : "";
+  await db.exec(`reset role; select set_config('request.jwt.claims', '${claims}', false); set role ${uid ? "authenticated" : "anon"};`);
+  try {
+    return await db.query<Record<string, unknown>>(sql, params);
+  } finally {
+    await db.exec("reset role;");
+  }
+}
+
+async function echoue(uid: string | null, sql: string, params: unknown[] = []) {
+  try {
+    await en(uid, sql, params);
+    return null;
+  } catch (e) {
+    return (e as Error).message;
+  }
+}
+
+const n = async (uid: string | null, sql: string, params: unknown[] = []) =>
+  Number((await en(uid, sql, params)).rows[0].n);
+
+/** Compte sans aucune règle d'accès (rôle propriétaire de la base), pour vérifier l'état réel. */
+const reel = async (sql: string) => Number((await db.query<{ n: unknown }>(sql)).rows[0].n);
+
+const lue = (epreuve: string, scorePct: number, stanine: number, faiteLe: string) => ({
+  epreuve,
+  scorePct,
+  stanine,
+  faiteLe,
+  dateTexte: "texte d'origine",
+  brut: `\t${epreuve},${scorePct}%,${stanine},texte d'origine`,
+});
+
+beforeAll(async () => {
+  db = new PGlite();
+  await db.exec(`
+    create role anon nologin; create role authenticated nologin;
+    create schema auth;
+    create table auth.users (id uuid primary key, email text, created_at timestamptz not null default now());
+    create function auth.uid() returns uuid language sql stable as
+      $$ select nullif(current_setting('request.jwt.claims', true)::jsonb ->> 'sub', '')::uuid $$;
+    grant usage on schema auth to anon, authenticated;
+    grant execute on function auth.uid() to anon, authenticated;
+    grant usage on schema public to anon, authenticated;
+    alter default privileges in schema public grant all on tables to anon, authenticated;
+    alter default privileges in schema public grant all on functions to anon, authenticated;
+  `);
+  for (const f of migrations) {
+    const sql = readFileSync(new URL(f, dossier), "utf8");
+    await db.exec(sql);
+    await db.exec(sql); // relancer une migration ne doit rien casser
+  }
+  await db.exec(`insert into auth.users (id, email) values ('${A}','a@test'),('${B}','b@test'),('${ADMIN}','admin@test');`);
+  await db.exec(`insert into public.administrateurs (user_id) values ('${ADMIN}');`);
+});
+
+describe("comptes", () => {
+  it("crée un profil à l'inscription", async () => {
+    expect(await reel("select count(*) n from public.profiles")).toBe(3);
+  });
+  it("chacun ne voit que son profil", async () => {
+    expect(await n(A, "select count(*) n from public.profiles")).toBe(1);
+    expect((await en(A, "update public.profiles set prenom = 'x' where id = $1 returning id", [B])).rows).toHaveLength(0);
+  });
+  it("un visiteur non connecté ne voit rien", async () => {
+    expect(await n(null, "select count(*) n from public.profiles")).toBe(0);
+    expect(await n(null, "select count(*) n from public.epreuves")).toBe(0);
+  });
+  it("personne ne peut se déclarer administrateur", async () => {
+    expect(await echoue(A, "insert into public.administrateurs (user_id) values ($1)", [A])).not.toBeNull();
+    expect(await en(A, "select public.est_admin() as v").then((r) => r.rows[0].v)).toBe(false);
+    expect(await en(ADMIN, "select public.est_admin() as v").then((r) => r.rows[0].v)).toBe(true);
+  });
+});
+
+describe("import Pilotest", () => {
+  const premier = [
+    lue("Objets 3D", 87, 6, "2026-12-10T05:08:00.000Z"),
+    lue("Billes", 85, 6, "2026-12-07T06:54:00.000Z"),
+    lue("Billes", 85, 6, "2026-12-07T06:54:00.000Z"),
+  ];
+  const second = [...premier, lue("Airways", 55, 4, "2026-12-10T05:12:00.000Z")];
+
+  it("importe tout la première fois, deux lignes identiques comprises", async () => {
+    const r = await en(A, "select public.importer_pilotest('export.csv', 'pilotest-csv-v1', $1::jsonb) as r", [JSON.stringify(premier)]);
+    expect(r.rows[0].r).toMatchObject({ lues: 3, nouvelles: 3, deja_importees: 0 });
+  });
+  it("un export cumulatif n'ajoute que les nouvelles tentatives", async () => {
+    const r = await en(A, "select public.importer_pilotest('export2.csv', 'pilotest-csv-v1', $1::jsonb) as r", [JSON.stringify(second)]);
+    expect(r.rows[0].r).toMatchObject({ lues: 4, nouvelles: 1, deja_importees: 3 });
+    expect(await n(A, "select count(*) n from public.tentatives")).toBe(4);
+    expect(await reel(`select count(*) n from public.tentatives where user_id = '${A}'`)).toBe(4);
+    expect(await n(A, "select count(*) n from public.imports")).toBe(2);
+  });
+  it("conserve la Stanine et la ligne d'origine", async () => {
+    const t = (await en(A, "select stanine, ligne_origine from public.tentatives where epreuve = 'Airways'")).rows[0];
+    expect(t.stanine).toBe(4);
+    expect(t.ligne_origine).toContain("Airways,55%,4");
+  });
+  it("une tentative ne se modifie ni ne se supprime", async () => {
+    // Le candidat n'a aucun droit d'écriture : rien n'est touché.
+    expect((await en(A, "update public.tentatives set stanine = 9 returning id")).rows).toHaveLength(0);
+    // Même le propriétaire de la base est arrêté par le déclencheur.
+    await expect(db.query("update public.tentatives set stanine = 9")).rejects.toThrow(/ne peut pas être modifiée/);
+    expect((await en(A, "delete from public.tentatives returning id")).rows).toHaveLength(0);
+    expect(await echoue(A, "insert into public.tentatives (user_id, import_id, epreuve, score_pct, stanine, faite_le, date_texte, ligne_origine, cle) select user_id, id, 'x', 1, 1, now(), '', '', '' from public.imports limit 1")).not.toBeNull();
+    expect(await n(A, "select count(*) n from public.tentatives")).toBe(4);
+  });
+  it("B ne voit ni les tentatives ni les imports de A", async () => {
+    expect(await n(B, "select count(*) n from public.tentatives")).toBe(0);
+    expect(await n(B, "select count(*) n from public.imports")).toBe(0);
+  });
+  it("les tentatives de B ne comptent pas comme déjà importées pour A", async () => {
+    const r = await en(B, "select public.importer_pilotest('b.csv', 'pilotest-csv-v1', $1::jsonb) as r", [JSON.stringify(second)]);
+    expect(r.rows[0].r).toMatchObject({ nouvelles: 4 });
+  });
+  it("refuse un visiteur non connecté et des valeurs impossibles", async () => {
+    expect(await echoue(null, "select public.importer_pilotest('x.csv', 'pilotest-csv-v1', '[]'::jsonb)")).not.toBeNull();
+    const faux = JSON.stringify([lue("Billes", 50, 12, "2026-12-07T06:54:00.000Z")]);
+    expect(await echoue(A, "select public.importer_pilotest('x.csv', 'pilotest-csv-v1', $1::jsonb)", [faux])).not.toBeNull();
+  });
+});
+
+describe("référentiel et journal", () => {
+  it("tout connecté lit les épreuves, seul l'administrateur les modifie", async () => {
+    expect(await n(A, "select count(*) n from public.epreuves")).toBe(19);
+    expect((await en(A, "update public.epreuves set note = 'x' returning nom_pilotest")).rows).toHaveLength(0);
+    expect((await en(ADMIN, "update public.epreuves set note = 'vérifié' where nom_pilotest = 'Billes' returning nom_pilotest")).rows).toHaveLength(1);
+  });
+  it("le journal n'est lisible que par l'administrateur", async () => {
+    expect(await n(A, "select count(*) n from public.journal")).toBe(0);
+    expect(await n(ADMIN, "select count(*) n from public.journal where action = 'import_pilotest'")).toBe(3);
+    expect(await echoue(A, "select public.journaliser('faux', '{}')")).not.toBeNull();
+  });
+});
+
+describe("échéances", () => {
+  it("refuse une nature de date inconnue et isole les comptes", async () => {
+    await en(A, "insert into public.echeances (etape, libelle, date_cible, nature) values ('psy0', 'PSY0', '2027-09-04', 'personnelle')");
+    expect(await echoue(A, "insert into public.echeances (etape, libelle, date_cible, nature) values ('psy0', 'PSY0', '2027-09-04', 'certaine')")).not.toBeNull();
+    expect(await n(B, "select count(*) n from public.echeances")).toBe(0);
+  });
+});
+
+describe("suppression du compte", () => {
+  it("efface tout ce qui appartient au compte, et seulement lui", async () => {
+    await en(A, "select public.supprimer_mon_compte()");
+    expect(await reel(`select count(*) n from auth.users where id = '${A}'`)).toBe(0);
+    expect(await reel(`select count(*) n from public.tentatives where user_id = '${A}'`)).toBe(0);
+    expect(await reel(`select count(*) n from public.imports where user_id = '${A}'`)).toBe(0);
+    expect(await reel(`select count(*) n from public.echeances where user_id = '${A}'`)).toBe(0);
+    expect(await reel(`select count(*) n from public.profiles where id = '${A}'`)).toBe(0);
+    expect(await n(B, "select count(*) n from public.tentatives")).toBe(4);
+    expect(await n(ADMIN, "select count(*) n from public.journal where action = 'suppression_compte'")).toBe(1);
+  });
+});

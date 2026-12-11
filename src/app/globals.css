@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+/* Charte « Carnet » (direction B), avec la jauge Stanine et les chiffres de « Instrument » (direction A).
+   Contrastes du texte vérifiés au-dessus de 4,5:1 dans les deux modes. */
+:root {
+  --papier: #f6f3ec;
+  --carte: #fbf9f4;
+  --encre: #1b2433;
+  --doux: #5e6470;
+  --filet: #d8d1c2;
+  --vert: #1f6f6b;
+  --ocre: #9a5418;
+  --surligneur: #efe4cc;
+  --sur-encre: #f6f3ec;
+  --erreur: #a3261c;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"]) {
+    --papier: #16181d;
+    --carte: #1c1f25;
+    --encre: #ede8de;
+    --doux: #a9a69e;
+    --filet: #3a3f4a;
+    --vert: #6fc3bb;
+    --ocre: #e0a15a;
+    --surligneur: #2a2620;
+    --sur-encre: #16181d;
+    --erreur: #f2938a;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="sombre"] {
+  --papier: #16181d;
+  --carte: #1c1f25;
+  --encre: #ede8de;
+  --doux: #a9a69e;
+  --filet: #3a3f4a;
+  --vert: #6fc3bb;
+  --ocre: #e0a15a;
+  --surligneur: #2a2620;
+  --sur-encre: #16181d;
+  --erreur: #f2938a;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-papier: var(--papier);
+  --color-carte: var(--carte);
+  --color-encre: var(--encre);
+  --color-doux: var(--doux);
+  --color-filet: var(--filet);
+  --color-vert: var(--vert);
+  --color-ocre: var(--ocre);
+  --color-surligneur: var(--surligneur);
+  --color-sur-encre: var(--sur-encre);
+  --color-erreur: var(--erreur);
+  --font-sans: var(--police-inter), system-ui, sans-serif;
+  --font-serif: var(--police-newsreader), Georgia, serif;
+  --font-mono: var(--police-plex-mono), ui-monospace, monospace;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--papier);
+  color: var(--encre);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--vert);
+  outline-offset: 2px;
+}
