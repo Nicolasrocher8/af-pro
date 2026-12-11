@@ -115,7 +115,7 @@ Plan : 4a socle des contenus · 4b cours PSY0, PSY1, PSY2 · 4c culture aéronau
 
 **Phase 4 validée par Nicolas le 11 décembre 2026.** Prochaine étape : proposer le plan de la phase 5 (commercialisation) et attendre son accord.
 
-## Phase 5 : commercialisation (plan validé par Nicolas le 11 décembre 2026)
+## Phase 5 : commercialisation - validée par Nicolas le 11 décembre 2026
 Principe : tout en mode test Stripe (0 €). Les vrais paiements ne s'allument qu'en phase 6, avec l'accord de Nicolas pour chaque dépense.
 
 ### 5a Gratuit et Premium - fait le 11 décembre 2026 (0010)
@@ -141,7 +141,7 @@ Principe : tout en mode test Stripe (0 €). Les vrais paiements ne s'allument q
 ### 5d Pages publiques
 - `/decouvrir` (présentation, FAQ ; un visiteur non connecté y arrive), `/tarifs` (prix lus chez Stripe).
 
-**En attente : validation de la phase 5 par Nicolas.**
+**Phase 5 validée par Nicolas le 11 décembre 2026.** Prochaine étape : proposer le plan de la phase 6 (tests et lancement) et attendre son accord.
 
 ## Phases suivantes
 6. Tests et lancement (statut pour vendre, relecture juridique, contact Pilotest, Vercel Pro, domaine, e-mails, Stripe en mode réel).
