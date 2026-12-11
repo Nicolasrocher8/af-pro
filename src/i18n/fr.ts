@@ -55,10 +55,6 @@ export const fr = {
       "Ce lien a été ouvert dans un autre navigateur que celui de ta demande. Refais la demande ici, puis ouvre le nouvel e-mail dans ce même navigateur.",
     consentement: "En créant un compte, tu acceptes les conditions d'utilisation et la politique de confidentialité.",
   },
-  aVenir: {
-    etiquette: "À venir",
-    phase: (n: number) => `Construit en phase ${n}`,
-  },
   profil: {
     titre: "Profil et paramètres",
     prenom: "Prénom",

@@ -143,5 +143,16 @@ Principe : tout en mode test Stripe (0 €). Les vrais paiements ne s'allument q
 
 **Phase 5 validée par Nicolas le 11 décembre 2026.** Prochaine étape : proposer le plan de la phase 6 (tests et lancement) et attendre son accord.
 
+## Phase 6 : tests et lancement (plan validé par Nicolas le 11 décembre 2026)
+Ordre : 6a vérifications (0 €) · 6b nom de domaine et e-mails · 6c bêta fermée (Premium offert) · 6d démarches de Nicolas (statut, comptable, juriste, contact Pilotest) · 6e passage au payant (Vercel Pro 20 $/mois, Supabase Pro 25 $/mois conseillé, Stripe réel), chaque dépense avec son accord.
+
+### 6a Vérifications - faites le 11 décembre 2026
+- Sécurité : aucune clé dans le dépôt ; `.env.local` et `donnees-privees/` ignorés ; `npm audit` : 0 faille. Nouveaux tests de base : toutes les tables sous RLS, aucun droit pour les visiteurs, fonctions à privilèges avec `search_path` fixé et fermées aux visiteurs. En-tête HSTS ajouté.
+- Pages « Page introuvable » et « Un problème est survenu » aux couleurs d'AF Pro (au lieu des pages anglaises par défaut).
+- Ménage : composant « À venir » supprimé. Administration : le classement épreuve → aptitude se modifie désormais depuis la page (exigence du cahier des charges).
+- Accessibilité : 8 pages principales sans bouton ni champ sans nom, sans image sans texte, un seul titre principal chacune.
+- Reste : parcours complet d'un candidat gratuit, possible seulement quand les e-mails d'inscription partent (6b).
+- Non fait : politique de sécurité du contenu (CSP), délicate avec Next.js ; à envisager après le lancement.
+
 ## Phases suivantes
 6. Tests et lancement (statut pour vendre, relecture juridique, contact Pilotest, Vercel Pro, domaine, e-mails, Stripe en mode réel).

@@ -1,7 +1,4 @@
 import type { ComponentProps, ReactNode } from "react";
-import { textes } from "@/i18n";
-
-const t = textes();
 
 /** Logo « Carnet » : balise de navigation hexagonale traversée par une route. */
 export function Logo({ taille = 28, titre }: { taille?: number; titre?: string }) {
@@ -97,18 +94,5 @@ export function Fiabilite({ niveau, children }: { niveau: keyof typeof FIABILITE
       </span>{" "}
       {children}
     </p>
-  );
-}
-
-/** Espace pas encore construit : le dit clairement, sans fausse donnée. */
-export function AVenir({ titre, phase, children }: { titre: string; phase: number; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-3">
-      <h1 className="font-serif text-3xl font-medium leading-tight sm:text-4xl">{titre}</h1>
-      <p className="text-xs font-semibold tracking-wider text-ocre uppercase">
-        {t.aVenir.etiquette} · {t.aVenir.phase(phase)}
-      </p>
-      <div className="max-w-prose font-serif text-lg leading-7">{children}</div>
-    </section>
   );
 }

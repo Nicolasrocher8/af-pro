@@ -338,6 +338,33 @@ describe("premium", () => {
   });
 });
 
+describe("sécurité d'ensemble", () => {
+  it("toutes les tables ont des règles d'accès (RLS)", async () => {
+    const r = await db.query<{ t: string }>(
+      "select c.relname t from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity",
+    );
+    expect(r.rows.map((x) => x.t)).toEqual([]);
+  });
+  it("les visiteurs non connectés n'ont aucun droit sur les tables", async () => {
+    const r = await db.query<{ t: string }>(
+      "select distinct table_name t from information_schema.role_table_grants where table_schema = 'public' and grantee = 'anon'",
+    );
+    expect(r.rows).toEqual([]);
+  });
+  it("les fonctions à privilèges fixent leur chemin de recherche et ne sont pas ouvertes aux visiteurs", async () => {
+    const r = await db.query<{ f: string; config: string[] | null; anon: boolean }>(
+      `select p.proname f, p.proconfig config, has_function_privilege('anon', p.oid, 'execute') anon
+       from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+       where n.nspname = 'public' and p.prosecdef`,
+    );
+    expect(r.rows.length).toBeGreaterThan(5);
+    for (const f of r.rows) {
+      expect(f.config?.some((c) => c.startsWith("search_path=")), f.f).toBe(true);
+      expect(f.anon, f.f).toBe(false);
+    }
+  });
+});
+
 describe("analyses", () => {
   const ajout = `insert into public.analyses (modele, tentatives, resume, bilan, priorites)
     values ('claude-haiku-5-5', 10, '{}', 'Bilan.', '[{"titre":"t","justification":"j"}]') returning user_id`;

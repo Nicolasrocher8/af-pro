@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fiabilite } from "@/components/ui";
 import { getUtilisateur } from "@/lib/supabase/server";
+import { classerEpreuve } from "./actions";
 
 export const metadata: Metadata = { title: "Administration" };
 
@@ -20,7 +21,6 @@ export default async function Admin() {
     supabase.from("aptitudes").select("id, nom").order("ordre"),
     supabase.from("journal").select("id, action, details, created_at").order("created_at", { ascending: false }).limit(50),
   ]);
-  const nomAptitude = new Map((aptitudes.data ?? []).map((a) => [a.id, a.nom]));
 
   return (
     <>
@@ -36,8 +36,8 @@ export default async function Admin() {
       <section className="flex flex-col gap-3">
         <h2 className="font-serif text-xl font-medium">Épreuves Pilotest et aptitudes</h2>
         <Fiabilite niveau="N4">
-          Classement déduit des noms d&apos;épreuves. La modification depuis cette page arrive avec le gestionnaire de
-          contenu ; d&apos;ici là, elle se fait dans l&apos;éditeur de tables de Supabase.
+          Classement déduit des noms d&apos;épreuves. Le changer recalcule aussitôt les résultats par aptitude et
+          l&apos;indice de chaque candidat ; les Stanines, elles, ne changent jamais.
         </Fiabilite>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[32rem] text-left text-sm">
@@ -53,7 +53,27 @@ export default async function Admin() {
               {(epreuves.data ?? []).map((e) => (
                 <tr key={e.nom_pilotest}>
                   <td className="py-2 pr-4">{e.nom_pilotest}</td>
-                  <td className="py-2 pr-4">{e.aptitude_id ? nomAptitude.get(e.aptitude_id) : <span className="text-doux">non classée</span>}</td>
+                  <td className="py-2 pr-4">
+                    <form action={classerEpreuve} className="flex items-center gap-2">
+                      <input type="hidden" name="epreuve" value={e.nom_pilotest} />
+                      <select
+                        name="aptitude"
+                        defaultValue={e.aptitude_id ?? ""}
+                        aria-label={`Aptitude de ${e.nom_pilotest}`}
+                        className="min-h-9 rounded border border-filet bg-transparent px-2 text-sm"
+                      >
+                        <option value="">Non classée</option>
+                        {(aptitudes.data ?? []).map((a) => (
+                          <option key={a.id} value={a.id}>
+                            {a.nom}
+                          </option>
+                        ))}
+                      </select>
+                      <button type="submit" className="text-xs font-semibold text-vert underline underline-offset-2">
+                        Enregistrer
+                      </button>
+                    </form>
+                  </td>
                   <td className="py-2 pr-4 font-mono text-xs uppercase">{(e.phases as string[]).join(", ") || "—"}</td>
                   <td className="py-2 font-mono text-xs">{e.niveau_fiabilite}</td>
                 </tr>
