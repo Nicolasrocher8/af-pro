@@ -20,12 +20,14 @@ Décisions : nom AF Pro gardé ; direction B « Carnet » + jauge Stanine de A ;
 - 33 tests automatiques, vérification des types, lint et construction : tout passe.
 
 ### Branchement Supabase (11 décembre 2026)
-- Projet `af-pro` créé par Nicolas dans une organisation Supabase à part (« AF Pro », offre Free, quotas séparés de NOVA), région UE ; script `0001_socle.sql` exécuté ; adresses de connexion réglées sur `http://localhost:3100`.
+- Projet `af-pro` créé par Nicolas dans une organisation Supabase à part (« AF Pro », offre Free, quotas séparés de NOVA), région UE ; scripts `0001_socle.sql` et `0002_droits.sql` exécutés ; adresses de connexion réglées sur `http://localhost:3100`.
 - **Vérifié sur l'aperçu** : inscription, e-mail de confirmation reçu, connexion de Nicolas, accès au carnet, page protégée renvoyée vers la connexion, affichage iPhone clair et sombre.
+- Profil enregistré (prénom, situation, apparence) : « Bonjour Nicolas » s'affiche sur le carnet.
+- Correction : les projets Supabase récents n'accordent plus les tables d'office ; `0002_droits.sql` accorde le strict nécessaire (visiteur non connecté : rien ; profil : seulement prénom, situation, apparence). Le banc de test imite désormais ce comportement strict.
 - Lien d'e-mail ouvert dans un autre navigateur (Mail › Safari) : l'adresse est quand même confirmée et l'appli le dit ; pour un nouveau mot de passe, elle explique de refaire la demande dans le bon navigateur.
 
 ### Pas encore testé
-- Mot de passe oublié de bout en bout, profil (enregistrement, export, suppression), administration.
+- Mot de passe oublié de bout en bout, export des données, suppression du compte, administration.
 
 ### Reste avant validation de la phase 2
 1. Essais restants ci-dessus.

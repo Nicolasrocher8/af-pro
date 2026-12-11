@@ -26,7 +26,10 @@ export async function enregistrerProfil(_: EtatProfil, f: FormData): Promise<Eta
       theme: (THEMES as readonly string[]).includes(theme) ? theme : "systeme",
     })
     .eq("id", user.id);
-  if (error) return { erreur: t.comptes.erreurGenerique };
+  if (error) {
+    console.error("enregistrerProfil", { code: error.code, message: error.message, hint: error.hint });
+    return { erreur: t.comptes.erreurGenerique };
+  }
   revalidatePath("/", "layout");
   return { info: t.profil.enregistre };
 }

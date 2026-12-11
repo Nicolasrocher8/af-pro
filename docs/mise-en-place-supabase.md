@@ -9,7 +9,7 @@ Tu fais toi-même chaque étape : aucune clé ne passe par le chat ni par le dé
 
 ## 2. Créer les tables
 1. Menu **SQL Editor** › **New query**.
-2. Copie tout le contenu de `supabase/migrations/0001_socle.sql`, colle, **Run**.
+2. Copie tout le contenu de `supabase/migrations/0001_socle.sql`, colle, **Run**. Fais de même, dans une nouvelle requête, avec `0002_droits.sql`.
 3. Tu dois voir « Success. No rows returned ». Dans **Table Editor**, tu vois `profiles`, `imports`, `tentatives`, `epreuves` (19 lignes), `aptitudes` (8 lignes), `echeances`, `journal`, `administrateurs`.
 
 ## 3. Régler la connexion

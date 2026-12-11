@@ -57,8 +57,8 @@ beforeAll(async () => {
     grant usage on schema auth to anon, authenticated;
     grant execute on function auth.uid() to anon, authenticated;
     grant usage on schema public to anon, authenticated;
-    alter default privileges in schema public grant all on tables to anon, authenticated;
-    alter default privileges in schema public grant all on functions to anon, authenticated;
+    -- Comme un projet Supabase récent : aucun droit d'office sur les tables ni sur les fonctions.
+    alter default privileges in schema public revoke execute on functions from public;
   `);
   for (const f of migrations) {
     const sql = readFileSync(new URL(f, dossier), "utf8");
@@ -77,9 +77,16 @@ describe("comptes", () => {
     expect(await n(A, "select count(*) n from public.profiles")).toBe(1);
     expect((await en(A, "update public.profiles set prenom = 'x' where id = $1 returning id", [B])).rows).toHaveLength(0);
   });
-  it("un visiteur non connecté ne voit rien", async () => {
-    expect(await n(null, "select count(*) n from public.profiles")).toBe(0);
-    expect(await n(null, "select count(*) n from public.epreuves")).toBe(0);
+  it("chacun modifie son profil, mais seulement les champs prévus", async () => {
+    const r = await en(A, "update public.profiles set prenom = 'Nico', profil_candidat = 'preparation', theme = 'sombre' where id = $1 returning prenom, theme", [A]);
+    expect(r.rows[0]).toMatchObject({ prenom: "Nico", theme: "sombre" });
+    expect(await echoue(A, "update public.profiles set created_at = now() where id = $1", [A])).not.toBeNull();
+    expect(await echoue(A, "update public.profiles set theme = 'rose' where id = $1", [A])).not.toBeNull();
+  });
+  it("un visiteur non connecté n'a accès à rien", async () => {
+    for (const table of ["profiles", "epreuves", "aptitudes", "imports", "tentatives", "echeances", "journal", "administrateurs"]) {
+      expect(await echoue(null, `select count(*) n from public.${table}`)).toMatch(/permission denied/);
+    }
   });
   it("personne ne peut se déclarer administrateur", async () => {
     expect(await echoue(A, "insert into public.administrateurs (user_id) values ($1)", [A])).not.toBeNull();
@@ -113,11 +120,11 @@ describe("import Pilotest", () => {
     expect(t.ligne_origine).toContain("Airways,55%,4");
   });
   it("une tentative ne se modifie ni ne se supprime", async () => {
-    // Le candidat n'a aucun droit d'écriture : rien n'est touché.
-    expect((await en(A, "update public.tentatives set stanine = 9 returning id")).rows).toHaveLength(0);
+    // Le candidat n'a aucun droit d'écriture : refus net.
+    expect(await echoue(A, "update public.tentatives set stanine = 9")).toMatch(/permission denied/);
     // Même le propriétaire de la base est arrêté par le déclencheur.
     await expect(db.query("update public.tentatives set stanine = 9")).rejects.toThrow(/ne peut pas être modifiée/);
-    expect((await en(A, "delete from public.tentatives returning id")).rows).toHaveLength(0);
+    expect(await echoue(A, "delete from public.tentatives")).toMatch(/permission denied/);
     expect(await echoue(A, "insert into public.tentatives (user_id, import_id, epreuve, score_pct, stanine, faite_le, date_texte, ligne_origine, cle) select user_id, id, 'x', 1, 1, now(), '', '', '' from public.imports limit 1")).not.toBeNull();
     expect(await n(A, "select count(*) n from public.tentatives")).toBe(4);
   });
