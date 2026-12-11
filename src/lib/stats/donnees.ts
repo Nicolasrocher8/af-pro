@@ -2,6 +2,7 @@ import "server-only";
 
 import { getUtilisateur } from "@/lib/supabase/server";
 import { statsGlobales, statsParAptitude, statsParEpreuve, type Tentative } from "./calculs";
+import { bilanQuiz } from "@/lib/contenus/donnees";
 import { calculerIndice } from "./indice";
 
 /** Charge les tentatives du candidat connecté (par paquets de 1 000) et calcule les trois niveaux. */
@@ -22,9 +23,10 @@ export async function chargerStats() {
     if (data.length < 1000) break;
   }
 
-  const [referentiel, aptitudes] = await Promise.all([
+  const [referentiel, aptitudes, culture] = await Promise.all([
     supabase.from("epreuves").select("nom_pilotest, aptitude_id"),
     supabase.from("aptitudes").select("id, nom").order("ordre"),
+    bilanQuiz(),
   ]);
   const epreuves = statsParEpreuve(
     tentatives,
@@ -43,7 +45,8 @@ export async function chargerStats() {
     epreuves,
     aptitudes: parAptitude,
     global,
-    indice: calculerIndice(epreuves, parAptitude, global, tentatives),
+    indice: calculerIndice(epreuves, parAptitude, global, tentatives, new Date(), { culture }),
+    culture,
     aDecouvrir,
   };
 }

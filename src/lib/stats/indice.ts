@@ -27,6 +27,15 @@ export type Indice = {
 export const COUVERTURE_JOURS = 60;
 export const COUVERTURE_MIN = 3;
 
+/** Culture aéro : taux de réussite aux quiz des 60 derniers jours, à partir de 10 réponses. */
+export const CULTURE_JOURS = 60;
+export const CULTURE_MIN = 10;
+
+/** Mesures des modules AF Pro (phase 4), déjà filtrées sur leur période. */
+export type Modules = {
+  culture?: { bonnes: number; total: number } | null;
+};
+
 /** Stanine 1 → 0, Stanine 9 → 100. */
 export const stanineEnPourcent = (s: number) => ((s - 1) / 8) * 100;
 
@@ -38,6 +47,7 @@ export function calculerIndice(
   global: StatsGlobales,
   tentatives: Pick<Tentative, "epreuve" | "faiteLe">[],
   maintenant = new Date(),
+  modules: Modules = {},
 ): Indice {
   const mesurees = epreuves.filter((e) => e.mediane5 !== null);
   const pilotest =
@@ -87,11 +97,28 @@ export function calculerIndice(
           : "Aucune tentative importée.",
     },
     { id: "anglais", nom: "Anglais", poids: 10, valeur: null, detail: "Mesuré par le module d'anglais (phase 4)." },
-    { id: "culture", nom: "Culture aéronautique", poids: 10, valeur: null, detail: "Mesurée par la bibliothèque de culture aéro (phase 4)." },
+    culture(modules.culture ?? null),
   ];
 
   const mesure = composantes.filter((c) => c.valeur !== null);
   const partMesuree = mesure.reduce((s, c) => s + c.poids, 0);
   const valeur = partMesuree > 0 ? arrondi(mesure.reduce((s, c) => s + c.valeur! * c.poids, 0) / partMesuree) : null;
   return { valeur, partMesuree, composantes };
+}
+
+function culture(q: { bonnes: number; total: number } | null): Composante {
+  const base = { id: "culture" as const, nom: "Culture aéronautique", poids: 10 };
+  if (!q || q.total < CULTURE_MIN) {
+    const n = q?.total ?? 0;
+    return {
+      ...base,
+      valeur: null,
+      detail: `Réponds à au moins ${CULTURE_MIN} questions de quiz sur ${CULTURE_JOURS} jours pour la mesurer (${n} pour l'instant).`,
+    };
+  }
+  return {
+    ...base,
+    valeur: arrondi((q.bonnes / q.total) * 100),
+    detail: `${q.bonnes} bonne${q.bonnes > 1 ? "s" : ""} réponse${q.bonnes > 1 ? "s" : ""} sur ${q.total} aux quiz des ${CULTURE_JOURS} derniers jours.`,
+  };
 }

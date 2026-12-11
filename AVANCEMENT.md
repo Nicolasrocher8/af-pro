@@ -92,8 +92,15 @@ Plan : 4a socle des contenus · 4b cours PSY0, PSY1, PSY2 · 4c culture aéronau
 ### 4b Cours PSY0, PSY1, PSY2 - rédigés le 11 décembre 2026, en brouillon (0007)
 - 15 fiches : 5 N1 tirées des pages Air France (Pilote de ligne, campagne 2026 du 15 juin 2026, relues le 11 décembre 2026), 10 N4 de méthode (organisation PSY0, 6 aptitudes, journée PSY1, entretien, inventaires, stress).
 - Rien sur le contenu de l'épreuve de groupe ; questions d'entretien présentées comme questions de réflexion, pas d'Air France.
-- **En attente : relecture de Nicolas, puis publication.**
+- Relues et publiées par Nicolas le 11 décembre 2026.
 - Les forums (Aeronet) n'ont pas été utilisés.
+
+### 4c Culture aéronautique et quiz - fait le 11 décembre 2026 (0008)
+- 7 fiches N1 en brouillon : quatre forces (NASA), atmosphère standard, calage altimétrique, alphabet OACI (SKYbrary), OACI/AESA/BEA (sites officiels), débuts de l'aviation (Smithsonian, Air France), histoire d'Air France (pages d'histoire Air France). Sources lues le 11 décembre 2026 (plusieurs via le navigateur intégré, cookies refusés).
+- 39 questions rattachées aux fiches ; posées seulement si la fiche est publiée. La bonne réponse reste en base : la fonction `repondre_quiz` corrige (300 réponses par jour au plus).
+- Indice : composante « Culture aéronautique » = taux de réussite des 60 derniers jours, à partir de 10 réponses.
+- Moins que prévu (environ 10 fiches et 60 questions annoncées) : seulement ce qui a pu être vérifié.
+- **En attente : relecture de Nicolas, publication, essai du quiz** (pas essayé en vrai : il aurait enregistré des réponses sur le compte de Nicolas).
 
 ## Phases suivantes
 5. Commercialisation · 6. Tests et lancement.

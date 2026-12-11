@@ -84,7 +84,7 @@ describe("comptes", () => {
     expect(await echoue(A, "update public.profiles set theme = 'rose' where id = $1", [A])).not.toBeNull();
   });
   it("un visiteur non connecté n'a accès à rien", async () => {
-    for (const table of ["profiles", "epreuves", "aptitudes", "imports", "tentatives", "echeances", "journal", "administrateurs", "analyses", "seances_faites", "contenus", "signalements"]) {
+    for (const table of ["profiles", "epreuves", "aptitudes", "imports", "tentatives", "echeances", "journal", "administrateurs", "analyses", "seances_faites", "contenus", "signalements", "quiz_questions", "quiz_reponses"]) {
       expect(await echoue(null, `select count(*) n from public.${table}`)).toMatch(/permission denied/);
     }
   });
@@ -221,6 +221,30 @@ describe("contenus", () => {
     expect((await en(B, "update public.signalements set traite = true where true returning id")).rows).toHaveLength(0);
     expect((await en(ADMIN, "update public.signalements set traite = true where contenu_id = $1 returning id", [id])).rows).toHaveLength(1);
     expect(await echoue(ADMIN, "update public.signalements set message = 'x' where true")).toMatch(/permission denied/);
+  });
+});
+
+describe("quiz", () => {
+  it("la bonne réponse n'est pas lisible ; une question de fiche en brouillon n'est ni lue ni répondue", async () => {
+    expect(await echoue(B, "select bonne from public.quiz_questions")).toMatch(/permission denied/);
+    expect(await n(B, "select count(*) n from public.quiz_questions")).toBe(0);
+    expect(await reel("select count(*) n from public.quiz_questions")).toBeGreaterThanOrEqual(30);
+    const id = (await db.query<{ id: string }>("select id from public.quiz_questions where cle = 'isa-1'")).rows[0].id;
+    expect(await echoue(B, "select public.repondre_quiz($1, 1)", [id])).toMatch(/introuvable/);
+  });
+  it("répondre enregistre la réponse et renvoie la correction", async () => {
+    await db.exec("update public.contenus set publie = true where slug = 'culture-atmosphere-standard'");
+    expect(await n(B, "select count(*) n from public.quiz_questions")).toBe(5);
+    const id = (await db.query<{ id: string }>("select id from public.quiz_questions where cle = 'isa-1'")).rows[0].id;
+    const r = (await en(B, "select public.repondre_quiz($1, 1) r", [id])).rows[0].r as { correcte: boolean; bonne: number };
+    expect(r).toMatchObject({ correcte: true, bonne: 1 });
+    const faux = (await en(B, "select public.repondre_quiz($1, 0) r", [id])).rows[0].r as { correcte: boolean };
+    expect(faux.correcte).toBe(false);
+    expect(await echoue(B, "select public.repondre_quiz($1, 9)", [id])).toMatch(/invalide/);
+    expect(await n(B, "select count(*) n from public.quiz_reponses")).toBe(2);
+    expect(await n(ADMIN, "select count(*) n from public.quiz_reponses")).toBe(0);
+    expect(await echoue(B, "insert into public.quiz_reponses (question_id, choix, correcte) values ($1, 1, true)", [id])).toMatch(/permission denied/);
+    expect(await echoue(null, "select public.repondre_quiz($1, 1)", [id])).not.toBeNull();
   });
 });
 

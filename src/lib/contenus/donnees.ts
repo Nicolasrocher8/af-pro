@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getUtilisateur } from "@/lib/supabase/server";
+import { CULTURE_JOURS } from "@/lib/stats/indice";
 import type { Fiche, Rubrique } from "./fiche";
 
 const COLONNES = "id, slug, rubrique, titre, resume, corps, aptitude_id, niveau_fiabilite, sources, ordre, publie, publie_le, verifie_le";
@@ -26,4 +27,15 @@ export async function estAdmin() {
   if (!supabase || !user) return false;
   const { data } = await supabase.rpc("est_admin");
   return data === true;
+}
+
+/** Réponses aux quiz de culture du candidat connecté sur la période de l'indice. */
+export async function bilanQuiz() {
+  const { supabase, user } = await getUtilisateur();
+  if (!supabase || !user) return { bonnes: 0, total: 0 };
+  const depuis = new Date(Date.now() - CULTURE_JOURS * 86400000).toISOString();
+  const { data, error } = await supabase.from("quiz_reponses").select("correcte").gte("repondu_le", depuis).limit(5000);
+  if (error) console.error("bilanQuiz", { code: error.code, message: error.message });
+  const reponses = data ?? [];
+  return { bonnes: reponses.filter((r) => r.correcte).length, total: reponses.length };
 }

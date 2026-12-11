@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lireSources, validerFiche } from "./fiche";
+import { tirerAuSort } from "./quiz";
 import { blocs, segments } from "./texte";
 
 describe("mise en forme des fiches", () => {
@@ -58,5 +59,14 @@ describe("formulaire de fiche", () => {
   });
   it("refuse une adresse de fiche invalide", () => {
     expect(validerFiche({ ...base, slug: "Déroulé PSY0" }).ok).toBe(false);
+  });
+});
+
+describe("tirage du quiz", () => {
+  it("tire sans doublon et au plus n éléments", () => {
+    const t = tirerAuSort([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 10);
+    expect(t).toHaveLength(10);
+    expect(new Set(t).size).toBe(10);
+    expect(tirerAuSort([1, 2], 10)).toHaveLength(2);
   });
 });

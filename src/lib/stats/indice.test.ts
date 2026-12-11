@@ -71,4 +71,12 @@ describe.skipIf(!existsSync(reel))("export réel", () => {
     // Sans référentiel, la couverture n'est pas mesurable : 50 + 15 = 65 %.
     expect(i.partMesuree).toBe(65);
   });
+  it("culture aéro : mesurée à partir de 10 réponses de quiz", () => {
+    const vide = calculerIndice([], [], statsGlobales([], [], MAINTENANT), [], MAINTENANT, { culture: { bonnes: 7, total: 9 } });
+    expect(vide.composantes.find((c) => c.id === "culture")?.valeur).toBeNull();
+    const i = calculerIndice([], [], statsGlobales([], [], MAINTENANT), [], MAINTENANT, { culture: { bonnes: 8, total: 10 } });
+    expect(i.composantes.find((c) => c.id === "culture")?.valeur).toBe(80);
+    expect(i.partMesuree).toBe(10);
+    expect(i.valeur).toBe(80);
+  });
 });
