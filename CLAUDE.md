@@ -37,4 +37,4 @@ Nicolas Rocher, porteur du projet, débutant en code. Parle-lui en français, tu
 
 ## Technique
 Next.js 16 (App Router, `src/proxy.ts`), React 19, TypeScript, Tailwind 4, Supabase (région UE, RLS partout),
-Vitest + PGlite pour les tests de base de données. Textes de l'interface dans `src/i18n/`. Mobile d'abord (iPhone), puis iPad et Mac.
+Vitest + PGlite pour les tests de base de données (plus permissif que Supabase : Supabase n'accorde aucune table d'office et refuse tout UPDATE/DELETE sans WHERE ; donner à Nicolas les scripts SQL via `LANG=en_US.UTF-8 pbcopy`). Textes de l'interface dans `src/i18n/`. Mobile d'abord (iPhone), puis iPad et Mac.

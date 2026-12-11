@@ -188,6 +188,7 @@ create trigger tentative_immuable before update on public.tentatives for each ro
   p_lues : tableau JSON de {epreuve, scorePct, stanine, faiteLe, dateTexte, brut}.
   La base refait le classement nouvelles / déjà importées, par occurrence, pour ne jamais
   dépendre du navigateur : une ligne déjà en base n'est ni ajoutée ni supprimée.
+  (Version sans table temporaire, identique à 0003 : Supabase refuse tout UPDATE sans WHERE.)
 */
 create or replace function public.importer_pilotest(
   p_fichier_nom text,
@@ -211,31 +212,32 @@ begin
   end if;
   v_lues := jsonb_array_length(p_lues);
 
-  create temporary table if not exists pg_temp.lot (
-    n int, epreuve text, score_pct smallint, stanine smallint, faite_le timestamptz,
-    date_texte text, ligne_origine text, cle text, rang int
-  ) on commit drop;
-  truncate pg_temp.lot;
-
-  insert into pg_temp.lot (n, epreuve, score_pct, stanine, faite_le, date_texte, ligne_origine)
-  select ordinality, trim(e ->> 'epreuve'), (e ->> 'scorePct')::smallint, (e ->> 'stanine')::smallint,
-         date_trunc('minute', (e ->> 'faiteLe')::timestamptz), coalesce(e ->> 'dateTexte', ''), coalesce(e ->> 'brut', '')
-  from jsonb_array_elements(p_lues) with ordinality as x(e, ordinality);
-
-  update pg_temp.lot set cle = epreuve || '|' || to_char(faite_le at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI') || '|' || score_pct || '|' || stanine;
-  update pg_temp.lot l set rang = r.rang
-  from (select n, row_number() over (partition by cle order by n) as rang from pg_temp.lot) r
-  where r.n = l.n;
-
   insert into public.imports (user_id, fichier_nom, format, lignes_lues, nouvelles, deja_importees, rejetees, identiques_dans_fichier, rejets)
   values (v_user, left(p_fichier_nom, 200), p_format, v_lues, 0, 0,
           coalesce(jsonb_array_length(p_rejets), 0), coalesce(p_identiques, 0), coalesce(p_rejets, '[]'::jsonb))
   returning id into v_import;
 
+  with brut as (
+    select x.n,
+           trim(x.e ->> 'epreuve') as epreuve,
+           (x.e ->> 'scorePct')::smallint as score_pct,
+           (x.e ->> 'stanine')::smallint as stanine,
+           date_trunc('minute', (x.e ->> 'faiteLe')::timestamptz) as faite_le,
+           coalesce(x.e ->> 'dateTexte', '') as date_texte,
+           coalesce(x.e ->> 'brut', '') as ligne_origine
+    from jsonb_array_elements(p_lues) with ordinality as x(e, n)
+  ), cles as (
+    select b.*,
+           b.epreuve || '|' || to_char(b.faite_le at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI') || '|' || b.score_pct || '|' || b.stanine as cle
+    from brut b
+  ), rangs as (
+    select c.*, row_number() over (partition by c.cle order by c.n) as rang
+    from cles c
+  )
   insert into public.tentatives (user_id, import_id, epreuve, score_pct, stanine, faite_le, date_texte, ligne_origine, cle)
-  select v_user, v_import, l.epreuve, l.score_pct, l.stanine, l.faite_le, l.date_texte, l.ligne_origine, l.cle
-  from pg_temp.lot l
-  where l.rang > (select count(*) from public.tentatives t where t.user_id = v_user and t.cle = l.cle);
+  select v_user, v_import, r.epreuve, r.score_pct, r.stanine, r.faite_le, r.date_texte, r.ligne_origine, r.cle
+  from rangs r
+  where r.rang > (select count(*) from public.tentatives t where t.user_id = v_user and t.cle = r.cle);
   get diagnostics v_nouvelles = row_count;
 
   update public.imports set nouvelles = v_nouvelles, deja_importees = v_lues - v_nouvelles where id = v_import;

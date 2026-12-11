@@ -46,5 +46,14 @@ Rien : phase validée.
 ### À décider avant d'ouvrir à d'autres personnes
 - Service d'e-mails (« custom SMTP ») + nom de domaine : sans lui, Supabase n'envoie qu'aux membres du projet et ses modèles restent en anglais. Modèles français prêts dans `supabase/emails/`.
 
+## Phase 3 : fonctionnalités principales - en cours (plan validé le 11 décembre 2026)
+Étapes : 3a import · 3b statistiques à trois niveaux · 3c indice de préparation · 3d analyse après import (IA : accord de dépense requis) · 3e programme et compte à rebours.
+
+### 3a Import dans l'appli - fait et vérifié le 11 décembre 2026
+- Page Résultats : choix du fichier, compte rendu avant d'enregistrer (lues, nouvelles, déjà importées, rejetées avec raison, lignes identiques signalées, épreuves non classées), confirmation, historique des imports.
+- Le fichier est relu sur le serveur à chaque étape ; la base refait le classement par occurrence.
+- Correction : Supabase refuse tout UPDATE/DELETE sans WHERE (« safeupdate ») ; fonction d'import réécrite sans table temporaire (`0003_import_sans_table_temporaire.sql`, exécuté par Nicolas) et test qui relit les scripts pour l'empêcher.
+- Vérifié avec le vrai export : 289 lues, 289 nouvelles ; second passage du même fichier : 0 nouvelle, 289 déjà importées.
+
 ## Phases suivantes
-3. Fonctionnalités principales (import dans l'appli, statistiques, analyse IA, indice, programme, compte à rebours) · 4. Modules pédagogiques · 5. Commercialisation · 6. Tests et lancement.
+4. Modules pédagogiques · 5. Commercialisation · 6. Tests et lancement.
