@@ -170,6 +170,7 @@ Ordre : 6a vérifications (0 €) · 6b nom de domaine et e-mails · 6c bêta fe
   - Logos de Nicolas (clair et sombre) en place : `public/logos/` dans l'appli, `public/icones/` (64, 180, 512) pour l'onglet et l'écran d'accueil. Profil › Logo : « Selon l'apparence », « Clair » ou « Sombre », gardé dans un cookie d'affichage (`afpro-logo`, sans donnée personnelle). L'icône de l'écran d'accueil suit ce choix au moment de l'ajout (sombre par défaut) ; Android (manifeste) garde le sombre. Images découpées dans la planche envoyée en chat (~580 px par logo) : demander des fichiers 1024 px pour plus de netteté.
   - À faire valider par le juriste (6d) : avion bleu marine à traînée bleu-blanc-rouge + nom « AF Pro » peut évoquer Air France (règle « aucune affiliation suggérée »).
 - Culture aéronautique enrichie (11 décembre 2026, plan validé par Nicolas) : migration `0011_culture_suite.sql`, 3 fiches N1 en brouillon (instruments de pression, gratuite ; METAR/TAF et espaces aériens, Premium) et 23 questions : 10 fiches et 62 questions en tout. Sources SKYbrary (EUROCONTROL) lues le 11/12/2026. Instruments gyroscopiques non traités : le chapitre 8 du manuel FAA (PDF de 13 Mo) n'a pas été lu. Les fiches acceptent désormais les `codes` (affichés en police à chasse fixe).
+  - 0011 exécutée dans Supabase par Nicolas, les 3 fiches publiées et le quiz essayé : ça marche.
 - Prochaine séance : traiter les retours de la bêta ; puis 6d (démarches de Nicolas) et 6e (passage au payant, chaque dépense avec son accord).
 
 ## Phases suivantes
