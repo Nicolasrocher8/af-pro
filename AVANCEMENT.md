@@ -125,18 +125,23 @@ Principe : tout en mode test Stripe (0 €). Les vrais paiements ne s'allument q
 - Table `abonnements` écrite seulement par le serveur (fonction `enregistrer_abonnement_stripe`, clé secrète Supabase) ; `est_premium()` : essai, actif ou paiement en relance, ou Premium offert.
 - Administration › Premium : offrir Premium à un testeur jusqu'à une date (un an au plus), journalisé.
 
-### 5b Paiement Stripe (mode test) - écrit le 11 décembre 2026, pas encore essayé
+### 5b Paiement Stripe (mode test) - fait et essayé le 11 décembre 2026
 - Bibliothèque `stripe` 23.3. Prix lus chez Stripe par clé de recherche (`af-pro-mensuel`, `af-pro-annuel`) ; `npm run stripe:prix` les crée (refuse une clé live). Proposé : 9,99 €/mois, 79 €/an.
 - Page de paiement Stripe (Checkout), 7 jours d'essai pour un premier abonnement, case de consentement obligatoire.
 - Webhook `/api/stripe/webhook` (signature vérifiée, abonnement relu chez Stripe) et page `/abonnement/merci` qui enregistre aussitôt.
 - Profil : état de l'abonnement en clair, bouton « Gérer mon abonnement » (portail Stripe : résilier, carte, factures). Suppression du compte : résilie d'abord chez Stripe.
-- **Ta part (Nicolas)** : compte Stripe en mode test, clés `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_SECRET_KEY` dans `.env.local` et Vercel, portail client enregistré dans Stripe, webhook déclaré.
+- Fait par Nicolas : compte Stripe (environnement de test, gestion « produits individuels », pas Managed Payments à +3,5 %), clés dans `.env.local` et Vercel (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_SECRET_KEY`), webhook « AF Pro abonnements » (6 événements, charge utile instantanée, API 2026-11-18.endive), portail client enregistré. Prix créés par `npm run stripe:prix`.
+- Essayé sur iPhone avec la carte de test 4242 : paiement, page Merci, état dans le profil, résiliation par le portail : ça marche.
+- À savoir : la clé secrète Supabase n'a aucun droit sur les tables (Supabase n'en donne aucun d'office) ; elle n'appelle que les deux fonctions prévues pour Stripe.
+- Phase 6 : Managed Payments (Stripe vendeur officiel, gère la TVA, +3,5 %) à comparer au coût d'un comptable.
 
 ### 5c Pages juridiques - brouillons
 - Mentions légales et conditions de vente avec bandeau « en attente de relecture juridique » ; éléments entre crochets à compléter (éditeur, SIRET, adresse, TVA, rétractation, médiateur). Confidentialité et conditions d'utilisation mises à jour.
 
 ### 5d Pages publiques
 - `/decouvrir` (présentation, FAQ ; un visiteur non connecté y arrive), `/tarifs` (prix lus chez Stripe).
+
+**En attente : validation de la phase 5 par Nicolas.**
 
 ## Phases suivantes
 6. Tests et lancement (statut pour vendre, relecture juridique, contact Pilotest, Vercel Pro, domaine, e-mails, Stripe en mode réel).
