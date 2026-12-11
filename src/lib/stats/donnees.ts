@@ -2,6 +2,7 @@ import "server-only";
 
 import { getUtilisateur } from "@/lib/supabase/server";
 import { statsGlobales, statsParAptitude, statsParEpreuve, type Tentative } from "./calculs";
+import { calculerIndice } from "./indice";
 
 /** Charge les tentatives du candidat connecté (par paquets de 1 000) et calcule les trois niveaux. */
 export async function chargerStats() {
@@ -29,9 +30,12 @@ export async function chargerStats() {
     tentatives,
     (referentiel.data ?? []).map((r) => ({ epreuve: r.nom_pilotest, aptitudeId: r.aptitude_id })),
   );
+  const parAptitude = statsParAptitude(epreuves, aptitudes.data ?? []);
+  const global = statsGlobales(tentatives, epreuves);
   return {
     epreuves,
-    aptitudes: statsParAptitude(epreuves, aptitudes.data ?? []),
-    global: statsGlobales(tentatives, epreuves),
+    aptitudes: parAptitude,
+    global,
+    indice: calculerIndice(epreuves, parAptitude, global, tentatives),
   };
 }

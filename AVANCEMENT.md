@@ -61,5 +61,10 @@ Rien : phase validée.
 - Résultats : tuiles globales (tentatives, épreuves mesurées, semaines actives sur 8, dernière tentative), niveau par aptitude (moyenne des médianes, mention N4), liste des épreuves ; page par épreuve avec courbe (survol, clavier) et tableau de toutes les tentatives.
 - Vérifié dans l'aperçu au format iPhone sur les 289 tentatives réelles.
 
+### 3c Indice de préparation - fait le 11 décembre 2026
+- `src/lib/stats/indice.ts` : Niveau Pilotest 50 % (médiane des 5 dernières Stanines des épreuves mesurées, 1 → 0, 9 → 100, moyenne), Couverture 15 % (aptitudes travaillées au moins 3 fois sur 60 jours), Régularité 15 % (semaines actives sur 8), Anglais 10 % et Culture aéro 10 % non mesurés jusqu'à la phase 4 ; composantes non mesurées exclues, poids ramenés sur la part mesurée.
+- Carnet : indice, part de la méthode mesurée, détail de chaque composante avec ses chiffres, mention « pas une probabilité de réussite ».
+- Sur les données de Nicolas au 11 décembre : 59/100 sur 80 % de la méthode (Pilotest 41, couverture 88, régularité 88), vérifié à la main.
+
 ## Phases suivantes
 4. Modules pédagogiques · 5. Commercialisation · 6. Tests et lancement.

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { AVenir } from "@/components/ui";
+import { CarteIndice } from "@/components/indice";
+import { chargerStats } from "@/lib/stats/donnees";
 import { getUtilisateur } from "@/lib/supabase/server";
 
 export default async function Carnet() {
@@ -9,15 +10,17 @@ export default async function Carnet() {
     const { data } = await supabase.from("profiles").select("prenom").eq("id", user.id).maybeSingle();
     prenom = data?.prenom ?? null;
   }
+  const stats = await chargerStats();
+
   return (
     <>
-      <AVenir titre={prenom ? `Bonjour ${prenom}` : "Ton carnet"} phase={3}>
-        <p>
-          Ici apparaîtront ton indice de préparation, tes échéances avec leur compte à rebours et la séance du jour,
-          calculés à partir de tes propres résultats. Tant que rien n&apos;est importé, rien n&apos;est affiché : aucun
-          chiffre n&apos;est inventé.
-        </p>
-      </AVenir>
+      <header className="flex flex-col gap-1">
+        <h1 className="font-serif text-3xl font-medium sm:text-4xl">{prenom ? `Bonjour ${prenom}` : "Ton carnet"}</h1>
+        <p className="text-xs font-semibold tracking-wider text-ocre uppercase">Échéances et séance du jour : à venir (étape 3e)</p>
+      </header>
+
+      {stats ? <CarteIndice indice={stats.indice} /> : null}
+
       <ul className="grid gap-3 sm:grid-cols-2">
         {[
           ["/resultats", "Résultats Pilotest", "Importer tes exports, suivre tes Stanines"],
