@@ -55,5 +55,11 @@ Rien : phase validée.
 - Correction : Supabase refuse tout UPDATE/DELETE sans WHERE (« safeupdate ») ; fonction d'import réécrite sans table temporaire (`0003_import_sans_table_temporaire.sql`, exécuté par Nicolas) et test qui relit les scripts pour l'empêcher.
 - Vérifié avec le vrai export : 289 lues, 289 nouvelles ; second passage du même fichier : 0 nouvelle, 289 déjà importées.
 
+### 3b Statistiques à trois niveaux - fait le 11 décembre 2026
+- Calculs séparés de l'affichage (`src/lib/stats/calculs.ts`), testés sur l'export réel et recoupés avec un calcul indépendant (ex. Objets 3D : 76 tentatives, meilleure 9, médiane des 5 dernières 7, en hausse de 1).
+- Règles : Stanines lues telles quelles ; une épreuve n'est « mesurée » qu'à partir de 5 tentatives ; tendance = médiane des 5 dernières contre les 5 précédentes, signalée à partir de 1 point d'écart.
+- Résultats : tuiles globales (tentatives, épreuves mesurées, semaines actives sur 8, dernière tentative), niveau par aptitude (moyenne des médianes, mention N4), liste des épreuves ; page par épreuve avec courbe (survol, clavier) et tableau de toutes les tentatives.
+- Vérifié dans l'aperçu au format iPhone sur les 289 tentatives réelles.
+
 ## Phases suivantes
 4. Modules pédagogiques · 5. Commercialisation · 6. Tests et lancement.

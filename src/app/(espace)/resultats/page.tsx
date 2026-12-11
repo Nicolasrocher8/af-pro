@@ -1,45 +1,126 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Niveau, TendanceTexte, Tuile } from "@/components/stats";
 import { Fiabilite } from "@/components/ui";
+import { SEUIL_TENTATIVES } from "@/lib/stats/calculs";
+import { chargerStats } from "@/lib/stats/donnees";
 import { getUtilisateur } from "@/lib/supabase/server";
 import { ImportPilotest } from "./import";
 
 export const metadata: Metadata = { title: "Résultats" };
 
 const dateHeure = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Paris" });
+const jour = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Paris" });
+const jourCourt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", timeZone: "Europe/Paris" });
 
 type Rejet = { ligne: number; raison: string };
 
 export default async function Resultats() {
   const { supabase, user } = await getUtilisateur();
-  const [imports, total] =
+  const [stats, imports] =
     supabase && user
       ? await Promise.all([
+          chargerStats(),
           supabase
             .from("imports")
             .select("id, fichier_nom, lignes_lues, nouvelles, deja_importees, rejetees, identiques_dans_fichier, rejets, created_at")
             .order("created_at", { ascending: false })
             .limit(30),
-          supabase.from("tentatives").select("id", { count: "exact", head: true }),
         ])
       : [null, null];
+  const g = stats?.global;
+  const vide = !g || g.tentatives === 0;
 
   return (
     <>
       <header className="flex flex-col gap-2">
         <h1 className="font-serif text-3xl font-medium sm:text-4xl">Résultats Pilotest</h1>
         <p className="text-sm text-doux">
-          {total?.count ? (
-            <>
-              <span className="font-mono text-encre">{total.count}</span> tentative{total.count > 1 ? "s" : ""} enregistrée
-              {total.count > 1 ? "s" : ""}. Les statistiques arrivent à l&apos;étape suivante.
-            </>
-          ) : (
-            "Aucune tentative pour l'instant : importe ton premier export."
-          )}
+          {vide
+            ? "Aucune tentative pour l'instant : importe ton premier export."
+            : `Du ${jour.format(new Date(g.premiere!))} au ${jour.format(new Date(g.derniere!))}. Stanines telles que fournies par Pilotest.`}
         </p>
       </header>
 
-      <ImportPilotest />
+      {vide ? <ImportPilotest /> : null}
+
+      {!vide ? (
+        <>
+          <section aria-label="Vue d'ensemble" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Tuile libelle="Tentatives" valeur={String(g.tentatives)} detail={`${g.tentatives30j} sur les 30 derniers jours`} />
+            <Tuile libelle="Épreuves mesurées" valeur={`${g.epreuvesMesurees}/${g.epreuves}`} detail={`au moins ${SEUIL_TENTATIVES} tentatives`} />
+            <Tuile libelle="Semaines actives" valeur={`${g.semainesActives8}/8`} detail="sur les 8 dernières semaines" />
+            <Tuile
+              libelle="Dernière tentative"
+              valeur={jourCourt.format(new Date(g.derniere!))}
+              detail={new Date(g.derniere!).toLocaleDateString("fr-FR", { year: "numeric", timeZone: "Europe/Paris" })}
+            />
+          </section>
+
+          <section className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
+              <h2 className="font-serif text-2xl font-medium">Par aptitude</h2>
+              <p className="text-sm text-doux">Moyenne des médianes (5 dernières tentatives) des épreuves mesurées.</p>
+            </div>
+            <ul className="flex flex-col divide-y divide-filet border-y border-filet">
+              {stats.aptitudes
+                .filter((a) => a.tentatives > 0)
+                .map((a) => (
+                  <li key={a.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
+                    <div className="flex flex-col">
+                      <span className="font-serif text-lg">{a.nom}</span>
+                      <span className="text-xs text-doux">
+                        {a.epreuves.length} épreuve{a.epreuves.length > 1 ? "s" : ""} · {a.tentatives} tentative{a.tentatives > 1 ? "s" : ""}
+                        {a.epreuvesMesurees < a.epreuves.length ? ` · ${a.epreuvesMesurees} mesurée(s)` : ""}
+                      </span>
+                    </div>
+                    <Niveau valeur={a.niveau} />
+                  </li>
+                ))}
+            </ul>
+            {stats.aptitudes.some((a) => a.tentatives === 0 && a.id !== "non-classee") ? (
+              <p className="text-xs text-doux">
+                Pas encore travaillé :{" "}
+                {stats.aptitudes
+                  .filter((a) => a.tentatives === 0)
+                  .map((a) => a.nom)
+                  .join(", ")}
+                .
+              </p>
+            ) : null}
+            <Fiabilite niveau="N4">Le classement des épreuves par aptitude est une interprétation de leurs noms.</Fiabilite>
+          </section>
+
+          <section className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
+              <h2 className="font-serif text-2xl font-medium">Par épreuve</h2>
+              <p className="text-sm text-doux">
+                Médiane des 5 dernières Stanines ; tendance par rapport aux 5 précédentes (écart d&apos;au moins 1 point).
+              </p>
+            </div>
+            <ul className="flex flex-col divide-y divide-filet border-y border-filet">
+              {stats.epreuves.map((e) => (
+                <li key={e.epreuve}>
+                  <Link
+                    href={`/resultats/epreuve?nom=${encodeURIComponent(e.epreuve)}`}
+                    className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 hover:bg-surligneur"
+                  >
+                    <div className="flex min-w-0 flex-col">
+                      <span className="truncate">{e.epreuve}</span>
+                      <span className="text-xs text-doux">
+                        {e.tentatives} tentative{e.tentatives > 1 ? "s" : ""} · meilleure {e.meilleureStanine} · <TendanceTexte e={e} />
+                      </span>
+                    </div>
+                    <Niveau valeur={e.mediane5} n={e.tentatives} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <ImportPilotest />
+        </>
+      ) : null}
 
       <section className="flex flex-col gap-3">
         <h2 className="font-serif text-xl font-medium">Historique des imports</h2>
@@ -78,8 +159,6 @@ export default async function Resultats() {
           </ul>
         )}
       </section>
-
-      <Fiabilite niveau="N4">Le classement des épreuves par aptitude est une interprétation de leurs noms.</Fiabilite>
     </>
   );
 }

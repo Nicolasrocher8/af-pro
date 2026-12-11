@@ -68,15 +68,15 @@ export function Message({ type = "info", children }: { type?: "info" | "erreur";
 }
 
 /** Jauge Stanine (reprise de la direction Instrument) : 9 cases, valeur Pilotest affichée telle quelle. */
-export function JaugeStanine({ valeur }: { valeur: number }) {
+export function JaugeStanine({ valeur, libelle }: { valeur: number; libelle?: string }) {
   return (
-    <span className="inline-flex items-center gap-2" role="img" aria-label={`Stanine ${valeur} sur 9`}>
+    <span className="inline-flex items-center gap-2" role="img" aria-label={`Stanine ${libelle ?? valeur} sur 9`}>
       <span className="inline-flex gap-0.5" aria-hidden>
         {Array.from({ length: 9 }, (_, i) => (
           <span key={i} className={`h-3.5 w-1.5 rounded-[1px] ${i < valeur ? (valeur >= 7 ? "bg-vert" : "bg-encre") : "bg-filet"}`} />
         ))}
       </span>
-      <span className="font-mono text-sm font-semibold">{valeur}</span>
+      <span className="font-mono text-sm font-semibold">{libelle ?? valeur}</span>
     </span>
   );
 }
