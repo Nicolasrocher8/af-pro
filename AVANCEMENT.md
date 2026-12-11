@@ -25,10 +25,12 @@ Décisions : nom AF Pro gardé ; direction B « Carnet » + jauge Stanine de A ;
 - Profil enregistré (prénom, situation, apparence) : « Bonjour Nicolas » s'affiche sur le carnet.
 - Correction : les projets Supabase récents n'accordent plus les tables d'office ; `0002_droits.sql` accorde le strict nécessaire (visiteur non connecté : rien ; profil : seulement prénom, situation, apparence). Le banc de test imite désormais ce comportement strict.
 - Administration : compte de Nicolas déclaré administrateur ; tableau des 19 épreuves affiché, noms identiques à ceux des exports réels (vérifié). Les accents avaient été abîmés par un copier-coller (presse-papiers non UTF-8) : référentiel effacé et recréé, propre.
+- Export des données (JSON) : téléchargé par Nicolas.
+- Mot de passe oublié : demande envoyée ; lien périmé → message « lien invalide » ; lien ouvert dans un autre navigateur → message d'explication (vérifié dans Safari). Le parcours complet jusqu'au nouveau mot de passe reste à faire : limite d'envoi d'e-mails de Supabase atteinte le 11 décembre, à refaire le soir même.
 - Lien d'e-mail ouvert dans un autre navigateur (Mail › Safari) : l'adresse est quand même confirmée et l'appli le dit ; pour un nouveau mot de passe, elle explique de refaire la demande dans le bon navigateur.
 
 ### Pas encore testé
-- Mot de passe oublié de bout en bout, export des données, suppression du compte.
+- Mot de passe oublié jusqu'au nouveau mot de passe (limite d'e-mails), suppression d'un compte (avec un compte d'essai).
 
 ### Reste avant validation de la phase 2
 1. Essais restants ci-dessus.
