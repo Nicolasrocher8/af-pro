@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BadgePremium } from "@/components/premium";
-import { Bouton, Fiabilite } from "@/components/ui";
+import { Bouton } from "@/components/ui";
 import { sessionDuJour, type Revision } from "@/lib/anglais/vocabulaire";
 import { jourParis } from "@/lib/programme/programme";
 import { getUtilisateur } from "@/lib/supabase/server";
@@ -34,14 +34,17 @@ export default async function Anglais() {
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
         <h1 className="font-serif text-3xl font-medium leading-tight sm:text-4xl">Anglais</h1>
-        <Fiabilite niveau="N1">
-          Depuis l&apos;offre 2026, la PSY0 comprend une épreuve d&apos;anglais renforcé qui évalue la compréhension orale, la
-          compréhension écrite et l&apos;expression orale.{" "}
-          <a href="https://corporate.airfrance.com/fr/pilote-de-ligne" target="_blank" rel="noopener noreferrer" className="text-vert underline underline-offset-2">
-            Source : Air France
+        <p className="max-w-prose text-base leading-7 text-doux">
+          La PSY0 comprend une épreuve d&apos;anglais renforcé : compréhension orale, écrite et expression orale.{" "}
+          <a
+            href="https://corporate.airfrance.com/fr/pilote-de-ligne"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs whitespace-nowrap text-vert underline underline-offset-2"
+          >
+            Source Air France, 11/12/2026
           </a>
-          , consultée le 11 décembre 2026.
-        </Fiabilite>
+        </p>
       </header>
 
       <section className="flex flex-col gap-3 rounded-lg border border-filet bg-carte p-5">
@@ -56,10 +59,6 @@ export default async function Anglais() {
         ) : (
           <p className="text-sm text-doux">Pas encore mesuré : passe le test de niveau.</p>
         )}
-        <Fiabilite niveau="N4">
-          Estimation d&apos;AF Pro à partir de la grammaire et du vocabulaire, pas une certification. Air France ne publie
-          pas de niveau attendu pour les Cadets : l&apos;objectif est le tien.
-        </Fiabilite>
         <form action={enregistrerObjectif} className="flex items-end gap-3">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="objectif" className="text-sm text-doux">

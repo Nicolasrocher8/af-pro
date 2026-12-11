@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Niveau, TendanceTexte, Tuile } from "@/components/stats";
-import { Fiabilite } from "@/components/ui";
 import { SEUIL_TENTATIVES } from "@/lib/stats/calculs";
 import { chargerStats } from "@/lib/stats/donnees";
 import { getUtilisateur } from "@/lib/supabase/server";
@@ -118,7 +117,6 @@ export default async function Resultats() {
                 .
               </p>
             ) : null}
-            <Fiabilite niveau="N4">Le classement des épreuves par aptitude est une interprétation de leurs noms.</Fiabilite>
           </section>
 
           <section className="flex flex-col gap-3">

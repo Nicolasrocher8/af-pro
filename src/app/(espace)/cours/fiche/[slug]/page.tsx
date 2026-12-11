@@ -3,20 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TexteRiche } from "@/components/texte-riche";
 import { BadgePremium, InvitationPremium } from "@/components/premium";
-import { Fiabilite } from "@/components/ui";
+import { PastilleFiabilite } from "@/components/ui";
 import { estAdmin, ficheParSlug } from "@/lib/contenus/donnees";
 import { RUBRIQUES } from "@/lib/contenus/fiche";
 import { Signalement } from "./signalement";
 
 const jour = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" });
 const date = (iso: string) => jour.format(new Date(`${iso}T00:00:00Z`));
-
-const EXPLICATION = {
-  N1: "Repris d'une source officielle ou documentée, citée ci-dessous.",
-  N2: "Témoignage de candidat : ce n'est pas une information officielle.",
-  N3: "Ce que rapportent plusieurs candidats : ce n'est pas une information officielle.",
-  N4: "Conseil de méthode ou interprétation d'AF Pro, pas une information d'Air France.",
-} as const;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const fiche = await ficheParSlug((await params).slug);
@@ -38,7 +31,7 @@ export default async function PageFiche({ params }: { params: Promise<{ slug: st
         <h1 className="font-serif text-3xl font-medium leading-tight sm:text-4xl">{fiche.titre}</h1>
         {fiche.premium ? <BadgePremium /> : null}
         {fiche.publie ? null : <p className="text-xs font-semibold tracking-wider text-ocre uppercase">Brouillon : visible des administrateurs seulement</p>}
-        <Fiabilite niveau={fiche.niveau_fiabilite}>{EXPLICATION[fiche.niveau_fiabilite]}</Fiabilite>
+        <PastilleFiabilite niveau={fiche.niveau_fiabilite} />
       </header>
 
       {fiche.corps !== null ? (

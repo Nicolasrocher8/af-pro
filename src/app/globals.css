@@ -13,6 +13,10 @@
   --surligneur: #efe4cc;
   --sur-encre: #f6f3ec;
   --erreur: #a3261c;
+  /* Classes de Stanine (1-3, 4-6, 7-9), vérifiées pour le daltonisme ; la valeur est toujours écrite à côté. */
+  --stanine-bas: #c4462b;
+  --stanine-moyen: #d99a1e;
+  --stanine-haut: #2e8b57;
   color-scheme: light;
 }
 
@@ -28,6 +32,9 @@
     --surligneur: #2a2620;
     --sur-encre: #16181d;
     --erreur: #f2938a;
+    --stanine-bas: #dd4b4b;
+    --stanine-moyen: #c08f1f;
+    --stanine-haut: #2f9e6a;
     color-scheme: dark;
   }
 }
@@ -43,6 +50,9 @@
   --surligneur: #2a2620;
   --sur-encre: #16181d;
   --erreur: #f2938a;
+  --stanine-bas: #dd4b4b;
+  --stanine-moyen: #c08f1f;
+  --stanine-haut: #2f9e6a;
   color-scheme: dark;
 }
 
@@ -54,6 +64,9 @@
   --color-filet: var(--filet);
   --color-vert: var(--vert);
   --color-ocre: var(--ocre);
+  --color-stanine-bas: var(--stanine-bas);
+  --color-stanine-moyen: var(--stanine-moyen);
+  --color-stanine-haut: var(--stanine-haut);
   --color-surligneur: var(--surligneur);
   --color-sur-encre: var(--sur-encre);
   --color-erreur: var(--erreur);
@@ -64,6 +77,25 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+}
+
+/* Réponse immédiate au toucher sur iPhone (pas d'attente du double-tap). */
+a,
+button,
+select,
+label,
+summary {
+  touch-action: manipulation;
+}
+
+/* Curseur de l'écriture du « Bonjour ». */
+@keyframes clignote {
+  50% {
+    opacity: 0;
+  }
+}
+.curseur-ecriture {
+  animation: clignote 0.9s steps(1) infinite;
 }
 
 body {

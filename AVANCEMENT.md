@@ -162,6 +162,12 @@ Ordre : 6a vérifications (0 €) · 6b nom de domaine et e-mails · 6c bêta fe
 
 ### 6c Bêta fermée - en cours (Nicolas)
 - Message d'invitation rédigé le 11 décembre 2026 (version longue et courte). Nicolas invite 3 à 10 candidats, leur offre Premium depuis Administration › Premium, recueille les retours (« Signaler une erreur » et messages directs).
+- Premiers retours de Nicolas (11 décembre 2026), traités :
+  - Lenteur au toucher : écran de chargement immédiat (`(espace)/loading.tsx`), session vérifiée par signature (`getClaims`) une fois par requête au lieu d'un appel à Supabase Auth par composant (`getUtilisateurVerifie` garde l'appel complet pour l'export et le paiement), pages déjà vues gardées 30 s (`staleTimes`), `touch-action: manipulation`. Mesuré en production locale : réaction au toucher ~15 ms, page complète ~300 ms.
+  - Messages d'avertissement retirés (indice, résultats, programme, anglais, test d'anglais, administration). Décision : l'indice n'est toujours présenté nulle part comme une probabilité ; la mention reste seulement dans les pages publiques (Découvrir, Tarifs, Conditions). Fiches : le niveau de fiabilité devient une pastille discrète (règle N1 à N4 du cahier des charges), sources datées en bas de fiche.
+  - « Bonjour Prénom » écrit lettre par lettre à l'ouverture (une fois par ouverture, désactivé si « réduire les animations ») ; formule selon l'heure de Paris : Hey / Bonjour / Salut le matin, Bonjour / Salut la journée, Bonsoir / Salut le soir.
+  - Jauge Stanine en couleurs par classe (1-3, 4-6, 7-9), palette vérifiée daltonisme en clair et sombre. Couleurs exactes de Pilotest pas reprises : Nicolas doit envoyer une capture pour les caler.
+  - En attente : les logos clair et sombre de Nicolas (pas reçus), à rendre modifiables dans les réglages.
 - Prochaine séance : traiter les retours de la bêta ; puis 6d (démarches de Nicolas) et 6e (passage au payant, chaque dépense avec son accord).
 
 ## Phases suivantes

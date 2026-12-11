@@ -65,12 +65,25 @@ export function Message({ type = "info", children }: { type?: "info" | "erreur";
 }
 
 /** Jauge Stanine (reprise de la direction Instrument) : 9 cases, valeur Pilotest affichée telle quelle. */
+// Chaque case prend la couleur de sa classe : 1 à 3, 4 à 6, 7 à 9.
+const CLASSE_STANINE = [
+  "bg-stanine-bas",
+  "bg-stanine-bas",
+  "bg-stanine-bas",
+  "bg-stanine-moyen",
+  "bg-stanine-moyen",
+  "bg-stanine-moyen",
+  "bg-stanine-haut",
+  "bg-stanine-haut",
+  "bg-stanine-haut",
+];
+
 export function JaugeStanine({ valeur, libelle }: { valeur: number; libelle?: string }) {
   return (
     <span className="inline-flex items-center gap-2" role="img" aria-label={`Stanine ${libelle ?? valeur} sur 9`}>
       <span className="inline-flex gap-0.5" aria-hidden>
         {Array.from({ length: 9 }, (_, i) => (
-          <span key={i} className={`h-3.5 w-1.5 rounded-[1px] ${i < valeur ? (valeur >= 7 ? "bg-vert" : "bg-encre") : "bg-filet"}`} />
+          <span key={i} className={`h-3.5 w-1.5 rounded-[1px] ${i < valeur ? CLASSE_STANINE[i] : "bg-filet"}`} />
         ))}
       </span>
       <span className="font-mono text-sm font-semibold">{libelle ?? valeur}</span>
@@ -85,14 +98,13 @@ const FIABILITE = {
   N4: { nom: "Hypothèse ou interprétation", couleur: "border-filet" },
 } as const;
 
-export function Fiabilite({ niveau, children }: { niveau: keyof typeof FIABILITE; children?: ReactNode }) {
+/** Niveau de fiabilité en une pastille discrète (les sources et leurs dates sont listées en bas de la fiche). */
+export function PastilleFiabilite({ niveau }: { niveau: keyof typeof FIABILITE }) {
   const f = FIABILITE[niveau];
   return (
-    <p className={`border-l-2 pl-3 text-sm leading-5 ${f.couleur}`}>
-      <span className="font-semibold">
-        Fiabilité {niveau} · {f.nom}.
-      </span>{" "}
-      {children}
-    </p>
+    <span className={`self-start rounded-full border px-2.5 py-0.5 text-xs text-doux ${f.couleur}`}>
+      {niveau} · {f.nom}
+    </span>
   );
 }
+

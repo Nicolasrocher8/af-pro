@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Fiabilite } from "@/components/ui";
 import { getUtilisateur } from "@/lib/supabase/server";
 import { classerEpreuve } from "./actions";
 
@@ -35,10 +34,6 @@ export default async function Admin() {
       </Link>
       <section className="flex flex-col gap-3">
         <h2 className="font-serif text-xl font-medium">Épreuves Pilotest et aptitudes</h2>
-        <Fiabilite niveau="N4">
-          Classement déduit des noms d&apos;épreuves. Le changer recalcule aussitôt les résultats par aptitude et
-          l&apos;indice de chaque candidat ; les Stanines, elles, ne changent jamais.
-        </Fiabilite>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[32rem] text-left text-sm">
             <thead className="border-b border-encre text-doux">

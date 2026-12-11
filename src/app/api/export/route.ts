@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { getUtilisateur } from "@/lib/supabase/server";
+import { getUtilisateurVerifie } from "@/lib/supabase/server";
 
 // Droit d'accès et de portabilité (RGPD) : toutes les données du candidat, en JSON.
 // Les règles RLS garantissent que chaque requête ne renvoie que ses propres lignes.
 export async function GET() {
-  const { supabase, user } = await getUtilisateur();
+  const { supabase, user } = await getUtilisateurVerifie();
   if (!supabase || !user) return NextResponse.json({ erreur: "Connexion requise." }, { status: 401 });
 
   const [profil, imports, tentatives, echeances, analyses, seances, signalements, quiz, testsAnglais, revisions, abonnement] = await Promise.all([

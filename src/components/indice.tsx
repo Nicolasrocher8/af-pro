@@ -59,10 +59,6 @@ export function CarteIndice({ indice }: { indice: Indice }) {
         ))}
       </ul>
 
-      <p className="border-l-2 border-ocre pl-3 text-xs leading-5">
-        Une aide pour organiser ton entraînement, <strong>pas une probabilité de réussite</strong>. Les sélections Air France
-        n&apos;utilisent pas cet indice.
-      </p>
     </section>
   );
 }

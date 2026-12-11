@@ -11,7 +11,7 @@ export default function TestAnglais() {
       <EnteteAnglais titre="Test de niveau">
         <p>
           24 questions de grammaire et de vocabulaire, de plus en plus difficiles. Réponds sans dictionnaire ; si tu ne sais
-          pas, laisse vide. Le résultat est une estimation d&apos;AF Pro, pas une certification.
+          pas, laisse vide.
         </p>
       </EnteteAnglais>
       <FormulaireTest questions={questionsSansReponse()} />

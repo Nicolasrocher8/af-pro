@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Fiabilite } from "@/components/ui";
 import { ETAPES, NATURES, versChampParis, type Echeance } from "@/lib/programme/echeances";
 import { construireProgramme, jourParis } from "@/lib/programme/programme";
 import { chargerStats } from "@/lib/stats/donnees";
@@ -129,10 +128,6 @@ export default async function Programme({ searchParams }: PageProps<"/programme"
             </Link>
           ) : null}
         </div>
-        <Fiabilite niveau="N4">
-          Une date est « officielle » seulement si tu cites la page qui l&apos;annonce ; sinon elle reste prévisionnelle ou
-          personnelle.
-        </Fiabilite>
       </section>
     </>
   );

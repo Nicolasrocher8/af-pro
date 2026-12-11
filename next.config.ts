@@ -4,6 +4,8 @@ import type { NextConfig } from "next";
 // les pages sont rendues à la demande, sans « Cache Components ».
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Une page déjà vue reste affichée instantanément pendant 30 s quand on y revient (les actions la rafraîchissent).
+  experimental: { staleTimes: { dynamic: 30 } },
   async headers() {
     return [
       {

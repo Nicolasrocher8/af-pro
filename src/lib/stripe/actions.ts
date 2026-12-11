@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { monAbonnement } from "@/lib/premium/donnees";
 import { siteUrl } from "@/lib/supabase/config";
-import { getUtilisateur } from "@/lib/supabase/server";
+import { getUtilisateurVerifie } from "@/lib/supabase/server";
 import { ESSAI_JOURS, PRIX, prixAffiches, stripe, stripeConfigure, type Offre } from "./serveur";
 
 export type EtatAbonnement = { erreur?: string };
@@ -12,7 +12,7 @@ const EN_COURS = ["trialing", "active", "past_due", "unpaid", "incomplete", "pau
 
 /** Ouvre la page de paiement de Stripe pour l'offre choisie. */
 export async function sAbonner(_: EtatAbonnement, f: FormData): Promise<EtatAbonnement> {
-  const { supabase, user } = await getUtilisateur();
+  const { supabase, user } = await getUtilisateurVerifie();
   if (!supabase || !user?.email) redirect("/inscription");
   const offre = String(f.get("offre") ?? "") as Offre;
   if (!(offre in PRIX)) return { erreur: "Choisis une offre." };

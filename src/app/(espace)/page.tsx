@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { CompteARebours } from "@/components/compte-a-rebours";
+import { Salutation } from "@/components/salutation";
 import { CarteIndice } from "@/components/indice";
 import { NATURES, prochaine, type Echeance } from "@/lib/programme/echeances";
 import { construireProgramme, jourParis, lundiDe } from "@/lib/programme/programme";
 import { chargerStats } from "@/lib/stats/donnees";
+import { salutation } from "@/lib/salutation/salutation";
 import { getUtilisateur } from "@/lib/supabase/server";
 
 const dateHeure = new Intl.DateTimeFormat("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: "Europe/Paris" });
@@ -34,7 +36,7 @@ export default async function Carnet() {
   return (
     <>
       <header className="flex flex-col gap-1">
-        <h1 className="font-serif text-3xl font-medium sm:text-4xl">{prenom ? `Bonjour ${prenom}` : "Ton carnet"}</h1>
+        <Salutation texte={salutation(instant, prenom)} />
       </header>
 
       <section className="flex flex-col gap-3 rounded-lg border border-filet bg-carte p-5" aria-labelledby="titre-echeance">
