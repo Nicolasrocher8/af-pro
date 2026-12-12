@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GRATUIT, PREMIUM } from "@/lib/offre";
 import { monAbonnement } from "@/lib/premium/donnees";
 import { ESSAI_JOURS, formaterPrix, prixAffiches } from "@/lib/stripe/serveur";
 import { getUtilisateur } from "@/lib/supabase/server";
@@ -8,22 +9,6 @@ import { FormulaireAbonnement } from "./formulaire";
 export const metadata: Metadata = { title: "Tarifs" };
 export const dynamic = "force-dynamic";
 
-const GRATUIT = [
-  "Import de tes exports Pilotest et historique complet",
-  "Résultats par épreuve et par aptitude",
-  "Indice de préparation et analyse de tes résultats",
-  "Programme de la semaine et échéances",
-  "Fiches officielles : conditions, déroulé de PSY0, PSY1 et PSY2",
-  "Test de niveau d'anglais",
-  "Deux fiches de culture aéronautique et leur quiz",
-];
-const PREMIUM = [
-  "Tout ce qui est gratuit",
-  "Fiches de méthode par aptitude, entretien, stress",
-  "Toute la culture aéronautique et le quiz complet",
-  "Vocabulaire de l'aviation en révisions espacées",
-  "Compréhension et expression orales en anglais",
-];
 
 export default async function Tarifs() {
   const [{ user }, prix, { premium }] = await Promise.all([getUtilisateur(), prixAffiches(), monAbonnement()]);

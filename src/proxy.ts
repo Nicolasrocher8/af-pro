@@ -11,6 +11,7 @@ const PAGES_PUBLIQUES = [
   "/confidentialite",
   "/conditions",
   "/decouvrir",
+  "/installer",
   "/tarifs",
   "/mentions-legales",
   "/conditions-de-vente",

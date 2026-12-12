@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Message } from "@/components/ui";
 import { textes } from "@/i18n";
 import { cookies } from "next/headers";
@@ -25,6 +26,10 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
         <h1 className="font-serif text-3xl font-medium sm:text-4xl">{t.profil.titre}</h1>
         <p className="text-sm text-doux">{user.email}</p>
       </header>
+      <Link href="/installer" className="flex flex-col gap-1 rounded-lg border border-filet bg-carte p-4 hover:border-encre">
+        <span className="font-serif text-lg font-medium">Installer AF Pro sur ton écran d&apos;accueil</span>
+        <span className="text-sm text-doux">Le tutoriel pas à pas, pour iPhone, Android et ordinateur</span>
+      </Link>
       <FormulaireProfil
         profil={profil ?? { prenom: null, profil_candidat: null, theme: "systeme" }}
         logo={lireChoixLogo((await cookies()).get(COOKIE_LOGO)?.value)}
