@@ -1,9 +1,10 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { SelectAvionPrefere } from "@/components/select-avion-prefere";
 import { Bouton, Champ, Message } from "@/components/ui";
 import { textes } from "@/i18n";
-import { appliquerCodeFamille, enregistrerAvatar, enregistrerProfil, enregistrerPseudo, supprimerCompte } from "./actions";
+import { appliquerCodeFamille, enregistrerAvatar, enregistrerAvionPrefere, enregistrerProfil, enregistrerPseudo, supprimerCompte } from "./actions";
 
 const t = textes();
 
@@ -63,6 +64,22 @@ export function FormulaireProfil({ profil }: { profil: Profil }) {
       <Bouton type="submit" disabled={enCours} className="self-start">
         {t.profil.enregistrer}
       </Bouton>
+    </form>
+  );
+}
+
+export function FormulaireAvionPrefere({ valeur }: { valeur: string | null }) {
+  const [etat, envoyer, enCours] = useActionState(enregistrerAvionPrefere, {});
+  return (
+    <form action={envoyer} className="flex max-w-2xl flex-col gap-3 border-t border-filet pt-6">
+      <div>
+        <h2 className="font-serif text-xl font-medium">Mon avion préféré</h2>
+        <p className="mt-1 text-sm text-doux">C’est un choix personnel, privé, sans effet sur AF Pro.</p>
+      </div>
+      <SelectAvionPrefere value={valeur ?? undefined} />
+      {etat.erreur ? <Message type="erreur">{etat.erreur}</Message> : null}
+      {etat.info ? <Message>{etat.info}</Message> : null}
+      <Bouton type="submit" disabled={enCours} className="self-start">Enregistrer</Bouton>
     </form>
   );
 }

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { timingSafeEqual } from "node:crypto";
 import { textes } from "@/i18n";
+import { normaliserAvionPrefere } from "@/lib/profil/avions-ligne";
 import { getUtilisateur, getUtilisateurVerifie } from "@/lib/supabase/server";
 import { monAbonnement } from "@/lib/premium/donnees";
 import { accorderPremiumFamille, stripe, stripeConfigure } from "@/lib/stripe/serveur";
@@ -55,6 +56,20 @@ export async function enregistrerProfil(_: EtatProfil, f: FormData): Promise<Eta
   }
   revalidatePath("/", "layout");
   return { info: t.profil.enregistre };
+}
+
+export async function enregistrerAvionPrefere(_: EtatProfil, f: FormData): Promise<EtatProfil> {
+  const { supabase, user } = await getUtilisateur();
+  if (!supabase || !user) return { erreur: t.comptes.nonConfigure };
+  const avionPrefere = normaliserAvionPrefere(String(f.get("avionPrefere") ?? ""));
+  if (avionPrefere === undefined) return { erreur: "Choisis un avion de ligne ou l’option sans préférence." };
+  const { error } = await supabase.from("profiles").update({ avion_prefere: avionPrefere }).eq("id", user.id);
+  if (error) {
+    console.error("enregistrerAvionPrefere", { code: error.code, message: error.message });
+    return { erreur: t.comptes.erreurGenerique };
+  }
+  revalidatePath("/profil");
+  return { info: "Ton avion préféré est enregistré." };
 }
 
 /** Enregistre l'avatar du profil ou l'emoji pilote choisi. */

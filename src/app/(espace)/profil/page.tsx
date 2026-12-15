@@ -10,7 +10,7 @@ import { getUtilisateur } from "@/lib/supabase/server";
 import { seDeconnecter } from "../../(compte)/actions";
 import { FormulaireSessionPsy0 } from "../programme/formulaires";
 import { SectionAbonnement } from "./abonnement";
-import { FormulaireAvatar, FormulaireProfil, FormulairePseudo, FormulaireSuppression } from "./formulaires";
+import { FormulaireAvatar, FormulaireAvionPrefere, FormulaireProfil, FormulairePseudo, FormulaireSuppression } from "./formulaires";
 import { InvitationInstallation } from "./installation";
 import { ReglagesNotifications } from "./notifications";
 
@@ -25,7 +25,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
     return <h1 className="font-serif text-3xl font-medium">{t.profil.titre}</h1>;
   }
   const [{ data: profil }, stats, { data: rappelsActifs }, { data: echeances }] = await Promise.all([
-    supabase.from("profiles").select("created_at, prenom, profil_candidat, avatar_path, avatar_pilote, avatar_pilote_teint, pseudo").eq("id", user.id).maybeSingle(),
+    supabase.from("profiles").select("created_at, prenom, profil_candidat, avatar_path, avatar_pilote, avatar_pilote_teint, pseudo, avion_prefere").eq("id", user.id).maybeSingle(),
     chargerStats(),
     supabase.rpc("notifications_push_actives"),
     supabase.from("echeances").select("id, etape, libelle, date_cible, nature, source_url").order("date_cible"),
@@ -58,6 +58,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
       <FormulaireProfil
         profil={profil ?? { prenom: null, profil_candidat: null }}
       />
+      <FormulaireAvionPrefere valeur={profil?.avion_prefere ?? null} />
       <section className="flex flex-col gap-4 border-t border-filet pt-6">
         <div className="flex flex-col gap-1">
           <h2 className="font-serif text-xl font-medium">Ma session PSY0</h2>

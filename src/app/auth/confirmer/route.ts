@@ -1,6 +1,7 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { suiteSure } from "@/lib/chemins";
+import { normaliserAvionPrefere } from "@/lib/profil/avions-ligne";
 import { enregistrerSessionPsy0 } from "@/lib/programme/enregistrer-session-psy0";
 import { trouverSessionPsy0 } from "@/lib/programme/sessions-psy0";
 import { getSupabaseServer } from "@/lib/supabase/server";
@@ -26,6 +27,10 @@ export async function GET(request: NextRequest) {
         const motivation = Number(user?.user_metadata.motivation_preparation);
         if (user && Number.isInteger(motivation) && motivation >= 0 && motivation <= 100) {
           await supabase.from("profiles").update({ motivation_preparation: motivation }).eq("id", user.id);
+        }
+        const avionPrefere = normaliserAvionPrefere(String(user?.user_metadata.avion_prefere ?? ""));
+        if (user && avionPrefere !== undefined) {
+          await supabase.from("profiles").update({ avion_prefere: avionPrefere }).eq("id", user.id);
         }
       }
       return NextResponse.redirect(new URL(suite, request.url));

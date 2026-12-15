@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { SelectAvionPrefere } from "@/components/select-avion-prefere";
 import { Bouton, Champ, Message } from "@/components/ui";
 import { textes } from "@/i18n";
 import { SESSIONS_PSY0 } from "@/lib/programme/sessions-psy0";
@@ -58,6 +59,13 @@ export function Formulaire({ action, bouton, champs, inscription, actionGoogle }
         </fieldset>
       ) : null}
       {inscription ? <JaugeMotivation /> : null}
+      {inscription ? (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="text-sm font-semibold">Quel est ton avion de ligne préféré ?</legend>
+          <p className="text-xs leading-5 text-doux">C’est un choix personnel, privé, sans effet sur AF Pro.</p>
+          <SelectAvionPrefere value={etat.avionPrefere} />
+        </fieldset>
+      ) : null}
       {champs.includes("nouveauMotDePasse") ? (
         <Champ
           id="motDePasse"
