@@ -24,7 +24,6 @@ function Anneau({ valeur, nom }: { valeur: number | null; nom: string }) {
             cy="50"
             r={rayon}
             fill="none"
-            stroke="currentColor"
             strokeWidth="7"
             strokeLinecap="round"
             strokeDasharray={`${rempli} ${perimetre}`}
