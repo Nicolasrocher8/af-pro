@@ -109,6 +109,43 @@ body {
   outline-offset: 2px;
 }
 
+/* Apparences personnalisables depuis le profil. */
+:root[data-preset="minuit"] { --papier:#111722; --carte:#1a2433; --encre:#edf2fa; --doux:#aab6c8; --filet:#344155; --vert:#8fb4ff; --surligneur:#26354b; --sur-encre:#111722; color-scheme:dark; }
+:root[data-preset="ardoise"] { --papier:#171d27; --carte:#202a38; --encre:#edf2f8; --doux:#acb8c8; --filet:#3b4a5e; --vert:#91b5e8; --surligneur:#293849; --sur-encre:#171d27; color-scheme:dark; }
+:root[data-preset="neon"] { --vert:#6255e7; --surligneur:#ece8ff; }
+:root[data-preset="aurore"] { --vert:#c63d74; --surligneur:#f8e5ee; }
+:root[data-preset="foret"] { --vert:#28744d; --surligneur:#e1eee4; }
+:root[data-palette="ocean"] { --vert:#087e9d; --surligneur:#dff2f4; }
+:root[data-palette="nuit"] { --vert:#6558e8; --surligneur:#ede8ff; }
+:root[data-palette="foret"] { --vert:#28744d; --surligneur:#e1eee4; }
+:root[data-palette="coucher"] { --vert:#cc4d52; --surligneur:#fae8df; }
+:root[data-palette="rose"] { --vert:#b23483; --surligneur:#f6e5f1; }
+:root[data-palette="graphite"] { --vert:#61758f; --surligneur:#e5e9ef; }
+:root[data-theme="sombre"][data-palette="ocean"], :root[data-theme="sombre"][data-palette="nuit"], :root[data-theme="sombre"][data-palette="foret"], :root[data-theme="sombre"][data-palette="coucher"], :root[data-theme="sombre"][data-palette="rose"], :root[data-theme="sombre"][data-palette="graphite"] { --surligneur:#2a303a; }
+:root[data-densite="compacte"] { --espace-carte: .78; }
+:root[data-densite="aeree"] { --espace-carte: 1; }
+:root[data-coins="nets"] { --rayon-apparence:.35rem; }
+:root[data-coins="doux"] { --rayon-apparence:.75rem; }
+:root[data-coins="ronds"] { --rayon-apparence:1.35rem; }
+:root[data-police="moderne"] { --font-serif:var(--police-inter),system-ui,sans-serif; }
+:root[data-police="systeme"] { --font-serif:Georgia,serif; --font-sans:system-ui,sans-serif; }
+:root[data-contraste="eleve"] { --doux:#404653; --filet:#a8a398; }
+:root[data-contraste="eleve"][data-theme="sombre"] { --doux:#d0d5df; --filet:#747d8b; }
+:root[data-fond="halo"] body { background-image:radial-gradient(ellipse at 12% 0%, color-mix(in srgb,var(--vert) 9%,transparent),transparent 42%); }
+:root[data-fond="grille"] body { background-image:linear-gradient(to right,color-mix(in srgb,var(--filet) 22%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--filet) 22%,transparent) 1px,transparent 1px); background-size:32px 32px; }
+:root[data-fond="uni"] body { background-image:none; }
+:root[data-verre="leger"] .bg-carte, :root[data-verre="apple"] .bg-carte, :root[data-verre="intense"] .bg-carte { backdrop-filter:blur(12px); }
+:root[data-verre="leger"] .bg-carte { background-color:color-mix(in srgb,var(--carte) 94%,transparent); }
+:root[data-verre="apple"] .bg-carte { background-color:color-mix(in srgb,var(--carte) 88%,transparent); }
+:root[data-verre="intense"] .bg-carte { background-color:color-mix(in srgb,var(--carte) 76%,transparent); box-shadow:0 12px 40px #10182814; }
+:root[data-verre="aucun"] .bg-carte { backdrop-filter:none; }
+:root[data-mouvement="calme"] *, :root[data-mouvement="calme"] *::before, :root[data-mouvement="calme"] *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; }
+:root[data-mouvement="vif"] a, :root[data-mouvement="vif"] button { transition:transform .18s ease, box-shadow .18s ease; }
+:root[data-mouvement="vif"] a:hover, :root[data-mouvement="vif"] button:hover { transform:translateY(-1px); }
+:root[data-densite="compacte"] .p-4 { padding:calc(1rem * var(--espace-carte)); }
+:root[data-coins="nets"] .rounded-lg, :root[data-coins="nets"] .rounded-xl { border-radius:var(--rayon-apparence); }
+:root[data-coins="ronds"] .rounded-lg, :root[data-coins="ronds"] .rounded-xl { border-radius:var(--rayon-apparence); }
+
 /* Logo : version claire ou sombre selon l'apparence. */
 .logo-sombre {
   display: none;

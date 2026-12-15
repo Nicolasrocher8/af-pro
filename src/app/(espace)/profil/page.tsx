@@ -19,7 +19,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
   if (!supabase || !user) {
     return <h1 className="font-serif text-3xl font-medium">{t.profil.titre}</h1>;
   }
-  const { data: profil } = await supabase.from("profiles").select("prenom, profil_candidat, theme").eq("id", user.id).maybeSingle();
+  const { data: profil } = await supabase.from("profiles").select("prenom, profil_candidat, theme, apparence").eq("id", user.id).maybeSingle();
   return (
     <>
       <header className="flex flex-col gap-1">
@@ -31,7 +31,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
         <span className="text-sm text-doux">Le tutoriel pas à pas, pour iPhone, Android et ordinateur</span>
       </Link>
       <FormulaireProfil
-        profil={profil ?? { prenom: null, profil_candidat: null, theme: "systeme" }}
+        profil={profil ?? { prenom: null, profil_candidat: null, theme: "systeme", apparence: null }}
         logo={lireChoixLogo((await cookies()).get(COOKIE_LOGO)?.value)}
       />
       <SectionAbonnement />

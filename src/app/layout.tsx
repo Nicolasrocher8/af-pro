@@ -45,9 +45,13 @@ async function themeDuProfil(): Promise<"clair" | "sombre" | undefined> {
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [theme, logo] = await Promise.all([themeDuProfil(), choixLogo()]);
+  const [logo, session] = await Promise.all([choixLogo(), getUtilisateur()]);
+  const { supabase, user } = session;
+  const { data: profil } = supabase && user ? await supabase.from("profiles").select("theme, apparence").eq("id", user.id).maybeSingle() : { data: null };
+  const theme = profil?.theme === "clair" || profil?.theme === "sombre" ? profil.theme : undefined;
+  const apparence = profil?.apparence as Record<string, string> | null;
   return (
-    <html lang="fr" data-theme={theme} data-logo={logo === "auto" ? undefined : logo} className={`${inter.variable} ${newsreader.variable} ${plexMono.variable}`}>
+    <html lang="fr" data-theme={theme} data-logo={logo === "auto" ? undefined : logo} data-preset={apparence?.preset ?? "papier"} data-palette={apparence?.palette ?? "defaut"} data-densite={apparence?.densite ?? "aeree"} data-contraste={apparence?.contraste ?? "normal"} data-verre={apparence?.verre ?? "apple"} data-mouvement={apparence?.mouvement ?? "normal"} data-fond={apparence?.fond ?? "halo"} data-police={apparence?.police ?? "editoriale"} data-coins={apparence?.coins ?? "doux"} className={`${inter.variable} ${newsreader.variable} ${plexMono.variable}`}>
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );

@@ -7,7 +7,21 @@ import { appliquerCodeFamille, enregistrerProfil, supprimerCompte } from "./acti
 
 const t = textes();
 
-type Profil = { prenom: string | null; profil_candidat: string | null; theme: string };
+type Apparence = { preset?: string; palette?: string; densite?: string; contraste?: string; verre?: string; mouvement?: string; fond?: string; police?: string; coins?: string };
+type Profil = { prenom: string | null; profil_candidat: string | null; theme: string; apparence?: Apparence | null };
+
+const PRESETS = [
+  ["minuit", "Minuit · verre", "#23324d, #c2a982"], ["papier", "Papier", "#f6f3ec, #1b2433"],
+  ["neon", "Néon", "#4266ed, #a855f7"], ["aurore", "Aurore", "#f16a55, #d62e70"],
+  ["ardoise", "Ardoise compacte", "#50627c, #a9bad0"], ["foret", "Forêt & or", "#286948, #c4a52b"],
+] as const;
+const CHOIX: Record<string, readonly (readonly [string, string])[]> = {
+  palette: [["defaut", "Par défaut"], ["ocean", "Océan"], ["nuit", "Nuit électrique"], ["foret", "Forêt & or"], ["coucher", "Coucher de soleil"], ["rose", "Rose & prune"], ["graphite", "Graphite"]],
+  densite: [["aeree", "Aérée"], ["compacte", "Compacte"]], contraste: [["normal", "Normal"], ["eleve", "Élevé"]],
+  verre: [["leger", "Léger"], ["apple", "Apple"], ["intense", "Intense"], ["aucun", "Désactivé"]],
+  mouvement: [["calme", "Calme"], ["normal", "Normal"], ["vif", "Vif"]], fond: [["halo", "Halo de lumière"], ["grille", "Quadrillage"], ["uni", "Uni"]],
+  police: [["editoriale", "Éditoriale"], ["moderne", "Moderne"], ["systeme", "Système"]], coins: [["nets", "Nets"], ["doux", "Doux"], ["ronds", "Ronds"]],
+};
 
 const PILULE =
   "flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-filet px-4 text-sm has-checked:border-encre has-checked:bg-encre has-checked:text-sur-encre";
@@ -15,7 +29,7 @@ const PILULE =
 export function FormulaireProfil({ profil, logo }: { profil: Profil; logo: string }) {
   const [etat, envoyer, enCours] = useActionState(enregistrerProfil, {});
   return (
-    <form action={envoyer} className="flex max-w-md flex-col gap-6">
+    <form action={envoyer} className="flex max-w-2xl flex-col gap-6">
       <Champ id="prenom" name="prenom" label={t.profil.prenom} defaultValue={profil.prenom ?? ""} maxLength={60} autoComplete="given-name" />
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm text-doux">{t.profil.situation}</legend>
@@ -27,7 +41,7 @@ export function FormulaireProfil({ profil, logo }: { profil: Profil; logo: strin
         ))}
       </fieldset>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm text-doux">{t.profil.theme}</legend>
+        <legend className="mb-1 text-sm text-doux">Mode</legend>
         <div className="flex flex-wrap gap-2">
           {Object.entries(t.profil.themes).map(([valeur, nom]) => (
             <label
@@ -40,6 +54,29 @@ export function FormulaireProfil({ profil, logo }: { profil: Profil; logo: strin
           ))}
         </div>
       </fieldset>
+      <section className="flex flex-col gap-4 border-t border-filet pt-5">
+        <div>
+          <h2 className="font-serif text-xl font-medium">Apparence</h2>
+          <p className="mt-1 text-sm leading-5 text-doux">Choisis un style, puis ajuste les détails. Tes préférences suivent ton compte.</p>
+        </div>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="text-sm text-doux">Combinaisons prêtes</legend>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {PRESETS.map(([value, name, gradient]) => <label key={value} className="cursor-pointer rounded-xl border border-filet bg-carte p-3 text-sm has-checked:border-vert has-checked:ring-2 has-checked:ring-vert/30">
+              <input type="radio" name="preset" value={value} defaultChecked={(profil.apparence?.preset ?? "papier") === value} className="sr-only" />
+              <span className="mb-2 block h-7 rounded-lg" style={{ background: `linear-gradient(110deg, ${gradient})` }} />{name}
+            </label>)}
+          </div>
+        </fieldset>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {Object.entries(CHOIX).map(([name, options]) => <label key={name} className="flex flex-col gap-1.5 text-sm text-doux">
+            <span>{({palette:"Palette", densite:"Densité", contraste:"Contraste", verre:"Verre liquide", mouvement:"Dynamisme", fond:"Fond", police:"Police des titres", coins:"Coins"} as Record<string,string>)[name]}</span>
+            <select name={name} defaultValue={profil.apparence?.[name as keyof Apparence] ?? (name === "palette" ? "defaut" : name === "verre" ? "apple" : name === "fond" ? "halo" : name === "police" ? "editoriale" : name === "coins" ? "doux" : name === "densite" ? "aeree" : "normal")} className="min-h-11 rounded-lg border border-filet bg-carte px-3 text-encre">
+              {options.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>)}
+        </div>
+      </section>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm text-doux">{t.profil.logo}</legend>
         <div className="flex flex-wrap gap-2">
