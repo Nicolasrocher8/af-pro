@@ -5,9 +5,8 @@ export function Logo({ taille = 28, titre, className = "" }: { taille?: number; 
   const commun = { width: taille, height: taille, "aria-hidden": titre ? undefined : true } as const;
   return (
     <picture className="inline-flex shrink-0">
-      <source srcSet="/logos/logo-sombre.png" media="(prefers-color-scheme: dark)" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logos/logo-clair.png" alt={titre ?? ""} className={`rounded-[22%] ${className}`} {...commun} />
+      <img src="/logos/logo-clair-v3.png" alt={titre ?? ""} className={`rounded-[22%] ${className}`} {...commun} />
     </picture>
   );
 }
