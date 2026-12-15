@@ -109,7 +109,7 @@ export function useGelNavigation(conteneurRef: { current: HTMLElement | null }, 
           },
           { offset: 1, transform: `translate3d(${cible.x}px, ${cible.y}px, 0) scale(1)`, borderRadius: "999px" },
         ],
-        { duration: 560, fill: "forwards" },
+        { duration: 450, fill: "forwards" },
       );
       animation.onfinish = () => {
         if (position.current?.href !== cible.href) return;
