@@ -1,5 +1,5 @@
 /**
- * Programme de la semaine (étape 3e). Règles du cahier des charges : séances de 10 à 25 minutes, rien de verrouillé,
+ * Programme de la semaine (étape 3e). Règles du cahier des charges : séances de 10 à 50 minutes, rien de verrouillé,
  * aucun calendrier rigide, une séance sautée est reproposée plus tard sans reproche ; l'entraînement se fait sur Pilotest.
  * Le programme est recalculé à chaque affichage à partir des statistiques : il s'adapte après chaque import.
  */
@@ -9,6 +9,7 @@ import type { StatsEpreuve } from "../stats/calculs";
 export type ADecouvrir = { epreuve: string; aptitudeId: string; aptitude: string };
 
 export type Reglages = { seancesParSemaine: number; minutesParSeance: number };
+export const DUREES_SEANCE = [10, 15, 20, 25, 30, 35, 40, 45, 50] as const;
 
 export type Seance = {
   numero: number;
@@ -64,7 +65,7 @@ export function construireProgramme(
 ): Programme {
   const semaine = lundiDe(aujourdhui);
   const n = Math.min(7, Math.max(1, reglages.seancesParSemaine));
-  const minutes = Math.min(25, Math.max(10, reglages.minutesParSeance));
+  const minutes = Math.min(50, Math.max(10, reglages.minutesParSeance));
   const parSeance = minutes <= 15 ? 2 : 3;
 
   // Les épreuves les plus utiles d'abord ; une seule par aptitude dans le haut de la liste, pour varier.

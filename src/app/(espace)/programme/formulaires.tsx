@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { Bouton, Champ, Message } from "@/components/ui";
 import { ETAPES, NATURES, type Echeance } from "@/lib/programme/echeances";
+import { DUREES_SEANCE } from "@/lib/programme/programme";
 import { enregistrerEcheance, enregistrerReglages } from "./actions";
 
 const styleSelect =
@@ -33,7 +34,7 @@ export function FormulaireReglages({ seances, minutes }: { seances: number; minu
         ))}
       </Choix>
       <Choix id="minutes" name="minutes" label="Durée d'une séance" defaultValue={minutes}>
-        {[10, 15, 20, 25].map((n) => (
+        {DUREES_SEANCE.map((n) => (
           <option key={n} value={n}>
             {n} min
           </option>

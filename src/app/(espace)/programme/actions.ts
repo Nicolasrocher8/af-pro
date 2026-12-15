@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { validerEcheance } from "@/lib/programme/echeances";
+import { DUREES_SEANCE } from "@/lib/programme/programme";
 import { getUtilisateur } from "@/lib/supabase/server";
 
 export type EtatFormulaire = { erreur?: string; info?: string };
@@ -24,8 +25,8 @@ export async function enregistrerReglages(_: EtatFormulaire, f: FormData): Promi
   if (!supabase || !user) return { erreur: ERREUR };
   const seances = Number(f.get("seances"));
   const minutes = Number(f.get("minutes"));
-  if (!(seances >= 1 && seances <= 7) || !(minutes >= 10 && minutes <= 25)) {
-    return { erreur: "Choisis de 1 à 7 séances, de 10 à 25 minutes." };
+  if (!(seances >= 1 && seances <= 7) || !DUREES_SEANCE.includes(minutes as (typeof DUREES_SEANCE)[number])) {
+    return { erreur: "Choisis de 1 à 7 séances et une durée de 10 à 50 minutes, par tranches de 5 minutes." };
   }
   const { error } = await supabase
     .from("profiles")

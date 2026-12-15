@@ -179,7 +179,8 @@ describe("programme", () => {
   });
   it("disponibilités : chacun règle les siennes, dans les bornes", async () => {
     expect((await en(A, "update public.profiles set seances_par_semaine = 5, minutes_par_seance = 20 where id = $1 returning id", [A])).rows).toHaveLength(1);
-    expect(await echoue(A, "update public.profiles set minutes_par_seance = 40 where id = $1", [A])).not.toBeNull();
+    expect((await en(A, "update public.profiles set minutes_par_seance = 50 where id = $1 returning id", [A])).rows).toHaveLength(1);
+    expect(await echoue(A, "update public.profiles set minutes_par_seance = 55 where id = $1", [A])).not.toBeNull();
   });
   it("séances : cocher, décocher, une seule fois par séance, chacun les siennes", async () => {
     const cocher = "insert into public.seances_faites (semaine, numero) values ('2026-12-07', 2)";

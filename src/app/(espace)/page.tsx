@@ -100,7 +100,7 @@ export default async function Carnet() {
       <ul className="grid gap-3 sm:grid-cols-2">
         {[
           ["/resultats", "Résultats Pilotest", "Importer tes exports, suivre tes Stanines"],
-          ["/programme", "Programme", "Séances de 10 à 25 minutes et tes échéances"],
+          ["/programme", "Programme", "Séances de 10 à 50 minutes et tes échéances"],
           ["/cours", "Cours", "PSY0, PSY1, PSY2 et culture aéronautique"],
           ["/anglais", "Anglais", "Objectif B1 à C1, conversation et révisions espacées"],
         ].map(([href, titre, texte]) => (
