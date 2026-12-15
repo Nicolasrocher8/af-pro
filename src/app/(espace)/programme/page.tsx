@@ -54,6 +54,14 @@ export default async function Programme() {
           simplement reproposée plus tard dans la semaine. Chaque séance se fait sur Pilotest, avec autant de tentatives
           que la durée le permet.
         </p>
+        <a
+          href="https://www.pilotest.com/fr/selections/preparez-la-preselection-pilotes-cadets-air-france"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full bg-bleu px-5 py-3 text-sm font-bold text-white transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bleu"
+        >
+          Ouvrir les tests PSY0 sur Pilotest <span aria-hidden="true">↗</span>
+        </a>
         <Seances semaine={programme.semaine} seances={programme.seances} aujourdhui={aujourdhui} />
         <p className="text-xs leading-5 text-doux">
           Construit à partir de tes résultats : les épreuves les plus basses ou en baisse reviennent plus souvent, les
