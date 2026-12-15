@@ -54,10 +54,6 @@ export default async function Resultats() {
         </p>
       </header>
 
-      <CalendrierImports imports={(imports?.data ?? []) as { created_at: string }[]} />
-
-      {vide ? <ImportPilotest /> : null}
-
       {!vide ? (
         <>
           <section aria-label="Vue d'ensemble" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -149,9 +145,11 @@ export default async function Resultats() {
             ) : null}
           </section>
 
-          <ImportPilotest />
         </>
       ) : null}
+
+      <CalendrierImports imports={(imports?.data ?? []) as { created_at: string }[]} />
+      <ImportPilotest />
 
       <section className="flex flex-col gap-3">
         <h2 className="font-serif text-xl font-medium">Historique des imports</h2>
