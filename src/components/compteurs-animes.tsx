@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const DUREE_ANIMATION = 1250;
 
@@ -20,52 +20,76 @@ export function NombreAnime({
   mode?: "nombre" | "temps";
   delai?: number;
 }) {
+  const { ref, lance, reduit } = useLancement<HTMLSpanElement>(delai);
   const [valeurAnimee, setValeurAnimee] = useState(0);
 
   useEffect(() => {
+    if (!lance) return;
     let animation = 0;
-    let temporisation = 0;
     let annule = false;
-    const reduire = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (reduire || valeur <= 0) {
+    if (reduit || valeur <= 0) {
       setValeurAnimee(valeur);
       return;
     }
 
-    temporisation = window.setTimeout(() => {
-      const depart = performance.now();
-      const avancer = (maintenant: number) => {
-        if (annule) return;
-        const progression = Math.min(1, (maintenant - depart) / DUREE_ANIMATION);
-        const ralentissement = 1 - (1 - progression) ** 4;
-        setValeurAnimee(valeur * ralentissement);
-        if (progression < 1) animation = requestAnimationFrame(avancer);
-      };
-      animation = requestAnimationFrame(avancer);
-    }, delai);
+    const depart = performance.now();
+    const avancer = (maintenant: number) => {
+      if (annule) return;
+      const progression = Math.min(1, (maintenant - depart) / DUREE_ANIMATION);
+      const ralentissement = 1 - (1 - progression) ** 4;
+      setValeurAnimee(valeur * ralentissement);
+      if (progression < 1) animation = requestAnimationFrame(avancer);
+    };
+    animation = requestAnimationFrame(avancer);
 
     return () => {
       annule = true;
-      window.clearTimeout(temporisation);
       cancelAnimationFrame(animation);
     };
-  }, [delai, valeur]);
+  }, [lance, reduit, valeur]);
 
-  return <span aria-hidden="true">{formaterNombre(valeurAnimee, mode)}</span>;
+  return <span ref={ref} aria-hidden="true">{formaterNombre(valeurAnimee, mode)}</span>;
 }
 
-function useLancement(delai: number) {
+function useLancement<T extends HTMLElement>(delai: number) {
+  const ref = useRef<T>(null);
   const [lance, setLance] = useState(false);
+  const [reduit, setReduit] = useState(false);
+
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const preferenceReduite = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setReduit(preferenceReduite);
+    if (preferenceReduite) {
       setLance(true);
       return;
     }
-    const temporisation = window.setTimeout(() => setLance(true), delai);
-    return () => window.clearTimeout(temporisation);
+
+    const cible = ref.current;
+    if (!cible) return;
+    let temporisation = 0;
+    let observateur: IntersectionObserver | null = null;
+    const lancer = () => {
+      observateur?.disconnect();
+      temporisation = window.setTimeout(() => setLance(true), delai);
+    };
+
+    if (!("IntersectionObserver" in window)) {
+      lancer();
+    } else {
+      observateur = new IntersectionObserver(([entree]) => {
+        if (entree.isIntersecting) lancer();
+      }, { threshold: 0.15 });
+      observateur.observe(cible);
+    }
+
+    return () => {
+      observateur?.disconnect();
+      window.clearTimeout(temporisation);
+    };
   }, [delai]);
-  return lance;
+
+  return { ref, lance, reduit };
 }
 
 export function AnneauAnime({
@@ -81,12 +105,12 @@ export function AnneauAnime({
 }) {
   const rayon = 44;
   const perimetre = 2 * Math.PI * rayon;
-  const lance = useLancement(delai);
+  const { ref, lance } = useLancement<HTMLDivElement>(delai);
   const limitee = valeur === null ? 0 : Math.max(0, Math.min(100, valeur));
   const rempli = (perimetre * limitee) / 100;
 
   return (
-    <div className="relative size-28 shrink-0" role="img" aria-label={`${nom} : ${valeur === null ? "non mesuré" : `${valeur} sur 100`}`}>
+    <div ref={ref} className="relative size-28 shrink-0" role="img" aria-label={`${nom} : ${valeur === null ? "non mesuré" : `${valeur} sur 100`}`}>
       <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden>
         <circle cx="50" cy="50" r={rayon} fill="none" stroke="currentColor" strokeWidth="7" className="text-filet" />
         {valeur === null ? null : (
@@ -116,9 +140,9 @@ export function AnneauAnime({
 }
 
 export function BarreAnimee({ valeur, couleur, delai = 0 }: { valeur: number; couleur: string; delai?: number }) {
-  const lance = useLancement(delai);
+  const { ref, lance } = useLancement<HTMLSpanElement>(delai);
   return (
-    <span className="relative block h-1.5 w-full overflow-hidden rounded-full bg-filet" aria-hidden="true">
+    <span ref={ref} className="relative block h-1.5 w-full overflow-hidden rounded-full bg-filet" aria-hidden="true">
       <span
         className="absolute inset-y-0 left-0 origin-left rounded-full transition-transform duration-[850ms] ease-out motion-reduce:transition-none"
         style={{ transform: `scaleX(${lance ? Math.max(0, Math.min(100, valeur)) / 100 : 0})`, backgroundColor: couleur }}
