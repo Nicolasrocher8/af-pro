@@ -1,0 +1,56 @@
+diff --git a/src/components/navigation.tsx b/src/components/navigation.tsx
+index b44fce4..b12c6a8 100644
+--- a/src/components/navigation.tsx
++++ b/src/components/navigation.tsx
+@@ -3,23 +3,32 @@
+ import Link from "next/link";
+ import { usePathname } from "next/navigation";
+ import { textes } from "@/i18n";
++import {
++  IconeAdmin,
++  IconeAnglais,
++  IconeCarnet,
++  IconeCours,
++  IconeProfil,
++  IconeProgramme,
++  IconeResultats,
++} from "./icones-nav";
+ 
+ const t = textes();
+ 
+ export const ENTREES = [
+-  { href: "/", nom: t.nav.carnet, mobile: true },
+-  { href: "/resultats", nom: t.nav.resultats, mobile: true },
+-  { href: "/programme", nom: t.nav.programme, mobile: false },
+-  { href: "/cours", nom: t.nav.cours, mobile: true },
+-  { href: "/anglais", nom: t.nav.anglais, mobile: true },
+-  { href: "/profil", nom: t.nav.profil, mobile: true },
++  { href: "/", nom: t.nav.carnet, mobile: true, Icone: IconeCarnet },
++  { href: "/resultats", nom: t.nav.resultats, mobile: true, Icone: IconeResultats },
++  { href: "/programme", nom: t.nav.programme, mobile: false, Icone: IconeProgramme },
++  { href: "/cours", nom: t.nav.cours, mobile: true, Icone: IconeCours },
++  { href: "/anglais", nom: t.nav.anglais, mobile: true, Icone: IconeAnglais },
++  { href: "/profil", nom: t.nav.profil, mobile: true, Icone: IconeProfil },
+ ] as const;
+ 
+ const actif = (chemin: string, href: string) => (href === "/" ? chemin === "/" : chemin === href || chemin.startsWith(href + "/"));
+ 
+ export function NavigationLaterale({ admin }: { admin: boolean }) {
+   const chemin = usePathname();
+-  const entrees = admin ? [...ENTREES, { href: "/admin", nom: t.nav.admin, mobile: false }] : ENTREES;
++  const entrees = admin ? [...ENTREES, { href: "/admin", nom: t.nav.admin, mobile: false, Icone: IconeAdmin }] : ENTREES;
+   return (
+     <nav aria-label={t.nav.navigationPrincipale} className="flex flex-col gap-1">
+       {entrees.map((e) => (
+@@ -49,9 +58,10 @@ export function NavigationBas() {
+             <Link
+               href={e.href}
+               aria-current={actif(chemin, e.href) ? "page" : undefined}
+-              className="group flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] text-doux aria-[current=page]:font-semibold aria-[current=page]:text-encre"
++              className="group flex min-h-16 flex-col items-center justify-center gap-0.5 text-[11px] text-doux aria-[current=page]:font-semibold aria-[current=page]:text-encre"
+             >
+               <span aria-hidden className="h-1 w-5 rounded-full bg-transparent group-aria-[current=page]:bg-vert" />
++              <e.Icone taille={22} />
+               {e.nom}
+             </Link>
+           </li>
