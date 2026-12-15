@@ -1,6 +1,6 @@
 /**
  * Salutation de l'accueil selon l'heure de Paris : « Hey » tôt le matin, « Bonjour » la journée, « Bonsoir » le soir.
- * La variante change d'un jour à l'autre mais reste la même toute la journée.
+ * Le mardi et le dimanche, elle s'adresse au candidat comme à un futur pilote ; la formule reste stable toute la journée.
  */
 const FORMULES: { de: number; a: number; mots: string[] }[] = [
   { de: 5, a: 9, mots: ["Hey", "Bonjour", "Salut"] },
@@ -14,7 +14,12 @@ const jourParis = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" })
 
 export function salutation(instant: Date, prenom: string | null): string {
   const heure = Number(heureParis.format(instant));
-  const jour = Math.floor(Date.parse(jourParis.format(instant)) / 86_400_000);
+  const date = jourParis.format(instant);
+  const jour = Math.floor(Date.parse(date) / 86_400_000);
+  const jourSemaine = new Date(`${date}T12:00:00Z`).getUTCDay();
+  if (jourSemaine === 0 || jourSemaine === 2) {
+    return `${heure >= 18 || heure < 5 ? "Bonsoir" : "Bonjour"} futur pilote`;
+  }
   const mots = FORMULES.find((f) => heure >= f.de && heure < f.a)?.mots ?? NUIT;
   const mot = mots[jour % mots.length];
   return prenom ? `${mot} ${prenom}` : mot;

@@ -8,7 +8,7 @@ let dejaEcrit = false;
 // Rythme d'une frappe humaine : un peu irrégulier, une pause après l'espace.
 const delai = (texte: string, i: number) => (i === 0 ? 350 : texte[i - 1] === " " ? 160 : 70 + ((i * 37) % 4) * 18);
 
-/** « Bonjour Nicolas » qui s'écrit lettre par lettre à l'ouverture de l'appli. */
+/** La salutation qui s'écrit lettre par lettre à l'ouverture de l'appli. */
 export function Salutation({ texte }: { texte: string }) {
   const [n, setN] = useState(() => (dejaEcrit ? texte.length : 0));
 

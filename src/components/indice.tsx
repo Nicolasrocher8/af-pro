@@ -45,7 +45,7 @@ function CartePhase({ phase }: { phase: IndicePhase }) {
     <li className="flex flex-col gap-4 rounded-lg border border-filet bg-carte p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <p className="text-xs font-semibold tracking-wider text-ocre uppercase">Préparation</p>
+          <p className="text-xs font-semibold tracking-wider text-ocre uppercase">Entraînement</p>
           <h3 className="font-serif text-2xl font-medium">{phase.nom}</h3>
         </div>
         <Anneau valeur={phase.valeur} nom={phase.nom} />
@@ -81,7 +81,7 @@ export function CarteIndice({ indice }: { indice: Indice }) {
     <section className="flex flex-col gap-4" aria-labelledby="titre-indice">
       <div className="flex flex-col gap-1">
         <h2 id="titre-indice" className="font-serif text-xl font-medium">
-          Trois indices de préparation
+          Trois indices d&apos;entraînement
         </h2>
         <p className="text-sm leading-5 text-doux">Scores d&apos;entraînement fondés sur tes données, pas des probabilités de réussite.</p>
       </div>
