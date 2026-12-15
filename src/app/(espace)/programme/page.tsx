@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import { type Echeance } from "@/lib/programme/echeances";
 import { construireProgramme, jourParis } from "@/lib/programme/programme";
-import { estSessionPsy0Choisie } from "@/lib/programme/sessions-psy0";
 import { chargerStats } from "@/lib/stats/donnees";
 import { getUtilisateur } from "@/lib/supabase/server";
-import { FormulaireReglages, FormulaireSessionPsy0 } from "./formulaires";
+import { FormulaireReglages } from "./formulaires";
 import { Seances } from "./seances";
 
 export const metadata: Metadata = { title: "Programme" };
@@ -17,10 +15,9 @@ export default async function Programme() {
 
   const instant = new Date();
   const aujourdhui = jourParis(instant);
-  const [stats, profil, echeances] = await Promise.all([
+  const [stats, profil] = await Promise.all([
     chargerStats(),
     supabase.from("profiles").select("seances_par_semaine, minutes_par_seance").eq("id", user.id).maybeSingle(),
-    supabase.from("echeances").select("id, etape, libelle, date_cible, nature, source_url").order("date_cible"),
   ]);
   const reglages = {
     seancesParSemaine: profil.data?.seances_par_semaine ?? 4,
@@ -41,8 +38,6 @@ export default async function Programme() {
     joursPersonnalises,
   );
   const nbFaites = programme.seances.filter((s) => s.faite).length;
-  const sessionChoisie = ((echeances.data ?? []) as Echeance[]).find(estSessionPsy0Choisie);
-
   return (
     <>
       <header className="flex flex-col gap-2">
@@ -71,16 +66,6 @@ export default async function Programme() {
         <FormulaireReglages seances={reglages.seancesParSemaine} minutes={reglages.minutesParSeance} />
       </section>
 
-      <section className="flex flex-col gap-4" id="echeances">
-        <div className="flex flex-col gap-1">
-          <h2 className="font-serif text-2xl font-medium">Ma session PSY0</h2>
-          <p className="text-sm text-doux">
-            Choisis la session que tu vises parmi les dates proposées. AF Pro ne permet pas d&apos;ajouter d&apos;autres échéances.
-          </p>
-        </div>
-        {sessionChoisie ? <p className="text-sm">Session actuelle : <strong>{sessionChoisie.libelle.replace("Session PSY0 visée · ", "")}</strong></p> : null}
-        <FormulaireSessionPsy0 sessionChoisie={sessionChoisie?.date_cible.slice(0, 10) ?? ""} />
-      </section>
     </>
   );
 }

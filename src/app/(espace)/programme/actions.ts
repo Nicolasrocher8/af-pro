@@ -105,6 +105,7 @@ export async function choisirSessionPsy0(_: EtatFormulaire, f: FormData): Promis
     return { erreur: ERREUR };
   }
   revalidatePath("/programme");
+  revalidatePath("/profil");
   revalidatePath("/");
   return { info: "Ta session PSY0 est enregistrée." };
 }
