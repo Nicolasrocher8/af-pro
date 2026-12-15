@@ -12,22 +12,22 @@ function abonner(changement: () => void) {
 export function CompteARebours({ cible }: { cible: string }) {
   const seconde = useSyncExternalStore(abonner, () => Math.floor(Date.now() / 1000), () => null);
   const r = seconde === null ? null : decomposer(new Date(cible).getTime() - seconde * 1000);
-  const cases: [string, number | undefined][] = [
-    ["jours", r?.j],
-    ["h", r?.h],
-    ["min", r?.min],
-    ["s", r?.s],
+  const cases: [string, string][] = [
+    ["jours", r ? String(r.j) : "---"],
+    ["heures", r ? String(r.h).padStart(2, "0") : "--"],
+    ["minutes", r ? String(r.min).padStart(2, "0") : "--"],
+    ["secondes", r ? String(r.s).padStart(2, "0") : "--"],
   ];
   return (
-    <p className="flex items-baseline gap-3 font-mono" role="timer" aria-live="off">
-      {cases.map(([unite, v]) => (
-        <span key={unite} className="flex items-baseline gap-1">
-          <span className="text-3xl font-semibold tabular-nums sm:text-4xl">
-            {v === undefined ? "--" : unite === "jours" ? v : String(v).padStart(2, "0")}
+    <div className="grid grid-cols-4 gap-2 sm:gap-3" role="timer" aria-live="off" aria-label="Temps restant avant la première épreuve">
+      {cases.map(([unite, valeur]) => (
+        <span key={unite} className="flex min-w-0 flex-col items-center gap-1.5">
+          <span key={valeur} className="compte-rebours__chiffres w-full text-center text-[1.55rem] font-bold tabular-nums sm:text-4xl">
+            {valeur}
           </span>
-          <span className="text-xs text-doux">{unite}</span>
+          <span className="text-[0.58rem] font-bold tracking-wider text-encre/70 uppercase sm:text-xs">{unite}</span>
         </span>
       ))}
-    </p>
+    </div>
   );
 }

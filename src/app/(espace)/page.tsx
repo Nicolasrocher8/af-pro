@@ -22,7 +22,10 @@ export default async function Carnet() {
     supabase.from("seances_faites").select("numero").eq("semaine", lundiDe(aujourdhui)),
   ]);
   const prenom = profil.data?.prenom ?? null;
-  const suivante = prochaine((echeances.data ?? []) as Echeance[], instant);
+  const premiereEpreuve = prochaine(
+    ((echeances.data ?? []) as Echeance[]).filter((e) => e.etape === "psy0"),
+    instant,
+  );
   const programme = construireProgramme(
     stats?.epreuves ?? [],
     stats?.aDecouvrir ?? [],
@@ -39,33 +42,31 @@ export default async function Carnet() {
         <Salutation texte={salutation(instant, prenom)} />
       </header>
 
-      <section className="flex flex-col gap-3 rounded-lg border-0 bg-jaune p-6" aria-labelledby="titre-echeance">
-        <h2 id="titre-echeance" className="text-xs font-bold tracking-wider text-encre uppercase">
-          Prochaine échéance
-        </h2>
-        {suivante ? (
+      <section className="flex flex-col gap-4 rounded-lg border-0 bg-jaune p-5 sm:p-6" aria-labelledby="titre-compte-rebours">
+        {premiereEpreuve ? (
           <>
-            <p className="font-serif text-xl">{suivante.libelle}</p>
-            <CompteARebours cible={suivante.date_cible} />
-            <p className="text-xs leading-5 text-doux">
-              {dateHeure.format(new Date(suivante.date_cible))}
-              {suivante.source_url ? (
-                <>
-                  {" · "}
-                  <a href={suivante.source_url} target="_blank" rel="noopener noreferrer" className="text-vert underline underline-offset-2">
-                    source
-                  </a>
-                </>
-              ) : null}
-            </p>
+            <CompteARebours cible={premiereEpreuve.date_cible} />
+            <div className="flex items-center gap-3 border-t border-encre/15 pt-3">
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-8 shrink-0 text-encre" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 3h12M6 21h12M7 3c0 3.5 2 6.2 5 9-3 2.8-5 5.5-5 9m10-18c0 3.5-2 6.2-5 9 3 2.8 5 5.5 5 9" />
+                <path d="M9 7h6M9 17h6" />
+              </svg>
+              <div>
+                <h2 id="titre-compte-rebours" className="text-sm font-bold tracking-wide text-encre uppercase">
+                  Temps restant avant ta première épreuve
+                </h2>
+                <p className="mt-1 text-xs leading-5 text-encre/70">
+                  {premiereEpreuve.libelle} · {dateHeure.format(new Date(premiereEpreuve.date_cible))}
+                </p>
+              </div>
+            </div>
           </>
         ) : (
-          <p className="text-sm text-doux">
-            Aucune échéance à venir.{" "}
+          <p className="text-sm text-encre">
+            Ajoute la date de ta première épreuve PSY0 pour lancer le compte à rebours.{" "}
             <Link href="/programme#formulaire-echeance" className="text-vert underline underline-offset-2">
-              Ajoute une date
+              Ajouter la date
             </Link>{" "}
-            pour voir le compte à rebours.
           </p>
         )}
       </section>

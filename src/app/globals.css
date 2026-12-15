@@ -108,6 +108,32 @@ a:hover { color: var(--bleu); }
 
 ::selection { color: var(--encre); background: var(--jaune); }
 
+.compte-rebours__chiffres {
+  position: relative;
+  display: grid;
+  min-height: 3.1rem;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 13%);
+  border-radius: .7rem;
+  background: linear-gradient(180deg, #29293d 0 49.5%, #191929 50.5% 100%);
+  color: #fff;
+  box-shadow: 0 4px 0 rgb(29 29 50 / 18%), inset 0 1px 0 rgb(255 255 255 / 10%);
+  animation: compte-rebours-bascule .34s cubic-bezier(.2,.7,.25,1) both;
+}
+.compte-rebours__chiffres::after {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  border-top: 1px solid rgb(255 255 255 / 17%);
+  content: "";
+}
+@keyframes compte-rebours-bascule {
+  from { opacity: .7; transform: perspective(140px) rotateX(-20deg); }
+  to { opacity: 1; transform: perspective(140px) rotateX(0); }
+}
+
 @keyframes clignote { 50% { opacity: 0; } }
 .curseur-ecriture { animation: clignote .9s steps(1) infinite; }
 
