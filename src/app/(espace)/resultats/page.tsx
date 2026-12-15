@@ -16,7 +16,6 @@ import { CalendrierEntrainement } from "@/components/calendrier-entrainement";
 export const metadata: Metadata = { title: "Résultats" };
 
 const dateHeure = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Paris" });
-const jour = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Paris" });
 const jourCourt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", timeZone: "Europe/Paris" });
 const moisParis = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", timeZone: "Europe/Paris" });
 
@@ -54,11 +53,7 @@ export default async function Resultats() {
     <>
       <header className="flex flex-col gap-2">
         <h1 className="font-serif text-3xl font-medium sm:text-4xl">Résultats Pilotest</h1>
-        <p className="text-sm text-doux">
-          {vide
-            ? "Aucun exercice réalisé pour l'instant : importe ton premier export."
-            : `Du ${jour.format(new Date(g.premiere!))} au ${jour.format(new Date(g.derniere!))}. Stanines telles que fournies par Pilotest.`}
-        </p>
+        {vide ? <p className="text-sm text-doux">Aucun exercice réalisé pour l&apos;instant : importe ton premier export.</p> : null}
       </header>
 
       {!vide ? (
