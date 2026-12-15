@@ -59,7 +59,7 @@ export function CalendrierEntrainement({ jours, moisCourant }: { jours: JourEntr
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="titre-calendrier-entrainement" className="font-serif text-xl font-semibold">Calendrier d’entraînement</h2>
-          <p className="mt-1 text-xs text-doux">Tes jours d’entraînement Pilotest et le temps estimé à partir de tes imports.</p>
+          <p className="mt-1 text-xs text-doux">Repère d’un coup d’œil les jours avec et sans exercices réalisés.</p>
         </div>
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => naviguerMois(-1)} aria-label="Mois précédent" className="grid size-9 place-items-center rounded-full border border-filet text-lg hover:bg-surligneur">‹</button>
@@ -76,6 +76,13 @@ export function CalendrierEntrainement({ jours, moisCourant }: { jours: JourEntr
           const entrainement = parDate.get(cle);
           const selectionnee = cle === dateSelectionnee;
           const dateFutureHorsMois = cle.slice(0, 7) > moisCourant;
+          const styleJour = selectionnee
+            ? "border-bleu bg-bleu font-semibold text-white"
+            : entrainement
+              ? "border-vert/40 bg-vert/10 font-semibold text-encre hover:bg-vert/20"
+              : dansMois
+                ? "border-filet bg-surligneur/50 text-doux hover:bg-surligneur"
+                : "border-transparent text-doux/40 hover:bg-surligneur disabled:hover:bg-transparent";
           return (
             <button
               key={cle}
@@ -90,17 +97,24 @@ export function CalendrierEntrainement({ jours, moisCourant }: { jours: JourEntr
               }}
               aria-label={`${dateComplete.format(date)}${entrainement ? ` · ${entrainement.tentatives} tentatives · environ ${dureeLisible(entrainement.secondes)}` : " · aucun entraînement importé"}`}
               aria-pressed={selectionnee}
-              className={`flex aspect-square flex-col items-center justify-center gap-0.5 rounded-lg text-sm transition-colors disabled:cursor-not-allowed ${selectionnee ? "bg-bleu font-semibold text-white" : dansMois ? "text-encre hover:bg-surligneur" : "text-doux/40 hover:bg-surligneur disabled:hover:bg-transparent"}`}
+              className={`flex aspect-square flex-col items-center justify-center gap-0.5 rounded-lg border text-sm transition-colors disabled:cursor-not-allowed ${styleJour}`}
             >
               <span>{date.getUTCDate()}</span>
-              {entrainement ? <span className={`text-[0.55rem] leading-none ${selectionnee ? "text-white/85" : "text-vert"}`} aria-hidden="true">{dureeCourte(entrainement.secondes)}</span> : <span className="h-[0.55rem]" aria-hidden="true" />}
+              <span className={`text-[0.55rem] leading-none ${selectionnee ? "text-white/85" : entrainement ? "text-vert" : "text-doux/50"}`} aria-hidden="true">
+                {entrainement ? dureeCourte(entrainement.secondes) : "—"}
+              </span>
             </button>
           );
         })}
       </div>
 
+      <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-doux" aria-label="Légende du calendrier">
+        <span className="inline-flex items-center gap-2"><span className="size-3 rounded-sm border border-vert/40 bg-vert/20" aria-hidden="true" />Exercices réalisés</span>
+        <span className="inline-flex items-center gap-2"><span className="size-3 rounded-sm border border-filet bg-surligneur" aria-hidden="true" />Aucun exercice réalisé</span>
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg bg-surligneur px-3 py-2.5">
-        <p className="text-sm font-semibold">{joursDuMois.length} jour{joursDuMois.length > 1 ? "s" : ""} actif{joursDuMois.length > 1 ? "s" : ""} ce mois-ci</p>
+        <p className="text-sm font-semibold">{joursDuMois.length} jour{joursDuMois.length > 1 ? "s" : ""} avec exercices ce mois-ci</p>
         <p className="text-sm tabular-nums">{dureeLisible(totalMois)} estimées · {totalTentatives} tentative{totalTentatives > 1 ? "s" : ""}</p>
       </div>
       <div aria-live="polite" className="min-h-10 text-sm">
