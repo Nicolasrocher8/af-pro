@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { CarteTempsPilotest } from "@/components/temps-pilotest";
 import { Message } from "@/components/ui";
 import { textes } from "@/i18n";
@@ -36,6 +37,14 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
   const ageCompteEnJours = profil?.created_at
     ? Math.floor((Date.now() - new Date(profil.created_at).getTime()) / 86_400_000)
     : 0;
+  const dateParis = new Intl.DateTimeFormat("fr-CA", {
+    timeZone: "Europe/Paris",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  const [annee, mois, jour] = dateParis.split("-").map(Number);
+  const ageNicolas = annee - 2008 - (mois < 4 || (mois === 4 && jour < 30) ? 1 : 0);
   return (
     <>
       <header className="flex flex-col gap-1">
@@ -75,6 +84,27 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
         <a href="/api/export" download className="self-start text-sm text-vert underline underline-offset-2">
           {t.profil.exporter}
         </a>
+      </section>
+      <section className="flex flex-col gap-3 border-t border-filet pt-6" aria-labelledby="a-propos-af-pro">
+        <div className="flex flex-col gap-1">
+          <p className="text-xs font-semibold tracking-wider text-ocre uppercase">L&apos;histoire du projet</p>
+          <h2 id="a-propos-af-pro" className="font-serif text-xl font-medium">À propos d&apos;AF Pro</h2>
+        </div>
+        <p className="max-w-prose text-sm leading-6 text-doux">
+          Créée en décembre 2026, AF Pro a pour objectif d&apos;aider les aspirants pilotes à préparer les sélections Cadets Air France, avec des outils pour s&apos;entraîner et suivre leurs progrès.
+        </p>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <Image
+            src="/nicolas-rocher.jpg"
+            alt="Portrait de Nicolas Rocher, créateur d’AF Pro"
+            width={1400}
+            height={1867}
+            className="h-36 w-36 shrink-0 rounded-2xl object-cover object-[50%_25%]"
+          />
+          <p className="max-w-prose text-sm leading-6 text-doux">
+            Son créateur, Nicolas Rocher, a {ageNicolas} ans et est né le 30 avril 2008. Il est actuellement en Bachelor systèmes aéronautiques et spatiaux à l&apos;ESME Bordeaux et prépare lui-même les sélections Cadets Air France : AF Pro est née de cette expérience de candidat.
+          </p>
+        </div>
       </section>
       <section className="flex flex-col gap-3 border-t border-filet pt-6">
         <h2 className="font-serif text-xl font-medium">{t.profil.suppressionTitre}</h2>
