@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Logo, Message } from "@/components/ui";
 import { IconeAnglais, IconeCarnet, IconeCours, IconeProfil, IconeProgramme, IconeResultats } from "@/components/icones-nav";
+import { useGelNavigation } from "@/components/navigation";
 
 const ONGLETS = [
   { nom: "Carnet", Icone: IconeCarnet },
@@ -80,15 +81,44 @@ export function DemoInvite() {
           <p className="mt-1 text-center text-[11px] leading-5 text-doux">Données fictives · aucune action n’est enregistrée sur ton compte. <Link href="/inscription" className="text-vert underline underline-offset-2">Créer mon compte gratuit</Link></p>
         </main>
       </div>
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-filet bg-carte/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(29,29,50,.06)] backdrop-blur md:hidden"><Navigation onglet={onglet} choisir={setOnglet} /></div>
+      <Navigation onglet={onglet} choisir={setOnglet} />
     </div>
   );
 }
 
 function Navigation({ onglet, choisir, verticale = false }: { onglet: Onglet; choisir: (x: Onglet) => void; verticale?: boolean }) {
-  return <nav aria-label="Navigation principale" className={verticale ? "flex flex-col gap-1" : "mx-auto grid max-w-3xl grid-cols-6"}>
-    {ONGLETS.map(({ nom, Icone }) => <button key={nom} type="button" onClick={() => choisir(nom)} aria-current={onglet === nom ? "page" : undefined} className={verticale ? "flex items-center gap-3 rounded-full px-4 py-2 text-left text-sm aria-[current=page]:bg-bleu aria-[current=page]:text-white hover:bg-surligneur aria-[current=page]:hover:bg-bleu" : "flex min-h-[4.25rem] flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-doux aria-[current=page]:text-bleu sm:text-[11px]"}><Icone taille={verticale ? 20 : 23} />{nom}</button>)}
-  </nav>;
+  const navigationRef = useRef<HTMLElement>(null);
+  const listeRef = useRef<HTMLUListElement>(null);
+  const indicateur = useGelNavigation(verticale ? navigationRef : listeRef, onglet);
+
+  if (verticale) {
+    return (
+      <nav ref={navigationRef} aria-label="Navigation principale" className="navigation-laterale">
+        <span ref={indicateur} aria-hidden="true" className="navigation__gel" />
+        {ONGLETS.map(({ nom, Icone }) => (
+          <button key={nom} type="button" onClick={() => choisir(nom)} aria-current={onglet === nom ? "page" : undefined} data-navigation-key={nom} className="navigation-laterale__lien gap-3 rounded-full px-4 py-2 text-left text-sm">
+            <Icone taille={20} />{nom}
+          </button>
+        ))}
+      </nav>
+    );
+  }
+
+  return (
+    <nav aria-label="Navigation principale" className="navigation-bas fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+0.25rem)] z-20 mx-auto w-[calc(100%-1.25rem)] max-w-[34rem] md:hidden">
+      <ul ref={listeRef} className="navigation-bas__liste grid grid-cols-6">
+        <li aria-hidden="true" className="navigation-bas__gel-slot"><span ref={indicateur} className="navigation__gel" /></li>
+        {ONGLETS.map(({ nom, Icone }) => (
+          <li key={nom}>
+            <button type="button" onClick={() => choisir(nom)} aria-current={onglet === nom ? "page" : undefined} data-navigation-key={nom} className="navigation-bas__lien flex min-h-[4.25rem] w-full flex-col items-center justify-center gap-1 text-[9px] font-semibold sm:text-[10px]">
+              <Icone taille={22} />
+              <span className="navigation-bas__libelle">{nom}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
 }
 
 function Titre({ titre, sousTitre }: { titre: string; sousTitre: string }) {
