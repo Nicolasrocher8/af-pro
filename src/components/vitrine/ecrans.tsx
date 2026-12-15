@@ -1,12 +1,10 @@
 import type { ReactNode } from "react";
+import { Logo } from "@/components/ui";
 
 // Écrans simplifiés pour le tutoriel d'installation. L'élément à toucher est entouré en orange.
 const cible = "rounded-md ring-2 ring-ocre ring-offset-2 ring-offset-papier animate-[pulse_2s_ease-in-out_infinite]";
 
-const IconeAFPro = ({ taille = 34 }: { taille?: number }) => (
-  // eslint-disable-next-line @next/next/no-img-element
-  <img src="/icones/clair-180.png" alt="" width={taille} height={taille} className="rounded-[22%]" />
-);
+const IconeAFPro = ({ taille = 34 }: { taille?: number }) => <Logo taille={taille} />;
 
 const PageFloue = () => (
   <div className="flex flex-1 flex-col gap-2 px-3 pt-9">

@@ -13,7 +13,13 @@ export const metadata: Metadata = {
     description: t.appli.accroche,
     appleWebApp: { capable: true, title: t.appli.nom, statusBarStyle: "default" },
     robots: { index: false, follow: false },
-    icons: { icon: "/icones/clair-64.png", apple: "/icones/clair-180.png" },
+    icons: {
+      icon: [
+        { url: "/icones/clair-64.png", media: "(prefers-color-scheme: light)" },
+        { url: "/icones/sombre-64.png", media: "(prefers-color-scheme: dark)" },
+      ],
+      apple: "/icones/clair-180.png",
+    },
   };
 
 export const viewport: Viewport = {

@@ -1,13 +1,14 @@
 import type { ComponentProps, ReactNode } from "react";
 
 /** Pictogramme AF Pro. */
-export function Logo({ taille = 28, titre }: { taille?: number; titre?: string }) {
+export function Logo({ taille = 28, titre, className = "" }: { taille?: number; titre?: string; className?: string }) {
   const commun = { width: taille, height: taille, "aria-hidden": titre ? undefined : true } as const;
   return (
-    <span className="inline-flex shrink-0">
+    <picture className="inline-flex shrink-0">
+      <source srcSet="/logos/logo-sombre.png" media="(prefers-color-scheme: dark)" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logos/logo-clair.png" alt={titre ?? ""} className="rounded-[22%]" {...commun} />
-    </span>
+      <img src="/logos/logo-clair.png" alt={titre ?? ""} className={`rounded-[22%] ${className}`} {...commun} />
+    </picture>
   );
 }
 

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Logo } from "@/components/ui";
 
 /** Cadre d'iPhone dessiné, pour montrer l'appli ou une étape du tutoriel. Purement illustratif. */
 export function Telephone({
@@ -39,8 +40,7 @@ export function CarnetExemple() {
   return (
     <div className="flex h-full flex-col gap-2.5 px-3.5 pt-9 pb-3 text-encre">
       <div className="flex items-center gap-1.5">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logos/logo-clair.png" alt="" width={16} height={16} className="rounded-[22%]" />
+        <Logo taille={16} />
         <span className="font-serif text-[13px] font-medium">AF Pro</span>
       </div>
       <p className="font-serif text-[22px] leading-tight font-medium">Salut Léa</p>
