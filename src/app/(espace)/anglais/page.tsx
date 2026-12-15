@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BadgePremium } from "@/components/premium";
 import { Bouton } from "@/components/ui";
 import { sessionDuJour, type Revision } from "@/lib/anglais/vocabulaire";
-import { valeurAnglais, type NiveauAnglais } from "@/lib/anglais/test";
+import { NIVEAUX_ANGLAIS, type NiveauAnglais } from "@/lib/anglais/test";
 import { jourParis } from "@/lib/programme/programme";
 import { getUtilisateur } from "@/lib/supabase/server";
 import { enregistrerObjectif } from "./actions";
@@ -20,7 +20,8 @@ export default async function Anglais() {
   ]);
   const objectif = profil.data?.objectif_anglais ?? "B2";
   const niveau = (dernierTest.data?.niveau as NiveauAnglais | undefined) ?? null;
-  const progression = niveau ? valeurAnglais(niveau, objectif as "B1" | "B2" | "C1") : 0;
+  const progression = niveau ? ((NIVEAUX_ANGLAIS.indexOf(niveau) + 0.5) / NIVEAUX_ANGLAIS.length) * 100 : 0;
+  const positionObjectif = ((NIVEAUX_ANGLAIS.indexOf(objectif as NiveauAnglais) + 0.5) / NIVEAUX_ANGLAIS.length) * 100;
   const session = sessionDuJour((revisions.data ?? []) as Revision[], jourParis(new Date()));
   const aRevoir = session.dues.length;
 
@@ -48,26 +49,45 @@ export default async function Anglais() {
         </p>
       </header>
 
-      <section className="flex flex-col gap-4 rounded-lg border border-filet bg-carte p-5">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2 className="font-serif text-xl font-semibold">Ma progression en anglais</h2>
-            <p className="mt-1 text-sm text-doux">{niveau ? `Niveau actuel estimé : ${niveau === "A2" ? "A2 ou moins" : niveau}` : "Passe le test de niveau pour estimer ta progression."}</p>
+      <section className="anglais-niveau flex flex-col gap-5 rounded-lg border border-filet bg-carte p-5">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-col gap-1">
+            <p className="text-xs font-bold tracking-[.12em] text-bleu uppercase">Progression en anglais</p>
+            <p className="text-sm text-doux">{niveau ? "Niveau estimé au dernier test" : "Passe le test pour connaître ton niveau"}</p>
           </div>
-          <span className="text-sm font-semibold">Objectif {objectif}</span>
+          <div className="anglais-niveau__badge" aria-label={`Niveau actuel : ${niveau ?? "à évaluer"}`}>
+            {niveau ?? "—"}
+          </div>
         </div>
         <div
           className="anglais-progression"
           role="progressbar"
-          aria-label="Progression vers l’objectif d’anglais"
+          aria-label="Niveau d’anglais estimé"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={progression}
+          aria-valuetext={niveau ? `Niveau ${niveau}` : "Niveau à évaluer"}
         >
           <div className="anglais-progression__eau" style={{ width: `${progression}%` }} />
-          <span className="anglais-progression__niveau">{niveau ?? "À évaluer"}</span>
+          <span className="anglais-progression__objectif" style={{ left: `${positionObjectif}%` }} aria-hidden="true" />
+          {NIVEAUX_ANGLAIS.map((etape) => (
+            <span
+              key={etape}
+              className={`anglais-progression__repere ${etape === niveau ? "anglais-progression__repere--actif" : ""}`}
+              style={{ left: `${((NIVEAUX_ANGLAIS.indexOf(etape) + 0.5) / NIVEAUX_ANGLAIS.length) * 100}%` }}
+              aria-hidden="true"
+            />
+          ))}
         </div>
-        <p className="text-xs text-doux">Progression calculée à partir du dernier test de niveau réalisé.</p>
+        <div className="anglais-progression__echelle" aria-hidden="true">
+          {NIVEAUX_ANGLAIS.map((etape) => (
+            <span key={etape} className={etape === niveau ? "anglais-progression__etape anglais-progression__etape--actif" : "anglais-progression__etape"}>{etape}</span>
+          ))}
+        </div>
+        <div className="flex items-center justify-between gap-3 text-xs text-doux">
+          <span>{niveau ? `Niveau actuel : ${niveau === "A2" ? "A2 ou moins" : niveau}` : "Niveau actuel : à évaluer"}</span>
+          <span className="inline-flex items-center gap-1.5"><span className="anglais-progression__legende" aria-hidden="true" />Objectif {objectif}</span>
+        </div>
         {!niveau ? <Link href="/anglais/test" className="w-fit text-sm font-medium text-vert underline underline-offset-2">Faire le test de niveau →</Link> : null}
       </section>
 

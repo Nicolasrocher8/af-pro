@@ -158,7 +158,7 @@ export function NavigationBas() {
               className="navigation-bas__lien group flex min-h-[4.25rem] flex-col items-center justify-center gap-1 text-[9px] font-semibold sm:text-[10px]"
             >
               <e.Icone taille={22} />
-              <span className="navigation-bas__libelle">{e.nom}</span>
+              <span className="navigation-bas__libelle">{e.href === "/anglais" ? "Anglais" : e.nom}</span>
             </Link>
           </li>
         ))}
