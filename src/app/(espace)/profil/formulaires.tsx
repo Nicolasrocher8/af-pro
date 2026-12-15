@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Bouton, Champ, Message } from "@/components/ui";
 import { textes } from "@/i18n";
 import { appliquerCodeFamille, enregistrerAvatar, enregistrerProfil, enregistrerPseudo, supprimerCompte } from "./actions";
@@ -87,14 +87,15 @@ export function FormulaireSuppression() {
 
 export function FormulaireAvatar({ avatarUrl, pilote }: { avatarUrl: string | null; pilote: string }) {
   const [etat, envoyer, enCours] = useActionState(enregistrerAvatar, {});
+  const [piloteSelectionne, setPiloteSelectionne] = useState(pilote === "homme" ? "homme" : "femme");
   return (
     <form action={envoyer} className="flex max-w-2xl flex-col gap-4 rounded-lg border border-filet bg-carte p-4">
       <div className="flex items-center gap-4">
-        <div role="img" aria-label={avatarUrl ? "Photo de profil" : pilote === "homme" ? "Avatar pilote, homme" : "Avatar pilote, femme"} className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-filet bg-surligneur text-5xl leading-none">
+        <div role="img" aria-label={avatarUrl ? "Photo de profil" : piloteSelectionne === "homme" ? "Avatar pilote, homme" : "Avatar pilote, femme"} className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-filet bg-surligneur text-5xl leading-none">
           {avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={avatarUrl} alt="" className="size-full object-cover" />
-          ) : pilote === "homme" ? "👨‍✈️" : "👩‍✈️"}
+          ) : piloteSelectionne === "homme" ? "👨‍✈️" : "👩‍✈️"}
         </div>
         <div>
           <h2 className="font-serif text-xl font-medium">Photo de profil</h2>
@@ -108,8 +109,8 @@ export function FormulaireAvatar({ avatarUrl, pilote }: { avatarUrl: string | nu
       </fieldset>
       <fieldset className="flex flex-wrap gap-4 text-sm">
         <legend className="mb-2 text-doux">Choisis ton avatar pilote</legend>
-        <label className="flex min-h-11 items-center gap-2"><input type="radio" name="avatar_pilote" value="femme" defaultChecked={pilote !== "homme"} className="size-4 accent-[var(--vert)]" /> 👩‍✈️ Pilote femme</label>
-        <label className="flex min-h-11 items-center gap-2"><input type="radio" name="avatar_pilote" value="homme" defaultChecked={pilote === "homme"} className="size-4 accent-[var(--vert)]" /> 👨‍✈️ Pilote homme</label>
+        <label className="flex min-h-11 items-center gap-2"><input type="radio" name="avatar_pilote" value="femme" checked={piloteSelectionne === "femme"} onChange={() => setPiloteSelectionne("femme")} className="size-4 accent-[var(--vert)]" /> 👩‍✈️ Pilote femme</label>
+        <label className="flex min-h-11 items-center gap-2"><input type="radio" name="avatar_pilote" value="homme" checked={piloteSelectionne === "homme"} onChange={() => setPiloteSelectionne("homme")} className="size-4 accent-[var(--vert)]" /> 👨‍✈️ Pilote homme</label>
       </fieldset>
       <label className="flex flex-col gap-1.5 text-sm text-doux">
         <span>Importer une photo (JPEG, PNG ou WebP, 4 Mo maximum)</span>
