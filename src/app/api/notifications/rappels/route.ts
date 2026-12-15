@@ -29,6 +29,15 @@ export async function GET(request: Request) {
     return NextResponse.json({ erreur: "Non autorisé." }, { status: 401 });
   }
 
+  const heureParis = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Paris", weekday: "short", hour: "2-digit", hourCycle: "h23" })
+      .formatToParts(new Date())
+      .map((part) => [part.type, part.value]),
+  );
+  if (heureParis.weekday === "Sun" && Number(heureParis.hour) >= 18) {
+    return NextResponse.json({ envoyes: 0, raison: "Le récap hebdomadaire remplace le rappel du dimanche soir." });
+  }
+
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   const privateKey = process.env.VAPID_PRIVATE_KEY;
   const subject = process.env.VAPID_SUBJECT;

@@ -1,7 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["cdg1"],
-  "crons": [
-    { "path": "/api/notifications/rappels", "schedule": "0 17 * * *" }
-  ]
+  "schedules": {
+    "rappels-activite": {
+      "path": "/api/notifications/rappels",
+      "schedule": "0 17 * * *",
+      "requestMethod": "GET"
+    },
+    "recap-hebdomadaire": {
+      "path": "/api/notifications/recap-hebdomadaire",
+      "schedule": "0 18 * * 0",
+      "timezone": "Europe/Paris",
+      "requestMethod": "GET"
+    }
+  }
 }

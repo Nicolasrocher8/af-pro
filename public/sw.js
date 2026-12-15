@@ -9,11 +9,12 @@ self.addEventListener("push", (event) => {
   }
 
   const target = typeof payload.url === "string" && payload.url.startsWith("/") ? payload.url : "/resultats";
+  const tag = payload.tag === "af-pro-recap-hebdo" ? payload.tag : "af-pro-rappel-entrainement";
   event.waitUntil(self.registration.showNotification(payload.title || "AF Pro", {
     body: payload.body || "Une petite séance Pilotest t’attend.",
     icon: "/icones/af-pro-light-v3-180.png",
     badge: "/icones/af-pro-light-v3-64.png",
-    tag: "af-pro-rappel-entrainement",
+    tag,
     data: { target },
   }));
 });

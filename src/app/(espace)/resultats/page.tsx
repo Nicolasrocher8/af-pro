@@ -179,7 +179,7 @@ export default async function Resultats() {
       ) : null}
 
       <CalendrierImports imports={(imports?.data ?? []) as { created_at: string }[]} />
-      <ImportPilotest />
+      <div id="import-pilotest"><ImportPilotest /></div>
 
       <section className="flex flex-col gap-3">
         <h2 className="font-serif text-xl font-medium">Historique des imports</h2>
