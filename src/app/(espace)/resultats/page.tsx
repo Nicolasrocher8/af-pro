@@ -91,6 +91,33 @@ export default async function Resultats() {
 
           <section className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
+              <h2 className="font-serif text-2xl font-medium">Par épreuve</h2>
+              <p className="text-sm text-doux">
+                Médiane des 5 dernières Stanines ; tendance par rapport aux 5 précédentes (écart d&apos;au moins 1 point).
+              </p>
+            </div>
+            <ul className="flex flex-col divide-y divide-filet border-y border-filet">
+              {stats.epreuves.map((e) => (
+                <li key={e.epreuve}>
+                  <Link
+                    href={`/resultats/epreuve?nom=${encodeURIComponent(e.epreuve)}`}
+                    className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 hover:bg-surligneur"
+                  >
+                    <div className="flex min-w-0 flex-col">
+                      <span className="truncate">{e.epreuve}</span>
+                      <span className="text-xs text-doux">
+                        {e.tentatives} tentative{e.tentatives > 1 ? "s" : ""} · meilleure {e.meilleureStanine} · <TendanceTexte e={e} />
+                      </span>
+                    </div>
+                    <Niveau valeur={e.mediane5} n={e.tentatives} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
               <h2 className="font-serif text-2xl font-medium">Par aptitude</h2>
               <p className="text-sm text-doux">Moyenne des médianes (5 dernières tentatives) des épreuves mesurées.</p>
             </div>
@@ -120,33 +147,6 @@ export default async function Resultats() {
                 .
               </p>
             ) : null}
-          </section>
-
-          <section className="flex flex-col gap-3">
-            <div className="flex flex-col gap-1">
-              <h2 className="font-serif text-2xl font-medium">Par épreuve</h2>
-              <p className="text-sm text-doux">
-                Médiane des 5 dernières Stanines ; tendance par rapport aux 5 précédentes (écart d&apos;au moins 1 point).
-              </p>
-            </div>
-            <ul className="flex flex-col divide-y divide-filet border-y border-filet">
-              {stats.epreuves.map((e) => (
-                <li key={e.epreuve}>
-                  <Link
-                    href={`/resultats/epreuve?nom=${encodeURIComponent(e.epreuve)}`}
-                    className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 hover:bg-surligneur"
-                  >
-                    <div className="flex min-w-0 flex-col">
-                      <span className="truncate">{e.epreuve}</span>
-                      <span className="text-xs text-doux">
-                        {e.tentatives} tentative{e.tentatives > 1 ? "s" : ""} · meilleure {e.meilleureStanine} · <TendanceTexte e={e} />
-                      </span>
-                    </div>
-                    <Niveau valeur={e.mediane5} n={e.tentatives} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
           </section>
 
           <ImportPilotest />

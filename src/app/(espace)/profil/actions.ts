@@ -15,6 +15,28 @@ export type EtatProfil = { erreur?: string; info?: string };
 const SITUATIONS = ["decouverte", "preparation", "en_selection"] as const;
 const ABONNEMENTS_EN_COURS = ["trialing", "active", "past_due", "unpaid", "incomplete", "paused"];
 
+export async function enregistrerPseudo(_: EtatProfil, f: FormData): Promise<EtatProfil> {
+  const { supabase, user } = await getUtilisateur();
+  if (!supabase || !user) return { erreur: t.comptes.nonConfigure };
+  const pseudo = String(f.get("pseudo") ?? "").trim().toLowerCase();
+  if (!/^[a-z0-9_]{3,20}$/.test(pseudo)) {
+    return { erreur: "Choisis un pseudo de 3 à 20 caractères : lettres, chiffres et _ uniquement." };
+  }
+  if (["afpro", "admin", "support", "airfrance", "pilotest"].includes(pseudo)) {
+    return { erreur: "Ce pseudo est réservé." };
+  }
+  const { error } = await supabase.from("profiles").update({ pseudo }).eq("id", user.id);
+  if (error?.code === "23505") return { erreur: "Ce pseudo est déjà utilisé. Essaie-en un autre." };
+  if (error?.code === "23514") return { erreur: "Ce pseudo n’est pas autorisé." };
+  if (error) {
+    console.error("enregistrerPseudo", { code: error.code, message: error.message });
+    return { erreur: t.comptes.erreurGenerique };
+  }
+  revalidatePath("/");
+  revalidatePath("/profil");
+  return { info: `Ton pseudo @${pseudo} est enregistré.` };
+}
+
 export async function enregistrerProfil(_: EtatProfil, f: FormData): Promise<EtatProfil> {
   const { supabase, user } = await getUtilisateur();
   if (!supabase || !user) return { erreur: t.comptes.nonConfigure };

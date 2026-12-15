@@ -113,5 +113,6 @@ async function importer(f: FormData): Promise<EtatImport> {
   }
   const r = data as { lues: number; nouvelles: number; deja_importees: number };
   revalidatePath("/resultats");
+  revalidatePath("/");
   return { etape: "fait", lues: r.lues, nouvelles: r.nouvelles, dejaImportees: r.deja_importees, rejetees: rejets.length };
 }

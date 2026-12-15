@@ -87,10 +87,9 @@ describe("classerPourImport", () => {
 const ancien = new URL("../../../donnees-privees/pilotest-2026-12-04.csv", import.meta.url);
 const recent = new URL("../../../donnees-privees/pilotest-2026-12-10.csv", import.meta.url);
 describe.skipIf(!existsSync(ancien) || !existsSync(recent))("exports réels", () => {
-  const a = lireExport(readFileSync(ancien, "utf8"));
-  const b = lireExport(readFileSync(recent, "utf8"));
-
   it("lit tout sans rejet", () => {
+    const a = lireExport(readFileSync(ancien, "utf8"));
+    const b = lireExport(readFileSync(recent, "utf8"));
     expect(a.lues).toHaveLength(270);
     expect(b.lues).toHaveLength(289);
     expect(a.rejets).toHaveLength(0);
@@ -98,6 +97,8 @@ describe.skipIf(!existsSync(ancien) || !existsSync(recent))("exports réels", ()
     expect(new Set(b.lues.map((t) => t.epreuve)).size).toBe(19);
   });
   it("le second export ajoute 19 tentatives et reconnaît les 270 déjà importées", () => {
+    const a = lireExport(readFileSync(ancien, "utf8"));
+    const b = lireExport(readFileSync(recent, "utf8"));
     const r = classerPourImport(b.lues, a.lues.map(cleTentative));
     expect(r.nouvelles).toHaveLength(19);
     expect(r.dejaImportees).toHaveLength(270);

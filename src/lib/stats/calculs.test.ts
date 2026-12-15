@@ -83,11 +83,10 @@ describe("statsGlobales", () => {
 
 const reel = new URL("../../../donnees-privees/pilotest-2026-12-10.csv", import.meta.url);
 describe.skipIf(!existsSync(reel))("export réel", () => {
-  const tentatives = lireExport(readFileSync(reel, "utf8")).lues;
-  const ep = statsParEpreuve(tentatives, []);
-  const trouve = (nom: string) => ep.find((e) => e.epreuve === nom)!;
-
   it("mêmes chiffres qu'un calcul indépendant", () => {
+    const tentatives = lireExport(readFileSync(reel, "utf8")).lues;
+    const ep = statsParEpreuve(tentatives, []);
+    const trouve = (nom: string) => ep.find((e) => e.epreuve === nom)!;
     expect(ep).toHaveLength(19);
     expect(ep.reduce((s, e) => s + e.tentatives, 0)).toBe(289);
     expect(trouve("Objets 3D")).toMatchObject({ tentatives: 76, meilleureStanine: 9, mediane5: 7, medianePrecedente: 6, tendance: "hausse" });

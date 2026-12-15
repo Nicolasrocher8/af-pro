@@ -51,6 +51,10 @@ beforeAll(async () => {
   await db.exec(`
     create role anon nologin; create role authenticated nologin; create role service_role nologin;
     create schema auth;
+    create schema storage;
+    create table storage.buckets (id text primary key, name text not null, public boolean not null default false, file_size_limit bigint, allowed_mime_types text[]);
+    create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
+    create function storage.foldername(text) returns text[] language sql immutable as $$ select string_to_array($1, '/') $$;
     create table auth.users (id uuid primary key, email text, created_at timestamptz not null default now());
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('request.jwt.claims', true)::jsonb ->> 'sub', '')::uuid $$;
@@ -84,7 +88,7 @@ describe("comptes", () => {
     expect(await echoue(A, "update public.profiles set theme = 'rose' where id = $1", [A])).not.toBeNull();
   });
   it("un visiteur non connecté n'a accès à rien", async () => {
-    for (const table of ["profiles", "epreuves", "aptitudes", "imports", "tentatives", "echeances", "journal", "administrateurs", "analyses", "seances_faites", "contenus", "signalements", "quiz_questions", "quiz_reponses", "anglais_tests", "anglais_revisions", "abonnements"]) {
+    for (const table of ["profiles", "epreuves", "aptitudes", "imports", "tentatives", "echeances", "journal", "administrateurs", "analyses", "seances_faites", "contenus", "signalements", "quiz_questions", "quiz_reponses", "anglais_tests", "anglais_revisions", "abonnements", "demandes_amis"]) {
       expect(await echoue(null, `select count(*) n from public.${table}`)).toMatch(/permission denied/);
     }
   });
@@ -369,6 +373,27 @@ describe("sécurité d'ensemble", () => {
       expect(f.config?.some((c) => c.startsWith("search_path=")), f.f).toBe(true);
       expect(f.anon, f.f).toBe(false);
     }
+  });
+});
+
+describe("amis et classement privé", () => {
+  it("réserve un pseudo unique et ne partage les indices qu'après acceptation", async () => {
+    await en(A, "update public.profiles set pseudo = 'pilote_a' where id = $1", [A]);
+    await en(B, "update public.profiles set pseudo = 'pilote_b' where id = $1", [B]);
+    expect(await echoue(ADMIN, "update public.profiles set pseudo = 'PILOTE_A' where id = $1", [ADMIN])).toMatch(/duplicate key/);
+    expect((await en(A, "select public.demander_ami('pilote_b') as statut")).rows[0].statut).toBe("envoyee");
+    expect((await en(A, "select public.demander_ami('pilote_b') as statut")).rows[0].statut).toBe("en_attente");
+    const avantAcceptation = (await en(A, "select public.tableau_amis() as data")).rows[0].data as { classement: { pseudo: string }[] };
+    expect(avantAcceptation.classement.map((r) => r.pseudo)).not.toContain("pilote_b");
+    const demande = (await db.query<{ id: string }>("select id from public.demandes_amis where demandeur_id = $1 and destinataire_id = $2", [A, B])).rows[0].id;
+    expect((await en(B, "select public.repondre_ami($1, true) as ok", [demande])).rows[0].ok).toBe(true);
+    const tableauA = (await en(A, "select public.tableau_amis() as data")).rows[0].data as { classement: { pseudo: string; relation_id: string | null }[] };
+    expect(tableauA.classement.map((r) => r.pseudo)).toContain("pilote_b");
+    expect(tableauA.classement.find((r) => r.pseudo === "pilote_b")?.relation_id).toBe(demande);
+    const tableauAdmin = (await en(ADMIN, "select public.tableau_amis() as data")).rows[0].data as { classement: unknown[] };
+    expect(tableauAdmin.classement).toHaveLength(1);
+    expect(await echoue(A, "select * from public.demandes_amis")).toMatch(/permission denied/);
+    expect((await en(A, "select public.retirer_ami($1) as ok", [demande])).rows[0].ok).toBe(true);
   });
 });
 

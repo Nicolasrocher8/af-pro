@@ -5,8 +5,10 @@ import { CarteIndice } from "@/components/indice";
 import { prochaine, type Echeance } from "@/lib/programme/echeances";
 import { construireProgramme, jourParis, lundiDe } from "@/lib/programme/programme";
 import { chargerStats } from "@/lib/stats/donnees";
+import { estimerTempsPilotest } from "@/lib/stats/temps-pilotest";
 import { salutation } from "@/lib/salutation/salutation";
 import { getUtilisateur } from "@/lib/supabase/server";
+import { AmisCarnet, type TableauAmis } from "./amis/amis";
 
 const dateHeure = new Intl.DateTimeFormat("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: "Europe/Paris" });
 
@@ -15,12 +17,14 @@ export default async function Carnet() {
   if (!supabase || !user) return null;
   const instant = new Date();
   const aujourdhui = jourParis(instant);
-  const [profil, stats, echeances, faites] = await Promise.all([
+  const [profil, stats, echeances, faites, amis] = await Promise.all([
     supabase.from("profiles").select("prenom, seances_par_semaine, minutes_par_seance").eq("id", user.id).maybeSingle(),
     chargerStats(),
     supabase.from("echeances").select("id, etape, libelle, date_cible, nature, source_url").order("date_cible"),
     supabase.from("seances_faites").select("numero").eq("semaine", lundiDe(aujourdhui)),
+    supabase.rpc("tableau_amis"),
   ]);
+  const tableauAmis = amis.error ? null : amis.data as TableauAmis;
   const prenom = profil.data?.prenom ?? null;
   const premiereEpreuve = prochaine(
     ((echeances.data ?? []) as Echeance[]).filter((e) => e.etape === "psy0"),
@@ -35,6 +39,7 @@ export default async function Carnet() {
   );
   const duJour = programme.seances.find((s) => !s.faite && s.jour === aujourdhui) ?? null;
   const restantes = programme.seances.filter((s) => !s.faite).length;
+  const tempsPilotest = estimerTempsPilotest(stats?.epreuves ?? []);
 
   return (
     <>
@@ -89,6 +94,24 @@ export default async function Carnet() {
         )}
       </Link>
 
+      <section className="flex items-center gap-4 rounded-lg border border-filet bg-carte p-5 sm:p-6" aria-labelledby="titre-temps-pilotest">
+        <div aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-jaune text-encre">
+          <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+        </div>
+        <div className="min-w-0">
+          <h2 id="titre-temps-pilotest" className="text-sm font-bold tracking-wide text-doux uppercase">Temps d’entraînement estimé sur Pilotest</h2>
+          <p className="mt-1 font-serif text-3xl font-semibold tabular-nums text-encre">{tempsPilotest.libelle}</p>
+          <p className="mt-1 text-xs leading-5 text-doux">
+            {tempsPilotest.tentatives === 0
+              ? "Importe tes résultats Pilotest pour démarrer l’estimation."
+              : `Calculé à partir de ${tempsPilotest.tentatives} séries importées. Durées publiées quand disponibles, 5 min provisoires pour les autres ; hors pauses et corrections.`}
+          </p>
+        </div>
+      </section>
+
       {stats ? <CarteIndice indice={stats.indice} /> : null}
 
       <ul className="grid gap-3 sm:grid-cols-2">
@@ -106,6 +129,8 @@ export default async function Carnet() {
           </li>
         ))}
       </ul>
+
+      <AmisCarnet tableau={tableauAmis} indisponible={!!amis.error} />
     </>
   );
 }

@@ -5,7 +5,7 @@ import { textes } from "@/i18n";
 import { getUtilisateur } from "@/lib/supabase/server";
 import { seDeconnecter } from "../../(compte)/actions";
 import { SectionAbonnement } from "./abonnement";
-import { FormulaireAvatar, FormulaireProfil, FormulaireSuppression } from "./formulaires";
+import { FormulaireAvatar, FormulaireProfil, FormulairePseudo, FormulaireSuppression } from "./formulaires";
 
 const t = textes();
 
@@ -17,7 +17,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
   if (!supabase || !user) {
     return <h1 className="font-serif text-3xl font-medium">{t.profil.titre}</h1>;
   }
-  const { data: profil } = await supabase.from("profiles").select("prenom, profil_candidat, avatar_path, avatar_pilote").eq("id", user.id).maybeSingle();
+  const { data: profil } = await supabase.from("profiles").select("prenom, profil_candidat, avatar_path, avatar_pilote, pseudo").eq("id", user.id).maybeSingle();
   const { data: avatar } = profil?.avatar_path
     ? await supabase.storage.from("avatars").createSignedUrl(profil.avatar_path, 60 * 60)
     : { data: null };
@@ -32,6 +32,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
         <span className="text-sm text-doux">Le tutoriel pas à pas, pour iPhone, Android et ordinateur</span>
       </Link>
       <FormulaireAvatar avatarUrl={avatar?.signedUrl ?? null} pilote={profil?.avatar_pilote ?? "femme"} />
+      <FormulairePseudo pseudo={profil?.pseudo ?? null} />
       <FormulaireProfil
         profil={profil ?? { prenom: null, profil_candidat: null }}
       />
