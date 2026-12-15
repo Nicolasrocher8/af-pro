@@ -16,7 +16,6 @@ export default function LayoutCompte({ children }: { children: React.ReactNode }
       {!supabaseConfigured ? <Message type="erreur">{t.comptes.nonConfigure}</Message> : null}
       {children}
       <footer className="mt-auto flex flex-col gap-2 text-xs leading-5 text-doux">
-        <p>{t.appli.nonOfficielle}</p>
         <p className="flex gap-4">
           <Link href="/conditions" className="underline underline-offset-2">
             Conditions d&apos;utilisation

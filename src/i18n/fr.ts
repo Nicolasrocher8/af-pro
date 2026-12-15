@@ -2,8 +2,7 @@
 export const fr = {
   appli: {
     nom: "AF Pro",
-    accroche: "Préparation indépendante aux sélections Cadets Air France",
-    nonOfficielle: "AF Pro est indépendante et n'est pas affiliée à Air France.",
+    accroche: "Préparation aux sélections Cadets Air France",
   },
   nav: {
     carnet: "Carnet",

@@ -9,7 +9,7 @@ import { ESSAI_JOURS, formaterPrix, prixAffiches } from "@/lib/stripe/serveur";
 export const metadata: Metadata = {
   title: "Préparer les sélections Cadets avec méthode",
   description:
-    "AF Pro analyse tes résultats Pilotest, te donne tes priorités de la semaine et des cours sourcés. Application indépendante, sans lien avec Air France.",
+    "AF Pro analyse tes résultats Pilotest, te donne tes priorités de la semaine et des cours sourcés.",
 };
 
 const FONCTIONS: { icone: ReactNode; titre: string; texte: string }[] = [
@@ -60,7 +60,6 @@ const NIVEAUX = [
 
 const FAQ = [
   ["AF Pro propose-t-il des tests psychotechniques ?", "Non. Pour t'entraîner, utilise Pilotest ou les outils de ton choix ; AF Pro t'aide à comprendre tes résultats et à organiser ta préparation."],
-  ["AF Pro est-il lié à Air France ?", "Non. AF Pro est une application indépendante, ni affiliée à Air France, ni approuvée par Air France. Les informations officielles qu'il cite viennent des pages publiques d'Air France, avec leur date."],
   ["Les indices de préparation prédisent-ils ma réussite ?", "Non. Les indices PSY0 et PSY1 résument tes Stanines par étape. L'indice PSY2 combine ton niveau d'anglais estimé et ton temps actif sur les fiches PSY2. Ce sont des repères d'entraînement, pas des probabilités de réussite."],
   ["Faut-il télécharger AF Pro sur l'App Store ?", "Non. AF Pro s'installe directement depuis ton navigateur, en quelques secondes, et s'ouvre ensuite comme une appli depuis ton écran d'accueil."],
   ["Puis-je résilier quand je veux ?", "Oui, depuis ton profil, en quelques clics. Premium reste ouvert jusqu'à la fin de la période payée."],
@@ -88,7 +87,7 @@ export default async function Decouvrir() {
       {/* En-tête */}
       <section className="grid items-center gap-10 md:grid-cols-[1fr_auto]">
         <div className="flex flex-col gap-6">
-          <p className="text-xs font-semibold tracking-wider text-ocre uppercase">Sélections Cadets · préparation indépendante</p>
+          <p className="text-xs font-semibold tracking-wider text-ocre uppercase">Sélections Cadets Air France</p>
           <h1 className="font-serif text-4xl font-medium leading-[1.1] sm:text-6xl">Prépare les sélections Cadets avec méthode.</h1>
           <p className="max-w-xl text-lg leading-8 text-doux">
             AF Pro transforme tes résultats Pilotest en priorités claires, et t&apos;accompagne sur les cours, l&apos;anglais

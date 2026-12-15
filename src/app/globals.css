@@ -82,13 +82,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
 select {
   min-height: 3.25rem;
+  font-size: 16px !important;
   border: 2px solid var(--encre) !important;
   border-radius: 999px !important;
   background-color: var(--carte) !important;
   padding-inline: 1rem !important;
   color: var(--encre) !important;
 }
-textarea { border: 2px solid var(--encre) !important; border-radius: 1.35rem !important; background: var(--carte) !important; padding: 1rem !important; color: var(--encre) !important; }
+textarea { font-size: 16px !important; border: 2px solid var(--encre) !important; border-radius: 1.35rem !important; background: var(--carte) !important; padding: 1rem !important; color: var(--encre) !important; }
 input::placeholder, textarea::placeholder { color: var(--doux); opacity: 1; }
 
 /* Favorise la lecture des espaces de contenu qui utilisent déjà les tokens carte/encre. */

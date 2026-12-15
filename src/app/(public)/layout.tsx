@@ -32,7 +32,6 @@ export default async function LayoutPublic({ children }: { children: React.React
       </header>
       <main className="flex flex-1 flex-col gap-10">{children}</main>
       <footer className="flex flex-col gap-2 border-t border-filet pt-6 text-xs leading-5 text-doux">
-        <p>{t.appli.nonOfficielle} Elle n&apos;est pas non plus liée à Pilotest.</p>
         <p className="flex flex-wrap gap-x-4 gap-y-1">
           <Link href="/mentions-legales" className="underline underline-offset-2">
             Mentions légales

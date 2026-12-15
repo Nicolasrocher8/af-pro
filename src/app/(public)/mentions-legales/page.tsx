@@ -20,11 +20,6 @@ export default function MentionsLegales() {
           Site hébergé par Vercel Inc. [adresse à reprendre de la page juridique de Vercel], sur un serveur situé à Paris.
           Comptes et données hébergés par Supabase, dans l&apos;Union européenne. Paiements traités par Stripe.
         </p>
-        <h2 className="font-serif text-xl font-medium">Indépendance</h2>
-        <p>
-          AF Pro est une application indépendante. Elle n&apos;est ni affiliée à Air France, ni approuvée par Air France,
-          ni liée à Pilotest. Les noms cités le sont pour désigner les sélections et les outils dont parle l&apos;application.
-        </p>
       </div>
     </section>
   );

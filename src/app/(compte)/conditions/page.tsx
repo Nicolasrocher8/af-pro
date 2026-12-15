@@ -14,10 +14,6 @@ export default function Conditions() {
       </Message>
       <div className="flex flex-col gap-4 font-serif text-base leading-6">
         <p>
-          AF Pro est un outil de préparation indépendant. Il n&apos;est ni affilié à Air France, ni approuvé par Air
-          France, ni lié à Pilotest.
-        </p>
-        <p>
           L&apos;indice de préparation et les analyses sont des aides à l&apos;entraînement. Ce ne sont ni des
           prédictions ni des probabilités de réussite.
         </p>

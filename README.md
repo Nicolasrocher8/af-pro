@@ -1,6 +1,6 @@
 # AF Pro
 
-Préparation indépendante aux sélections Cadets Air France. Non affiliée à Air France ni à Pilotest.
+Outil de préparation aux sélections Cadets Air France.
 
 ## Lancer en local
 
