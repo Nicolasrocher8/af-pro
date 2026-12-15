@@ -107,10 +107,10 @@ export function FormulaireAvatar({ avatarUrl, pilote }: { avatarUrl: string | nu
         <label className={PILULE}><input type="radio" name="avatar_mode" value="pilote" defaultChecked={!avatarUrl} className="size-4 accent-[var(--vert)]" /> Avatar pilote</label>
         <label className={PILULE}><input type="radio" name="avatar_mode" value="photo" defaultChecked={!!avatarUrl} className="size-4 accent-[var(--vert)]" /> Ma photo</label>
       </fieldset>
-      <fieldset className="flex flex-wrap gap-4 text-sm">
+      <fieldset key={piloteSelectionne} className="flex flex-wrap gap-4 text-sm">
         <legend className="mb-2 text-doux">Choisis ton avatar pilote</legend>
-        <label className="flex min-h-11 items-center gap-2"><input type="radio" name="avatar_pilote" value="femme" checked={piloteSelectionne === "femme"} onChange={() => setPiloteSelectionne("femme")} className="size-4 accent-[var(--vert)]" /> 👩‍✈️ Pilote femme</label>
-        <label className="flex min-h-11 items-center gap-2"><input type="radio" name="avatar_pilote" value="homme" checked={piloteSelectionne === "homme"} onChange={() => setPiloteSelectionne("homme")} className="size-4 accent-[var(--vert)]" /> 👨‍✈️ Pilote homme</label>
+        <label className="flex min-h-11 items-center gap-2"><input type="radio" name="avatar_pilote" value="femme" defaultChecked={piloteSelectionne === "femme"} onChange={() => setPiloteSelectionne("femme")} className="size-4 accent-[var(--vert)]" /> 👩‍✈️ Pilote femme</label>
+        <label className="flex min-h-11 items-center gap-2"><input type="radio" name="avatar_pilote" value="homme" defaultChecked={piloteSelectionne === "homme"} onChange={() => setPiloteSelectionne("homme")} className="size-4 accent-[var(--vert)]" /> 👨‍✈️ Pilote homme</label>
       </fieldset>
       <label className="flex flex-col gap-1.5 text-sm text-doux">
         <span>Importer une photo (JPEG, PNG ou WebP, 4 Mo maximum)</span>
