@@ -45,7 +45,7 @@ function CartePhase({ phase }: { phase: IndicePhase }) {
     <li className="flex flex-col gap-4 rounded-lg border border-filet bg-carte p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <p className="text-xs font-semibold tracking-wider text-ocre uppercase">Entraînement</p>
+          <p className="text-xs font-semibold tracking-wider text-ocre uppercase">Chance de réussite</p>
           <h3 className="font-serif text-2xl font-medium">{phase.nom}</h3>
         </div>
         <Anneau valeur={phase.valeur} nom={phase.nom} />
@@ -81,9 +81,9 @@ export function CarteIndice({ indice }: { indice: Indice }) {
     <section className="flex flex-col gap-4" aria-labelledby="titre-indice">
       <div className="flex flex-col gap-1">
         <h2 id="titre-indice" className="font-serif text-xl font-medium">
-          Trois indices d&apos;entraînement
+          Chances de réussite
         </h2>
-        <p className="text-sm leading-5 text-doux">Scores d&apos;entraînement fondés sur tes données, pas des probabilités de réussite.</p>
+        <p className="text-sm leading-5 text-doux">Des repères calculés à partir de tes résultats d&apos;entraînement. Ils suivent ta progression, mais ne prédisent pas tes chances de réussir la sélection.</p>
       </div>
       <div aria-label="Échelle de couleur : rouge pour les indices bas, vert pour les indices élevés, avec une couleur différente par palier de 10 points" className="flex flex-col gap-1.5">
         <div className="grid grid-cols-10 gap-1" aria-hidden>
