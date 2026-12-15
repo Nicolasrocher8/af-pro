@@ -85,17 +85,33 @@ export function FormulaireSuppression() {
   );
 }
 
-export function FormulaireAvatar({ avatarUrl, pilote }: { avatarUrl: string | null; pilote: string }) {
+const TEINTS_PILOTE = [
+  { valeur: "defaut", nom: "Par défaut", emoji: "" },
+  { valeur: "clair", nom: "Clair", emoji: "🏻" },
+  { valeur: "clair_moyen", nom: "Clair moyen", emoji: "🏼" },
+  { valeur: "moyen", nom: "Moyen", emoji: "🏽" },
+  { valeur: "fonce_moyen", nom: "Foncé moyen", emoji: "🏾" },
+  { valeur: "fonce", nom: "Foncé", emoji: "🏿" },
+] as const;
+
+function emojiPilote(pilote: string, teint: string) {
+  const personne = pilote === "homme" ? "👨" : "👩";
+  const modificateur = TEINTS_PILOTE.find((t) => t.valeur === teint)?.emoji ?? "";
+  return `${personne}${modificateur}\u200d✈️`;
+}
+
+export function FormulaireAvatar({ avatarUrl, pilote, teint }: { avatarUrl: string | null; pilote: string; teint: string }) {
   const [etat, envoyer, enCours] = useActionState(enregistrerAvatar, {});
   const [piloteSelectionne, setPiloteSelectionne] = useState(pilote === "homme" ? "homme" : "femme");
+  const [teintSelectionne, setTeintSelectionne] = useState(TEINTS_PILOTE.some((t) => t.valeur === teint) ? teint : "defaut");
   return (
     <form action={envoyer} className="flex max-w-2xl flex-col gap-4 rounded-lg border border-filet bg-carte p-4">
       <div className="flex items-center gap-4">
-        <div role="img" aria-label={avatarUrl ? "Photo de profil" : piloteSelectionne === "homme" ? "Avatar pilote, homme" : "Avatar pilote, femme"} className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-filet bg-surligneur text-5xl leading-none">
+        <div role="img" aria-label={avatarUrl ? "Photo de profil" : `Avatar pilote ${piloteSelectionne === "homme" ? "homme" : "femme"}, teint ${TEINTS_PILOTE.find((t) => t.valeur === teintSelectionne)?.nom.toLowerCase() ?? "par défaut"}`} className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-filet bg-surligneur text-5xl leading-none">
           {avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={avatarUrl} alt="" className="size-full object-cover" />
-          ) : piloteSelectionne === "homme" ? "👨‍✈️" : "👩‍✈️"}
+          ) : emojiPilote(piloteSelectionne, teintSelectionne)}
         </div>
         <div>
           <h2 className="font-serif text-xl font-medium">Photo de profil</h2>
@@ -111,6 +127,16 @@ export function FormulaireAvatar({ avatarUrl, pilote }: { avatarUrl: string | nu
         <legend className="mb-2 text-doux">Choisis ton avatar pilote</legend>
         <label className="flex min-h-11 items-center gap-2"><input type="radio" name="avatar_pilote" value="femme" defaultChecked={piloteSelectionne === "femme"} onChange={() => setPiloteSelectionne("femme")} className="size-4 accent-[var(--vert)]" /> 👩‍✈️ Pilote femme</label>
         <label className="flex min-h-11 items-center gap-2"><input type="radio" name="avatar_pilote" value="homme" defaultChecked={piloteSelectionne === "homme"} onChange={() => setPiloteSelectionne("homme")} className="size-4 accent-[var(--vert)]" /> 👨‍✈️ Pilote homme</label>
+      </fieldset>
+      <fieldset key={teintSelectionne} className="flex flex-wrap gap-3 text-sm">
+        <legend className="mb-2 text-doux">Teint de l’emoji</legend>
+        {TEINTS_PILOTE.map((t) => (
+          <label key={t.valeur} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-filet px-3 has-checked:border-bleu has-checked:bg-bleu has-checked:text-white">
+            <input type="radio" name="avatar_pilote_teint" value={t.valeur} defaultChecked={teintSelectionne === t.valeur} onChange={() => setTeintSelectionne(t.valeur)} className="size-4 accent-[var(--vert)]" />
+            <span aria-hidden="true">{emojiPilote(piloteSelectionne, t.valeur)}</span>
+            <span>{t.nom}</span>
+          </label>
+        ))}
       </fieldset>
       <label className="flex flex-col gap-1.5 text-sm text-doux">
         <span>Importer une photo (JPEG, PNG ou WebP, 4 Mo maximum)</span>

@@ -63,6 +63,9 @@ export async function enregistrerAvatar(_: EtatProfil, f: FormData): Promise<Eta
   if (!supabase || !user) return { erreur: t.comptes.nonConfigure };
   const piloteSaisi = String(f.get("avatar_pilote") ?? "femme");
   const pilote = piloteSaisi === "homme" ? "homme" : "femme";
+  const teintsAutorises = ["defaut", "clair", "clair_moyen", "moyen", "fonce_moyen", "fonce"] as const;
+  const teintSaisi = String(f.get("avatar_pilote_teint") ?? "defaut");
+  const teint = teintsAutorises.find((choix) => choix === teintSaisi) ?? "defaut";
   const mode = String(f.get("avatar_mode") ?? "pilote");
   let avatarPath: string | null = null;
 
@@ -90,7 +93,7 @@ export async function enregistrerAvatar(_: EtatProfil, f: FormData): Promise<Eta
     if (!avatarPath) return { erreur: "Sélectionne une photo avant d’enregistrer." };
   }
 
-  const { error } = await supabase.from("profiles").update({ avatar_path: avatarPath, avatar_pilote: pilote }).eq("id", user.id);
+  const { error } = await supabase.from("profiles").update({ avatar_path: avatarPath, avatar_pilote: pilote, avatar_pilote_teint: teint }).eq("id", user.id);
   if (error) {
     console.error("enregistrerAvatar", { code: error.code, message: error.message });
     return { erreur: t.comptes.erreurGenerique };

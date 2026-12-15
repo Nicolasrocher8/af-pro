@@ -20,7 +20,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
     return <h1 className="font-serif text-3xl font-medium">{t.profil.titre}</h1>;
   }
   const [{ data: profil }, stats] = await Promise.all([
-    supabase.from("profiles").select("prenom, profil_candidat, avatar_path, avatar_pilote, pseudo").eq("id", user.id).maybeSingle(),
+    supabase.from("profiles").select("prenom, profil_candidat, avatar_path, avatar_pilote, avatar_pilote_teint, pseudo").eq("id", user.id).maybeSingle(),
     chargerStats(),
   ]);
   const { data: avatar } = profil?.avatar_path
@@ -36,7 +36,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
         <span className="font-serif text-lg font-medium">Installer AF Pro sur ton écran d&apos;accueil</span>
         <span className="text-sm text-doux">Le tutoriel pas à pas, pour iPhone, Android et ordinateur</span>
       </Link>
-      <FormulaireAvatar avatarUrl={avatar?.signedUrl ?? null} pilote={profil?.avatar_pilote ?? "femme"} />
+      <FormulaireAvatar avatarUrl={avatar?.signedUrl ?? null} pilote={profil?.avatar_pilote ?? "femme"} teint={profil?.avatar_pilote_teint ?? "defaut"} />
       <FormulairePseudo pseudo={profil?.pseudo ?? null} />
       <FormulaireProfil
         profil={profil ?? { prenom: null, profil_candidat: null }}
