@@ -62,6 +62,7 @@ export function construireProgramme(
   reglages: Reglages,
   faites: Set<number>,
   aujourdhui: string,
+  joursPersonnalises: Map<number, string> = new Map(),
 ): Programme {
   const semaine = lundiDe(aujourdhui);
   const n = Math.min(7, Math.max(1, reglages.seancesParSemaine));
@@ -117,7 +118,7 @@ export function construireProgramme(
   const restants = semaineEntiere.filter((j) => j >= aujourdhui);
   const aFaire = seances.filter((s) => !s.faite);
   const places = etaler(Math.min(aFaire.length, restants.length), restants);
-  aFaire.forEach((s, i) => (s.jour = places[i] ?? null));
-  seances.filter((s) => s.faite).forEach((s) => (s.jour = theoriques[s.numero - 1]));
+  aFaire.forEach((s, i) => (s.jour = joursPersonnalises.get(s.numero) ?? places[i] ?? null));
+  seances.filter((s) => s.faite).forEach((s) => (s.jour = joursPersonnalises.get(s.numero) ?? theoriques[s.numero - 1]));
   return { semaine, seances };
 }

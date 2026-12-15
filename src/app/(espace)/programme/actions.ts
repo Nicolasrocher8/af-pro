@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { validerEcheance } from "@/lib/programme/echeances";
-import { DUREES_SEANCE } from "@/lib/programme/programme";
+import { DUREES_SEANCE, jourParis, lundiDe } from "@/lib/programme/programme";
 import { getUtilisateur } from "@/lib/supabase/server";
 
 export type EtatFormulaire = { erreur?: string; info?: string };
@@ -18,6 +18,40 @@ export async function cocherSeance(semaine: string, numero: number, faite: boole
   if (error) console.error("cocherSeance", { code: error.code, message: error.message });
   revalidatePath("/programme");
   return !error;
+}
+
+export async function deplacerSeance(semaine: string, numero: number, jour: string): Promise<boolean> {
+  const { supabase, user } = await getUtilisateur();
+  if (!supabase || !user || !(numero >= 1 && numero <= 7)) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(semaine) || !/^\d{4}-\d{2}-\d{2}$/.test(jour)) return false;
+  const dateSemaine = new Date(`${semaine}T12:00:00Z`);
+  const dateCible = new Date(`${jour}T12:00:00Z`);
+  if (
+    Number.isNaN(dateSemaine.getTime()) ||
+    Number.isNaN(dateCible.getTime()) ||
+    dateSemaine.toISOString().slice(0, 10) !== semaine ||
+    dateCible.toISOString().slice(0, 10) !== jour ||
+    dateSemaine.getUTCDay() !== 1
+  ) return false;
+  const ecart = (dateCible.getTime() - dateSemaine.getTime()) / 86_400_000;
+  const aujourdhui = jourParis(new Date());
+  if (!Number.isInteger(ecart) || ecart < 0 || ecart > 6 || semaine !== lundiDe(aujourdhui) || jour < aujourdhui) return false;
+
+  const [profil, faite] = await Promise.all([
+    supabase.from("profiles").select("seances_par_semaine").eq("id", user.id).maybeSingle(),
+    supabase.from("seances_faites").select("numero").eq("semaine", semaine).eq("numero", numero).maybeSingle(),
+  ]);
+  if (profil.error || !profil.data || numero > profil.data.seances_par_semaine || faite.error || faite.data) return false;
+
+  const { error } = await supabase
+    .from("seances_planifiees")
+    .upsert({ semaine, numero, jour }, { onConflict: "user_id,semaine,numero" });
+  if (error) {
+    console.error("deplacerSeance", { code: error.code, message: error.message });
+    return false;
+  }
+  revalidatePath("/programme");
+  return true;
 }
 
 export async function enregistrerReglages(_: EtatFormulaire, f: FormData): Promise<EtatFormulaire> {

@@ -30,13 +30,18 @@ export default async function Programme({ searchParams }: PageProps<"/programme"
     minutesParSeance: profil.data?.minutes_par_seance ?? 15,
   };
   const lundi = construireProgramme([], [], reglages, new Set(), aujourdhui).semaine;
-  const faites = await supabase.from("seances_faites").select("numero").eq("semaine", lundi);
+  const [faites, planifiees] = await Promise.all([
+    supabase.from("seances_faites").select("numero").eq("semaine", lundi),
+    supabase.from("seances_planifiees").select("numero, jour").eq("semaine", lundi),
+  ]);
+  const joursPersonnalises = new Map((planifiees.data ?? []).map((s) => [s.numero as number, s.jour as string]));
   const programme = construireProgramme(
     stats?.epreuves ?? [],
     stats?.aDecouvrir ?? [],
     reglages,
     new Set((faites.data ?? []).map((f) => f.numero as number)),
     aujourdhui,
+    joursPersonnalises,
   );
   const nbFaites = programme.seances.filter((s) => s.faite).length;
   const liste = (echeances.data ?? []) as Echeance[];
