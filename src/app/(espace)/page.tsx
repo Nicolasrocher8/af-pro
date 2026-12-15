@@ -53,10 +53,10 @@ export default async function Carnet() {
               </svg>
               <div>
                 <h2 id="titre-compte-rebours" className="text-sm font-bold tracking-wide text-encre uppercase">
-                  Temps restant avant ta première épreuve
+                  Temps restant avant les PSY0 des Cadets Air France
                 </h2>
                 <p className="mt-1 text-xs leading-5 text-encre/70">
-                  {premiereEpreuve.libelle} · {dateHeure.format(new Date(premiereEpreuve.date_cible))}
+                  {dateHeure.format(new Date(premiereEpreuve.date_cible))}
                 </p>
               </div>
             </div>
