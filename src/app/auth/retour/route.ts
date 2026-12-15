@@ -7,6 +7,8 @@ import { getSupabaseServer } from "@/lib/supabase/server";
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   const session = trouverSessionPsy0(request.nextUrl.searchParams.get("session_psy0") ?? "");
+  const motivationBrute = Number(request.nextUrl.searchParams.get("motivation_preparation"));
+  const motivation = Number.isInteger(motivationBrute) && motivationBrute >= 0 && motivationBrute <= 100 ? motivationBrute : null;
   const supabase = await getSupabaseServer();
   if (supabase && code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
@@ -14,6 +16,7 @@ export async function GET(request: NextRequest) {
       if (session) {
         const { data: { user } } = await supabase.auth.getUser();
         if (user) await enregistrerSessionPsy0(supabase, user.id, session.date);
+        if (user && session && motivation !== null) await supabase.from("profiles").update({ motivation_preparation: motivation }).eq("id", user.id);
       }
       return NextResponse.redirect(new URL("/", request.url));
     }

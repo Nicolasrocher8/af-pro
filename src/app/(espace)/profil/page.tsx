@@ -7,7 +7,7 @@ import { chargerStats } from "@/lib/stats/donnees";
 import { getUtilisateur } from "@/lib/supabase/server";
 import { seDeconnecter } from "../../(compte)/actions";
 import { SectionAbonnement } from "./abonnement";
-import { FormulaireAvatar, FormulaireProfil, FormulairePseudo, FormulaireSuppression } from "./formulaires";
+import { FormulaireAvatar, FormulaireMotivation, FormulaireProfil, FormulairePseudo, FormulaireSuppression } from "./formulaires";
 import { ReglagesNotifications } from "./notifications";
 
 const t = textes();
@@ -21,7 +21,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
     return <h1 className="font-serif text-3xl font-medium">{t.profil.titre}</h1>;
   }
   const [{ data: profil }, stats, { data: rappelsActifs }] = await Promise.all([
-    supabase.from("profiles").select("prenom, profil_candidat, avatar_path, avatar_pilote, avatar_pilote_teint, pseudo").eq("id", user.id).maybeSingle(),
+    supabase.from("profiles").select("prenom, profil_candidat, avatar_path, avatar_pilote, avatar_pilote_teint, pseudo, motivation_preparation").eq("id", user.id).maybeSingle(),
     chargerStats(),
     supabase.rpc("notifications_push_actives"),
   ]);
@@ -44,6 +44,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
       <FormulaireProfil
         profil={profil ?? { prenom: null, profil_candidat: null }}
       />
+      <FormulaireMotivation valeur={profil?.motivation_preparation ?? null} />
       <CarteTempsPilotest epreuves={stats?.epreuves ?? []} />
       <SectionAbonnement />
       {portail === "indisponible" ? (

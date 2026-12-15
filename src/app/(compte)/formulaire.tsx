@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Bouton, Champ, Message } from "@/components/ui";
 import { textes } from "@/i18n";
 import { SESSIONS_PSY0 } from "@/lib/programme/sessions-psy0";
@@ -57,6 +57,7 @@ export function Formulaire({ action, bouton, champs, inscription, actionGoogle }
           </div>
         </fieldset>
       ) : null}
+      {inscription ? <JaugeMotivation /> : null}
       {champs.includes("nouveauMotDePasse") ? (
         <Champ
           id="motDePasse"
@@ -82,5 +83,20 @@ export function Formulaire({ action, bouton, champs, inscription, actionGoogle }
         </>
       ) : null}
     </form>
+  );
+}
+
+function JaugeMotivation() {
+  const [motivation, setMotivation] = useState(50);
+  return (
+    <fieldset className="flex flex-col gap-2 rounded-xl border border-filet bg-carte p-4">
+      <legend className="px-1 text-sm font-semibold">À quel point es-tu motivé·e pour préparer et réussir le concours ?</legend>
+      <p className="text-xs leading-5 text-doux">Un repère personnel, privé : cette réponse ne change pas ton programme ni tes résultats.</p>
+      <div className="flex items-center gap-3">
+        <input aria-label="Niveau de motivation" type="range" name="motivationPreparation" min="0" max="100" step="1" value={motivation} onChange={(e) => setMotivation(Number(e.target.value))} className="w-full accent-[var(--bleu)]" />
+        <output className="w-14 text-right font-semibold tabular-nums" aria-live="polite">{motivation}%</output>
+      </div>
+      <div className="flex justify-between text-xs text-doux"><span>0 %</span><span>100 %</span></div>
+    </fieldset>
   );
 }

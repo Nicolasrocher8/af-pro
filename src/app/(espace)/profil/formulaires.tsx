@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { Bouton, Champ, Message } from "@/components/ui";
 import { textes } from "@/i18n";
-import { appliquerCodeFamille, enregistrerAvatar, enregistrerProfil, enregistrerPseudo, supprimerCompte } from "./actions";
+import { appliquerCodeFamille, enregistrerAvatar, enregistrerMotivation, enregistrerProfil, enregistrerPseudo, supprimerCompte } from "./actions";
 
 const t = textes();
 
@@ -63,6 +63,26 @@ export function FormulaireProfil({ profil }: { profil: Profil }) {
       <Bouton type="submit" disabled={enCours} className="self-start">
         {t.profil.enregistrer}
       </Bouton>
+    </form>
+  );
+}
+
+export function FormulaireMotivation({ valeur }: { valeur: number | null }) {
+  const [etat, envoyer, enCours] = useActionState(enregistrerMotivation, {});
+  const [motivation, setMotivation] = useState(valeur ?? 50);
+  return (
+    <form action={envoyer} className="flex max-w-2xl flex-col gap-3 rounded-lg border border-filet bg-carte p-4">
+      <div>
+        <h2 className="font-serif text-xl font-medium">Mon niveau de motivation</h2>
+        <p className="mt-1 text-sm text-doux">Autoévaluation privée pour toi. Elle n’a aucun effet sur ton programme ni tes résultats.</p>
+      </div>
+      <div className="flex items-center gap-3">
+        <input aria-label="Niveau de motivation" type="range" name="motivationPreparation" min="0" max="100" step="1" value={motivation} onChange={(e) => setMotivation(Number(e.target.value))} className="w-full accent-[var(--bleu)]" />
+        <output className="w-14 text-right font-semibold tabular-nums">{motivation}%</output>
+      </div>
+      {etat.erreur ? <Message type="erreur">{etat.erreur}</Message> : null}
+      {etat.info ? <Message>{etat.info}</Message> : null}
+      <Bouton type="submit" disabled={enCours} className="self-start">Enregistrer</Bouton>
     </form>
   );
 }

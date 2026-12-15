@@ -23,6 +23,10 @@ export async function GET(request: NextRequest) {
         const { data: { user } } = await supabase.auth.getUser();
         const session = trouverSessionPsy0(String(user?.user_metadata.session_psy0 ?? ""));
         if (user && session) await enregistrerSessionPsy0(supabase, user.id, session.date);
+        const motivation = Number(user?.user_metadata.motivation_preparation);
+        if (user && Number.isInteger(motivation) && motivation >= 0 && motivation <= 100) {
+          await supabase.from("profiles").update({ motivation_preparation: motivation }).eq("id", user.id);
+        }
       }
       return NextResponse.redirect(new URL(suite, request.url));
     }

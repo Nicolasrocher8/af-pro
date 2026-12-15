@@ -57,6 +57,17 @@ export async function enregistrerProfil(_: EtatProfil, f: FormData): Promise<Eta
   return { info: t.profil.enregistre };
 }
 
+export async function enregistrerMotivation(_: EtatProfil, f: FormData): Promise<EtatProfil> {
+  const { supabase, user } = await getUtilisateur();
+  if (!supabase || !user) return { erreur: t.comptes.nonConfigure };
+  const motivation = Number(String(f.get("motivationPreparation") ?? ""));
+  if (!Number.isInteger(motivation) || motivation < 0 || motivation > 100) return { erreur: "Choisis un niveau entre 0 et 100 %." };
+  const { error } = await supabase.from("profiles").update({ motivation_preparation: motivation }).eq("id", user.id);
+  if (error) return { erreur: t.comptes.erreurGenerique };
+  revalidatePath("/profil");
+  return { info: "Ton autoévaluation personnelle est enregistrée." };
+}
+
 /** Enregistre l'avatar du profil ou l'emoji pilote choisi. */
 export async function enregistrerAvatar(_: EtatProfil, f: FormData): Promise<EtatProfil> {
   const { supabase, user } = await getUtilisateur();

@@ -31,8 +31,10 @@ export async function creerCompte(_: Etat, f: FormData): Promise<Etat> {
   const email = lire(f, "email").toLowerCase();
   const motDePasse = String(f.get("motDePasse") ?? "");
   const sessionPsy0 = lire(f, "sessionPsy0");
+  const motivationPreparation = Number(lire(f, "motivationPreparation"));
   const session = trouverSessionPsy0(sessionPsy0);
   if (!session) return { erreur: "Choisis la session PSY0 qui t'intéresse.", email, sessionPsy0 };
+  if (!Number.isInteger(motivationPreparation) || motivationPreparation < 0 || motivationPreparation > 100) return { erreur: "Choisis un niveau de motivation entre 0 et 100 %.", email, sessionPsy0 };
   if (!emailValide(email)) return { erreur: t.comptes.erreurEmail, email, sessionPsy0 };
   if (motDePasse.length < 8 || motDePasse.length > 72) return { erreur: t.comptes.erreurMotDePasse, email, sessionPsy0 };
   const { data, error } = await supabase.auth.signUp({
@@ -40,7 +42,7 @@ export async function creerCompte(_: Etat, f: FormData): Promise<Etat> {
     password: motDePasse,
     options: {
       emailRedirectTo: `${siteUrl}/auth/confirmer?suite=/`,
-      data: { session_psy0: session.date },
+      data: { session_psy0: session.date, motivation_preparation: motivationPreparation },
     },
   });
   if (error) {
@@ -53,6 +55,7 @@ export async function creerCompte(_: Etat, f: FormData): Promise<Etat> {
     if (!enregistree) {
       return { erreur: "Le compte est créé, mais la session PSY0 n'a pas pu être enregistrée. Réessaie depuis Programme.", email, sessionPsy0 };
     }
+    await supabase.from("profiles").update({ motivation_preparation: motivationPreparation }).eq("id", data.user.id);
   }
   // Même message qu'une adresse soit déjà inscrite ou non : on ne révèle pas qui a un compte.
   return { info: t.comptes.inscriptionEnvoyee };
@@ -79,11 +82,11 @@ export async function changerMotDePasse(_: Etat, f: FormData): Promise<Etat> {
   redirect("/");
 }
 
-async function ouvrirGoogle(sessionDate?: string) {
+async function ouvrirGoogle(sessionDate?: string, motivation?: number) {
   const supabase = await getSupabaseServer();
   if (!supabase) redirect("/connexion");
   const redirectTo = sessionDate
-    ? `${siteUrl}/auth/retour?session_psy0=${encodeURIComponent(sessionDate)}`
+    ? `${siteUrl}/auth/retour?session_psy0=${encodeURIComponent(sessionDate)}&motivation_preparation=${motivation}`
     : `${siteUrl}/auth/retour`;
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
@@ -100,7 +103,9 @@ export async function continuerAvecGoogle(_: FormData) {
 export async function continuerAvecGoogleInscription(f: FormData) {
   const session = trouverSessionPsy0(lire(f, "sessionPsy0"));
   if (!session) redirect("/inscription?erreur=session");
-  await ouvrirGoogle(session.date);
+  const motivation = Number(lire(f, "motivationPreparation"));
+  if (!Number.isInteger(motivation) || motivation < 0 || motivation > 100) redirect("/inscription?erreur=motivation");
+  await ouvrirGoogle(session.date, motivation);
 }
 
 export async function seDeconnecter() {
