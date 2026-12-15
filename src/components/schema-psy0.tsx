@@ -25,7 +25,7 @@ function TypeVisuel({ type }: { type: string }) {
 
 /** Schémas d'apprentissage faits pour AF Pro; ils ne reprennent aucune capture de test. */
 export function SchemaPsy0({ exercice }: { exercice: ExercicePsy0 }) {
-  const type = exercice.slug.includes("grilles") ? "grilles" : exercice.slug.includes("memory") ? "memory" : exercice.slug === "airways" ? "airways" : ["billes", "cubes-2d-3d", "formes-glissees-ii", "objets-3d"].includes(exercice.slug) ? "spatial" : exercice.slug.includes("psychomoteur") ? "moteur" : exercice.slug.includes("formes-et-couleurs") ? "formes" : exercice.slug.includes("boites") ? "mots" : exercice.slug.includes("pair") ? "pair" : "flow";
+  const type = exercice.slug.includes("grilles") || exercice.slug.includes("matrice-changeante") || exercice.slug.includes("raven") || exercice.slug.includes("efg") ? "grilles" : exercice.slug.includes("memory") || exercice.slug.includes("memoire") || exercice.slug.includes("suite-inversee") ? "memory" : exercice.slug === "airways" ? "airways" : ["billes", "cubes-2d-3d", "formes-glissees-ii", "objets-3d", "patrons-de-cubes-psy1", "piece-3d-rotations", "angles-a-saisir"].includes(exercice.slug) ? "spatial" : exercice.slug.includes("psychomoteur") ? "moteur" : exercice.slug.includes("formes-et-couleurs") ? "formes" : exercice.slug.includes("boites") || exercice.slug.includes("lecture-de-textes") ? "mots" : exercice.slug.includes("pair") ? "pair" : "flow";
   const config = BLOCS[type] ?? BLOCS.flow;
   return (
     <figure className="overflow-hidden rounded-xl border border-filet bg-carte p-4 sm:p-6">
