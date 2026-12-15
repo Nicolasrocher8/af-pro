@@ -70,7 +70,7 @@ export default async function Carnet() {
         )}
       </section>
 
-      <Link href="/programme" className="flex flex-col gap-1 rounded-lg border-0 bg-bleu p-6 text-white hover:brightness-95">
+      <Link href="/programme" className="flex flex-col gap-1 rounded-lg border-0 bg-bleu p-6 text-white hover:text-white hover:brightness-95">
         <span className="text-xs font-bold tracking-wider text-white/80 uppercase">Séance du jour</span>
         {duJour ? (
           <>
