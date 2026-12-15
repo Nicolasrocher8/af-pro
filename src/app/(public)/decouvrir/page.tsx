@@ -97,6 +97,9 @@ export default async function Decouvrir() {
             <Link href="/inscription" className={BOUTON_PLEIN}>
               Créer un compte gratuit
             </Link>
+            <Link href="/demo" className={BOUTON_CONTOUR}>
+              Tester sans compte
+            </Link>
             <Link href="/installer" className={BOUTON_CONTOUR}>
               Installer l&apos;appli
             </Link>

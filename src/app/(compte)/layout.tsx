@@ -13,6 +13,9 @@ export default function LayoutCompte({ children }: { children: React.ReactNode }
         <Logo taille={30} />
         <span className="font-serif text-2xl font-medium">{t.appli.nom}</span>
       </Link>
+      <Link href="/demo" className="-mt-5 self-start text-sm text-vert underline underline-offset-2">
+        Tester l&apos;application sans compte
+      </Link>
       {!supabaseConfigured ? <Message type="erreur">{t.comptes.nonConfigure}</Message> : null}
       {children}
       <footer className="mt-auto flex flex-col gap-2 text-xs leading-5 text-doux">

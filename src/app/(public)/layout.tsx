@@ -16,6 +16,9 @@ export default async function LayoutPublic({ children }: { children: React.React
           <span className="font-serif text-xl font-medium">{t.appli.nom}</span>
         </Link>
         <nav className="flex items-center gap-4 text-sm">
+          <Link href="/demo" className="underline-offset-2 hover:underline">
+            Mode invité
+          </Link>
           <Link href="/tarifs" className="underline-offset-2 hover:underline">
             Tarifs
           </Link>
