@@ -12,6 +12,7 @@ type LigneClassement = {
   psy0: number | null;
   psy1: number | null;
   psy2: number | null;
+  exercice_fetiche: string | null;
 };
 type Demande = { id: string; pseudo: string; created_at: string };
 export type TableauAmis = { pseudo: string | null; classement: LigneClassement[]; recues: Demande[]; envoyees: Demande[] };
@@ -70,7 +71,7 @@ export function AmisCarnet({ tableau, indisponible = false }: { tableau: Tableau
       <header>
         <p className="text-xs font-bold tracking-wider text-ocre uppercase">Entraîne-toi à plusieurs</p>
         <h2 id="titre-amis" className="mt-1 font-serif text-2xl font-medium">Tes amis et votre classement</h2>
-        <p className="mt-1 text-sm leading-6 text-doux">Comparez vos indices d’entraînement PSY0, PSY1 et PSY2. Seuls ces trois indices et vos pseudos sont partagés entre amis acceptés ; tes séries restent privées.</p>
+        <p className="mt-1 text-sm leading-6 text-doux">Comparez vos indices PSY0, PSY1 et PSY2. Avec tes amis acceptés, seuls vos pseudos, ces indices et le nom de votre exercice fétiche sont partagés ; vos séries restent privées.</p>
       </header>
       {!tableau ? (
         <div className="rounded-md bg-fond p-4 text-sm leading-6 text-doux">
@@ -96,6 +97,7 @@ export function AmisCarnet({ tableau, indisponible = false }: { tableau: Tableau
                 <div className="mt-3 grid grid-cols-3 gap-2 text-center">
                   {([["PSY0", ligne.psy0], ["PSY1", ligne.psy1], ["PSY2", ligne.psy2]] as const).map(([nom, score]) => <div key={nom} className="rounded bg-carte px-2 py-2"><p className="text-[11px] font-semibold tracking-wide text-doux">{nom}</p><Score value={score} /></div>)}
                 </div>
+                {!ligne.moi && ligne.exercice_fetiche ? <p className="mt-3 text-sm text-doux">Exercice fétiche : <span className="font-semibold text-encre">{ligne.exercice_fetiche}</span></p> : null}
               </article>
             ))}
           </div>

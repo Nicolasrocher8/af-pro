@@ -17,14 +17,24 @@ export default async function Carnet() {
   if (!supabase || !user) return null;
   const instant = new Date();
   const aujourdhui = jourParis(instant);
-  const [profil, stats, echeances, faites, amis] = await Promise.all([
+  const [profil, stats, echeances, faites, amis, exercicesFetiches] = await Promise.all([
     supabase.from("profiles").select("prenom, seances_par_semaine, minutes_par_seance").eq("id", user.id).maybeSingle(),
     chargerStats(),
     supabase.from("echeances").select("id, etape, libelle, date_cible, nature, source_url").order("date_cible"),
     supabase.from("seances_faites").select("numero").eq("semaine", lundiDe(aujourdhui)),
     supabase.rpc("tableau_amis"),
+    supabase.rpc("exercices_fetiches_amis"),
   ]);
-  const tableauAmis = amis.error ? null : amis.data as TableauAmis;
+  const tableauAmisBase = amis.error ? null : amis.data as TableauAmis;
+  const fetiches = exercicesFetiches.error ? [] : exercicesFetiches.data as { relation_id: string; epreuve: string }[];
+  const epreuvesFetiches = new Map(fetiches.map((x) => [x.relation_id, x.epreuve]));
+  const tableauAmis = tableauAmisBase ? {
+    ...tableauAmisBase,
+    classement: tableauAmisBase.classement.map((ligne) => ({
+      ...ligne,
+      exercice_fetiche: ligne.relation_id ? epreuvesFetiches.get(ligne.relation_id) ?? null : null,
+    })),
+  } : null;
   const prenom = profil.data?.prenom ?? null;
   const premiereEpreuve = prochaine(
     ((echeances.data ?? []) as Echeance[]).filter((e) => e.etape === "psy0"),
