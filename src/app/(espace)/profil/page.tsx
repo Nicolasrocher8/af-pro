@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CarteTempsPilotest } from "@/components/temps-pilotest";
 import { Message } from "@/components/ui";
 import { textes } from "@/i18n";
+import { chargerStats } from "@/lib/stats/donnees";
 import { getUtilisateur } from "@/lib/supabase/server";
 import { seDeconnecter } from "../../(compte)/actions";
 import { SectionAbonnement } from "./abonnement";
@@ -17,7 +19,10 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
   if (!supabase || !user) {
     return <h1 className="font-serif text-3xl font-medium">{t.profil.titre}</h1>;
   }
-  const { data: profil } = await supabase.from("profiles").select("prenom, profil_candidat, avatar_path, avatar_pilote, pseudo").eq("id", user.id).maybeSingle();
+  const [{ data: profil }, stats] = await Promise.all([
+    supabase.from("profiles").select("prenom, profil_candidat, avatar_path, avatar_pilote, pseudo").eq("id", user.id).maybeSingle(),
+    chargerStats(),
+  ]);
   const { data: avatar } = profil?.avatar_path
     ? await supabase.storage.from("avatars").createSignedUrl(profil.avatar_path, 60 * 60)
     : { data: null };
@@ -36,6 +41,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
       <FormulaireProfil
         profil={profil ?? { prenom: null, profil_candidat: null }}
       />
+      <CarteTempsPilotest epreuves={stats?.epreuves ?? []} />
       <SectionAbonnement />
       {portail === "indisponible" ? (
         <Message type="erreur">La page de gestion de l&apos;abonnement n&apos;a pas pu s&apos;ouvrir. Réessaie dans un instant.</Message>

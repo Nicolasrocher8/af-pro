@@ -2,10 +2,10 @@ import Link from "next/link";
 import { CompteARebours } from "@/components/compte-a-rebours";
 import { Salutation } from "@/components/salutation";
 import { CarteIndice } from "@/components/indice";
+import { CarteTempsPilotest } from "@/components/temps-pilotest";
 import { prochaine, type Echeance } from "@/lib/programme/echeances";
 import { construireProgramme, jourParis, lundiDe } from "@/lib/programme/programme";
 import { chargerStats } from "@/lib/stats/donnees";
-import { estimerTempsPilotest } from "@/lib/stats/temps-pilotest";
 import { salutation } from "@/lib/salutation/salutation";
 import { getUtilisateur } from "@/lib/supabase/server";
 import { AmisCarnet, type TableauAmis } from "./amis/amis";
@@ -39,7 +39,6 @@ export default async function Carnet() {
   );
   const duJour = programme.seances.find((s) => !s.faite && s.jour === aujourdhui) ?? null;
   const restantes = programme.seances.filter((s) => !s.faite).length;
-  const tempsPilotest = estimerTempsPilotest(stats?.epreuves ?? []);
 
   return (
     <>
@@ -94,25 +93,9 @@ export default async function Carnet() {
         )}
       </Link>
 
-      <section className="flex items-center gap-4 rounded-lg border border-filet bg-carte p-5 sm:p-6" aria-labelledby="titre-temps-pilotest">
-        <div aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-jaune text-encre">
-          <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7v5l3 2" />
-          </svg>
-        </div>
-        <div className="min-w-0">
-          <h2 id="titre-temps-pilotest" className="text-sm font-bold tracking-wide text-doux uppercase">Temps d’entraînement estimé sur Pilotest</h2>
-          <p className="mt-1 font-serif text-3xl font-semibold tabular-nums text-encre">{tempsPilotest.libelle}</p>
-          <p className="mt-1 text-xs leading-5 text-doux">
-            {tempsPilotest.tentatives === 0
-              ? "Importe tes résultats Pilotest pour démarrer l’estimation."
-              : `Calculé à partir de ${tempsPilotest.tentatives} séries importées. Durées publiées quand disponibles, 5 min provisoires pour les autres ; hors pauses et corrections.`}
-          </p>
-        </div>
-      </section>
-
       {stats ? <CarteIndice indice={stats.indice} /> : null}
+
+      <CarteTempsPilotest epreuves={stats?.epreuves ?? []} />
 
       <ul className="grid gap-3 sm:grid-cols-2">
         {[

@@ -38,7 +38,8 @@ function dureeParEpreuve(nom: string) {
 /** Estime le temps de passation cumulé à partir des tentatives conservées dans les imports. */
 export function estimerTempsPilotest(epreuves: TentativesParEpreuve) {
   const tentatives = epreuves.reduce((total, e) => total + e.tentatives, 0);
-  const secondes = epreuves.reduce((total, e) => total + e.tentatives * dureeParEpreuve(e.epreuve), 0);
+  const secondesCalculees = epreuves.reduce((total, e) => total + e.tentatives * dureeParEpreuve(e.epreuve), 0);
+  const secondes = Math.round(secondesCalculees * 1.3);
   const totalMinutes = Math.round(secondes / 60);
   const heures = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
