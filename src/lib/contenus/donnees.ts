@@ -50,3 +50,15 @@ export async function bilanQuiz() {
   const reponses = data ?? [];
   return { bonnes: reponses.filter((r) => r.correcte).length, total: reponses.length };
 }
+
+/** Temps actif cumulé sur les fiches PSY2, en secondes. Null si le suivi n'est pas disponible. */
+export async function bilanTempsCoursPsy2(): Promise<number | null> {
+  const { supabase, user } = await getUtilisateur();
+  if (!supabase || !user) return null;
+  const { data, error } = await supabase.from("temps_cours_psy2").select("secondes").eq("user_id", user.id);
+  if (error) {
+    console.error("bilanTempsCoursPsy2", { code: error.code, message: error.message });
+    return null;
+  }
+  return (data ?? []).reduce((total, ligne) => total + ligne.secondes, 0);
+}

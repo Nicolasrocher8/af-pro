@@ -50,14 +50,22 @@ export function CarnetExemple() {
         <span className="text-[8px] font-semibold tracking-wider text-ocre uppercase">Séance du jour</span>
         <span className="font-serif text-[12px] leading-snug">15 min : Calcul mental, Cubes 2D/3D</span>
       </div>
-      <div className="flex flex-col gap-1.5 rounded-lg border border-filet bg-carte p-2.5">
-        <span className="font-serif text-[12px]">Indice de préparation</span>
-        <span className="font-serif text-[30px] leading-none">
-          64 <span className="font-mono text-[11px] text-doux">/ 100</span>
-        </span>
-        <div className="h-1 rounded-full bg-filet">
-          <div className="h-1 w-[64%] rounded-full bg-vert" />
+      <div className="flex flex-col gap-2 rounded-lg border border-filet bg-carte p-2.5">
+        <span className="font-serif text-[12px]">Préparation par étape</span>
+        <div className="grid grid-cols-3 gap-1.5">
+          {[["PSY0", 72], ["PSY1", 64], ["PSY2", 58]].map(([etape, valeur]) => (
+            <div key={etape} className="flex flex-col gap-1 rounded-md border border-filet p-1.5">
+              <span className="text-[8px] font-semibold tracking-wider text-ocre uppercase">{etape}</span>
+              <span className="font-mono text-[17px] font-semibold leading-none">
+                {valeur}<span className="ml-0.5 text-[8px] font-normal text-doux">/100</span>
+              </span>
+              <div className="h-1 rounded-full bg-filet">
+                <div className="h-1 rounded-full bg-vert" style={{ width: `${valeur}%` }} />
+              </div>
+            </div>
+          ))}
         </div>
+        <span className="text-[7px] text-doux">Indices d&apos;entraînement · pas des probabilités</span>
       </div>
       <div className="flex flex-col gap-1.5 rounded-lg border border-filet bg-carte p-2.5">
         <span className="font-serif text-[12px]">Par aptitude</span>

@@ -3,7 +3,7 @@ import "server-only";
 import { getUtilisateur } from "@/lib/supabase/server";
 import { statsGlobales, statsParAptitude, statsParEpreuve, type Tentative } from "./calculs";
 import { bilanAnglais } from "@/lib/anglais/donnees";
-import { bilanQuiz } from "@/lib/contenus/donnees";
+import { bilanQuiz, bilanTempsCoursPsy2 } from "@/lib/contenus/donnees";
 import { calculerIndice } from "./indice";
 
 /** Charge les tentatives du candidat connecté (par paquets de 1 000) et calcule les trois niveaux. */
@@ -24,11 +24,12 @@ export async function chargerStats() {
     if (data.length < 1000) break;
   }
 
-  const [referentiel, aptitudes, culture, anglais] = await Promise.all([
-    supabase.from("epreuves").select("nom_pilotest, aptitude_id"),
+  const [referentiel, aptitudes, culture, anglais, tempsCoursPsy2Secondes] = await Promise.all([
+    supabase.from("epreuves").select("nom_pilotest, aptitude_id, phases"),
     supabase.from("aptitudes").select("id, nom").order("ordre"),
     bilanQuiz(),
     bilanAnglais(),
+    bilanTempsCoursPsy2(),
   ]);
   const epreuves = statsParEpreuve(
     tentatives,
@@ -47,7 +48,12 @@ export async function chargerStats() {
     epreuves,
     aptitudes: parAptitude,
     global,
-    indice: calculerIndice(epreuves, parAptitude, global, tentatives, new Date(), { culture, anglais }),
+    indice: calculerIndice(epreuves, parAptitude, global, tentatives, new Date(), {
+      culture,
+      anglais,
+      tempsCoursPsy2Secondes,
+      phasesParEpreuve: Object.fromEntries((referentiel.data ?? []).map((r) => [r.nom_pilotest, r.phases ?? []])),
+    }),
     culture,
     aDecouvrir,
   };

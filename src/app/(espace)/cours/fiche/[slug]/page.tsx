@@ -7,6 +7,7 @@ import { PastilleFiabilite } from "@/components/ui";
 import { estAdmin, ficheParSlug } from "@/lib/contenus/donnees";
 import { RUBRIQUES } from "@/lib/contenus/fiche";
 import { Signalement } from "./signalement";
+import { SuiviTempsPsy2 } from "./suivi-temps";
 
 const jour = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" });
 const date = (iso: string) => jour.format(new Date(`${iso}T00:00:00Z`));
@@ -33,6 +34,8 @@ export default async function PageFiche({ params }: { params: Promise<{ slug: st
         {fiche.publie ? null : <p className="text-xs font-semibold tracking-wider text-ocre uppercase">Brouillon : visible des administrateurs seulement</p>}
         <PastilleFiabilite niveau={fiche.niveau_fiabilite} />
       </header>
+
+      {fiche.rubrique === "psy2" && fiche.publie && fiche.corps !== null ? <SuiviTempsPsy2 contenuId={fiche.id} /> : null}
 
       {fiche.corps !== null ? (
         <TexteRiche corps={fiche.corps} />

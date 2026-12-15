@@ -15,6 +15,7 @@ export default function Confidentialite() {
         <ul className="list-disc space-y-1.5 pl-5">
           <li>ton adresse e-mail et, si tu les renseignes, ton prénom, ta situation et ton apparence préférée ;</li>
           <li>les tentatives des exports Pilotest que tu importes toi-même, telles qu&apos;écrites dans le fichier ;</li>
+          <li>le temps actif passé sur les fiches PSY2 (l&apos;onglet doit rester visible ; le texte consulté n&apos;est pas enregistré) ;</li>
           <li>les échéances que tu ajoutes, tes disponibilités d&apos;entraînement et les séances que tu coches ;</li>
           <li>les erreurs que tu signales sur une fiche de cours (le message que tu écris) ;</li>
           <li>tes réponses aux quiz de culture aéronautique ;</li>

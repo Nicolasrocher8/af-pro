@@ -24,7 +24,12 @@ export type ResumeAnalyse = {
     premiere_tentative: string;
     derniere_tentative: string;
   };
-  indice_preparation: { valeur: number | null; part_mesuree_pct: number; composantes: { nom: string; valeur: number | null }[] };
+  indices_preparation_par_etape: {
+    etape: string;
+    valeur: number | null;
+    part_mesuree_pct: number;
+    criteres: { nom: string; valeur: number | null }[];
+  }[];
   aptitudes: { nom: string; niveau_stanine: number | null; tentatives: number }[];
   epreuves_mesurees: {
     nom: string;
@@ -67,11 +72,12 @@ export function construireResume(
       premiere_tentative: global.premiere ? jour(global.premiere) : "",
       derniere_tentative: global.derniere ? jour(global.derniere) : "",
     },
-    indice_preparation: {
-      valeur: indice.valeur,
-      part_mesuree_pct: indice.partMesuree,
-      composantes: indice.composantes.map((c) => ({ nom: c.nom, valeur: c.valeur })),
-    },
+    indices_preparation_par_etape: indice.phases.map((p) => ({
+      etape: p.nom,
+      valeur: p.valeur,
+      part_mesuree_pct: p.partMesuree,
+      criteres: p.criteres.map((c) => ({ nom: c.nom, valeur: c.valeur })),
+    })),
     aptitudes: aptitudes
       .filter((a) => a.tentatives > 0)
       .map((a) => ({ nom: a.nom, niveau_stanine: a.niveau === null ? null : un(a.niveau), tentatives: a.tentatives })),

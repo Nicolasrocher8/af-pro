@@ -80,8 +80,8 @@ export default async function Tarifs() {
           Stripe : AF Pro ne voit ni ne garde ta carte.
         </p>
         <p>
-          AF Pro n&apos;augmente pas tes chances par lui-même : il t&apos;aide à organiser ta préparation. L&apos;indice de
-          préparation n&apos;est pas une probabilité de réussite.
+          AF Pro n&apos;augmente pas tes chances par lui-même : il t&apos;aide à organiser ta préparation. Les indices PSY0,
+          PSY1 et PSY2 sont des repères d&apos;entraînement, pas des probabilités de réussite.
         </p>
       </section>
     </>

@@ -4,6 +4,14 @@ import { getUtilisateur } from "@/lib/supabase/server";
 
 export type EtatSignalement = { erreur?: string; info?: string };
 
+/** Enregistre un petit intervalle de lecture active sur une fiche PSY2 visible. */
+export async function enregistrerTempsPsy2(contenuId: string, secondes: number): Promise<void> {
+  const { supabase, user } = await getUtilisateur();
+  if (!supabase || !user || !/^[0-9a-f-]{36}$/i.test(contenuId) || !Number.isInteger(secondes) || secondes < 15 || secondes > 45) return;
+  const { error } = await supabase.rpc("enregistrer_temps_cours_psy2", { p_contenu: contenuId, p_secondes: secondes });
+  if (error) console.error("enregistrerTempsPsy2", { code: error.code, message: error.message });
+}
+
 export async function signaler(_: EtatSignalement, f: FormData): Promise<EtatSignalement> {
   const { supabase, user } = await getUtilisateur();
   if (!supabase || !user) return { erreur: "Connexion requise." };

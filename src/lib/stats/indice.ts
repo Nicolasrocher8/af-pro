@@ -22,6 +22,18 @@ export type Indice = {
   /** Part du calcul réellement mesurée (somme des poids mesurés, en %). */
   partMesuree: number;
   composantes: Composante[];
+  /** Scores de préparation par étape. Ce ne sont jamais des probabilités de réussite. */
+  phases: IndicePhase[];
+};
+
+export type IndicePhase = {
+  id: "psy0" | "psy1" | "psy2";
+  nom: string;
+  valeur: number | null;
+  /** Poids des critères pour lesquels on a des données, sur 100. */
+  partMesuree: number;
+  detail: string;
+  criteres: { nom: string; poids: number; valeur: number | null; detail: string }[];
 };
 
 /** Fenêtre de la couverture et nombre minimal de tentatives par aptitude. */
@@ -32,11 +44,18 @@ export const COUVERTURE_MIN = 3;
 export const CULTURE_JOURS = 60;
 export const CULTURE_MIN = 10;
 
+/** Une heure de lecture active des fiches PSY2 donne 100/100 au critère de suivi des cours. */
+export const PSY2_COURS_CIBLE_SECONDES = 60 * 60;
+
 /** Mesures des modules AF Pro (phase 4), déjà filtrées sur leur période. */
 export type Modules = {
   culture?: { bonnes: number; total: number } | null;
   /** Dernier test de niveau d'AF Pro et objectif choisi par le candidat. */
   anglais?: { niveau: NiveauAnglais; objectif: Objectif } | null;
+  /** Fiches PSY2 : temps actif cumulé en secondes. */
+  tempsCoursPsy2Secondes?: number | null;
+  /** Phases déclarées dans le référentiel des épreuves Pilotest. */
+  phasesParEpreuve?: Record<string, string[]>;
 };
 
 /** Stanine 1 → 0, Stanine 9 → 100. */
@@ -106,7 +125,89 @@ export function calculerIndice(
   const mesure = composantes.filter((c) => c.valeur !== null);
   const partMesuree = mesure.reduce((s, c) => s + c.poids, 0);
   const valeur = partMesuree > 0 ? arrondi(mesure.reduce((s, c) => s + c.valeur! * c.poids, 0) / partMesuree) : null;
-  return { valeur, partMesuree, composantes };
+  return {
+    valeur,
+    partMesuree,
+    composantes,
+    phases: [
+      indiceStaninesPhase("psy0", "PSY0", epreuves, modules.phasesParEpreuve ?? {}),
+      indiceStaninesPhase("psy1", "PSY1", epreuves, modules.phasesParEpreuve ?? {}),
+      indicePsy2(modules.anglais ?? null, modules.tempsCoursPsy2Secondes ?? null),
+    ],
+  };
+}
+
+function indiceStaninesPhase(
+  id: "psy0" | "psy1",
+  nom: "PSY0" | "PSY1",
+  epreuves: StatsEpreuve[],
+  phasesParEpreuve: Record<string, string[]>,
+): IndicePhase {
+  const nombreAuProgramme = Object.values(phasesParEpreuve).filter((phases) => phases.includes(id)).length;
+  const auProgramme = epreuves.filter((e) => (phasesParEpreuve[e.epreuve] ?? []).includes(id));
+  const mesurees = auProgramme.filter((e) => e.mediane5 !== null);
+  const valeur = mesurees.length
+    ? arrondi(mesurees.reduce((s, e) => s + stanineEnPourcent(e.mediane5!), 0) / mesurees.length)
+    : null;
+  return {
+    id,
+    nom,
+    valeur,
+    partMesuree: nombreAuProgramme ? arrondi((mesurees.length / nombreAuProgramme) * 100) : 0,
+    detail: mesurees.length
+      ? `${mesurees.length} épreuve${mesurees.length > 1 ? "s" : ""} mesurée${mesurees.length > 1 ? "s" : ""} sur ${nombreAuProgramme} au programme.`
+      : "Aucune épreuve de cette étape n'a encore 5 tentatives.",
+    criteres: [
+      {
+        nom: "Stanines Pilotest",
+        poids: 100,
+        valeur,
+        detail: mesurees.length
+          ? `Moyenne des médianes des 5 dernières tentatives sur ${mesurees.length} épreuve${mesurees.length > 1 ? "s" : ""}, converties de Stanine 1 → 0 à 9 → 100.`
+          : "Il faut 5 tentatives par épreuve pour la mesurer.",
+      },
+    ],
+  };
+}
+
+function indicePsy2(
+  anglais: { niveau: NiveauAnglais; objectif: Objectif } | null,
+  tempsCoursSecondes: number | null,
+): IndicePhase {
+  const minutes = tempsCoursSecondes === null ? 0 : Math.floor(tempsCoursSecondes / 60);
+  const coursMesure = (tempsCoursSecondes ?? 0) > 0;
+  const scoreCours = coursMesure ? Math.min(100, arrondi(((tempsCoursSecondes ?? 0) / PSY2_COURS_CIBLE_SECONDES) * 100)) : null;
+  const criteres = [
+    {
+      nom: "Anglais",
+      poids: 50,
+      valeur: anglais ? valeurAnglais(anglais.niveau, anglais.objectif) : null,
+      detail: anglais
+        ? `Niveau estimé ${anglais.niveau} rapporté à ton objectif ${anglais.objectif}.`
+        : "Passe le test de niveau d'anglais pour ajouter ce critère.",
+    },
+    {
+      nom: "Cours PSY2",
+      poids: 50,
+      valeur: scoreCours,
+      detail: coursMesure
+        ? `${minutes} minute${minutes > 1 ? "s" : ""} active${minutes > 1 ? "s" : ""} sur les fiches PSY2 ; le critère atteint 100 après ${PSY2_COURS_CIBLE_SECONDES / 60} minutes.`
+        : "Le temps actif sur les fiches PSY2 apparaîtra ici après leur lecture.",
+    },
+  ];
+  const mesurees = criteres.filter((c) => c.valeur !== null);
+  const partMesuree = mesurees.reduce((s, c) => s + c.poids, 0);
+  const valeur = partMesuree
+    ? arrondi(mesurees.reduce((s, c) => s + c.valeur! * c.poids, 0) / partMesuree)
+    : null;
+  return {
+    id: "psy2",
+    nom: "PSY2",
+    valeur,
+    partMesuree,
+    detail: partMesuree ? `${partMesuree} % des critères sont mesurés.` : "Passe le test d'anglais et consulte les fiches PSY2 pour commencer.",
+    criteres,
+  };
 }
 
 function culture(q: { bonnes: number; total: number } | null): Composante {

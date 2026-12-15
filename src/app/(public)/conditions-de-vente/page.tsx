@@ -44,8 +44,9 @@ export default function ConditionsDeVente() {
         </p>
         <h2 className="font-serif text-xl font-medium">6. Ce que Premium ne promet pas</h2>
         <p>
-          AF Pro est une aide à la préparation. Il ne garantit aucun résultat aux sélections. L&apos;indice de préparation
-          n&apos;est pas une probabilité de réussite. AF Pro ne fournit aucun test psychotechnique ou psychomoteur.
+          AF Pro est une aide à la préparation. Il ne garantit aucun résultat aux sélections. Les indices PSY0, PSY1 et
+          PSY2 sont des repères d&apos;entraînement, pas des probabilités de réussite. AF Pro ne fournit aucun test
+          psychotechnique ou psychomoteur.
         </p>
         <h2 className="font-serif text-xl font-medium">7. Réclamations et médiation</h2>
         <p>

@@ -61,7 +61,7 @@ const NIVEAUX = [
 const FAQ = [
   ["AF Pro propose-t-il des tests psychotechniques ?", "Non. Pour t'entraîner, utilise Pilotest ou les outils de ton choix ; AF Pro t'aide à comprendre tes résultats et à organiser ta préparation."],
   ["AF Pro est-il lié à Air France ?", "Non. AF Pro est une application indépendante, ni affiliée à Air France, ni approuvée par Air France. Les informations officielles qu'il cite viennent des pages publiques d'Air France, avec leur date."],
-  ["L'indice de préparation prédit-il ma réussite ?", "Non. Il résume ton niveau, la couverture de tes aptitudes, ta régularité, ton anglais et ta culture aéronautique, pour t'aider à t'organiser. Ce n'est pas une probabilité de réussite."],
+  ["Les indices de préparation prédisent-ils ma réussite ?", "Non. Les indices PSY0 et PSY1 résument tes Stanines par étape. L'indice PSY2 combine ton niveau d'anglais estimé et ton temps actif sur les fiches PSY2. Ce sont des repères d'entraînement, pas des probabilités de réussite."],
   ["Faut-il télécharger AF Pro sur l'App Store ?", "Non. AF Pro s'installe directement depuis ton navigateur, en quelques secondes, et s'ouvre ensuite comme une appli depuis ton écran d'accueil."],
   ["Puis-je résilier quand je veux ?", "Oui, depuis ton profil, en quelques clics. Premium reste ouvert jusqu'à la fin de la période payée."],
 ] as const;
