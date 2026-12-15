@@ -1,20 +1,17 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ETAPES, NATURES, versChampParis, type Echeance } from "@/lib/programme/echeances";
+import { type Echeance } from "@/lib/programme/echeances";
 import { construireProgramme, jourParis } from "@/lib/programme/programme";
+import { estSessionPsy0Choisie } from "@/lib/programme/sessions-psy0";
 import { chargerStats } from "@/lib/stats/donnees";
 import { getUtilisateur } from "@/lib/supabase/server";
-import { supprimerEcheance } from "./actions";
-import { FormulaireEcheance, FormulaireReglages } from "./formulaires";
+import { FormulaireReglages, FormulaireSessionPsy0 } from "./formulaires";
 import { Seances } from "./seances";
 
 export const metadata: Metadata = { title: "Programme" };
 
-const dateHeure = new Intl.DateTimeFormat("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: "Europe/Paris" });
 const jourCourt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" });
 
-export default async function Programme({ searchParams }: PageProps<"/programme">) {
-  const { modifier } = await searchParams;
+export default async function Programme() {
   const { supabase, user } = await getUtilisateur();
   if (!supabase || !user) return null;
 
@@ -44,9 +41,7 @@ export default async function Programme({ searchParams }: PageProps<"/programme"
     joursPersonnalises,
   );
   const nbFaites = programme.seances.filter((s) => s.faite).length;
-  const liste = (echeances.data ?? []) as Echeance[];
-  const aModifier = typeof modifier === "string" ? (liste.find((e) => e.id === modifier) ?? null) : null;
-  const maintenant = instant.getTime();
+  const sessionChoisie = ((echeances.data ?? []) as Echeance[]).find(estSessionPsy0Choisie);
 
   return (
     <>
@@ -78,61 +73,13 @@ export default async function Programme({ searchParams }: PageProps<"/programme"
 
       <section className="flex flex-col gap-4" id="echeances">
         <div className="flex flex-col gap-1">
-          <h2 className="font-serif text-2xl font-medium">Mes échéances</h2>
+          <h2 className="font-serif text-2xl font-medium">Ma session PSY0</h2>
           <p className="text-sm text-doux">
-            Les dates que tu saisis toi-même. AF Pro ne pré-remplit aucune date de sélection.
+            Choisis la session que tu vises parmi les dates proposées. AF Pro ne permet pas d&apos;ajouter d&apos;autres échéances.
           </p>
         </div>
-        {liste.length ? (
-          <ul className="flex flex-col divide-y divide-filet border-y border-filet">
-            {liste.map((e) => {
-              const passee = new Date(e.date_cible).getTime() <= maintenant;
-              return (
-                <li key={e.id} className="flex flex-col gap-1 py-3">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                    <span className={`font-serif text-lg ${passee ? "text-doux" : ""}`}>{e.libelle}</span>
-                    <span className="text-xs text-doux">{ETAPES[e.etape]}</span>
-                  </div>
-                  <span className="text-sm">{dateHeure.format(new Date(e.date_cible))}</span>
-                  <span className="text-xs text-doux">
-                    {NATURES[e.nature]}
-                    {e.source_url ? (
-                      <>
-                        {" · "}
-                        <a href={e.source_url} target="_blank" rel="noopener noreferrer" className="text-vert underline underline-offset-2">
-                          source
-                        </a>
-                      </>
-                    ) : null}
-                    {passee ? " · passée" : ""}
-                  </span>
-                  <div className="mt-1 flex gap-4 text-sm">
-                    <Link href={`/programme?modifier=${e.id}#formulaire-echeance`} className="text-vert underline underline-offset-2">
-                      Modifier
-                    </Link>
-                    <form action={supprimerEcheance}>
-                      <input type="hidden" name="id" value={e.id} />
-                      <button type="submit" className="text-doux underline underline-offset-2">
-                        Supprimer
-                      </button>
-                    </form>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="text-sm text-doux">Aucune échéance pour l&apos;instant.</p>
-        )}
-        <div id="formulaire-echeance" className="flex flex-col gap-3 pt-2">
-          <h3 className="font-serif text-xl font-medium">{aModifier ? "Modifier l'échéance" : "Ajouter une échéance"}</h3>
-          <FormulaireEcheance echeance={aModifier} champDate={aModifier ? versChampParis(aModifier.date_cible) : ""} />
-          {aModifier ? (
-            <Link href="/programme#echeances" className="text-sm text-doux underline underline-offset-2">
-              Annuler la modification
-            </Link>
-          ) : null}
-        </div>
+        {sessionChoisie ? <p className="text-sm">Session actuelle : <strong>{sessionChoisie.libelle.replace("Session PSY0 visée · ", "")}</strong></p> : null}
+        <FormulaireSessionPsy0 sessionChoisie={sessionChoisie?.date_cible.slice(0, 10) ?? ""} />
       </section>
     </>
   );

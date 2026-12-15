@@ -5,6 +5,7 @@ import { CarteIndice } from "@/components/indice";
 import { CarteTempsPilotest } from "@/components/temps-pilotest";
 import { prochaine, type Echeance } from "@/lib/programme/echeances";
 import { construireProgramme, jourParis, lundiDe } from "@/lib/programme/programme";
+import { estSessionPsy0Choisie } from "@/lib/programme/sessions-psy0";
 import { chargerStats } from "@/lib/stats/donnees";
 import { salutation } from "@/lib/salutation/salutation";
 import { getUtilisateur } from "@/lib/supabase/server";
@@ -38,7 +39,7 @@ export default async function Carnet() {
   } : null;
   const prenom = profil.data?.prenom ?? null;
   const premiereEpreuve = prochaine(
-    ((echeances.data ?? []) as Echeance[]).filter((e) => e.etape === "psy0"),
+    ((echeances.data ?? []) as Echeance[]).filter(estSessionPsy0Choisie),
     instant,
   );
   const programme = construireProgramme(
@@ -80,9 +81,9 @@ export default async function Carnet() {
           </>
         ) : (
           <p className="text-sm text-encre">
-            Ajoute la date de ta première épreuve PSY0 pour lancer le compte à rebours.{" "}
-            <Link href="/programme#formulaire-echeance" className="text-vert underline underline-offset-2">
-              Ajouter la date
+            Choisis la session PSY0 que tu vises dans ton programme pour lancer le compte à rebours.{" "}
+            <Link href="/programme#echeances" className="text-vert underline underline-offset-2">
+              Choisir ma session
             </Link>{" "}
           </p>
         )}

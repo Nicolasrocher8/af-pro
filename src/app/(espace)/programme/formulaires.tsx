@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { Bouton, Champ, Message } from "@/components/ui";
-import { ETAPES, NATURES, type Echeance } from "@/lib/programme/echeances";
+import { useActionState } from "react";
+import { Bouton, Message } from "@/components/ui";
 import { DUREES_SEANCE } from "@/lib/programme/programme";
-import { enregistrerEcheance, enregistrerReglages } from "./actions";
+import { SESSIONS_PSY0 } from "@/lib/programme/sessions-psy0";
+import { choisirSessionPsy0, enregistrerReglages } from "./actions";
 
 const styleSelect =
   "min-h-11 border-0 border-b border-encre bg-transparent px-0 py-2 text-base text-encre outline-none focus:border-vert";
@@ -51,46 +51,18 @@ export function FormulaireReglages({ seances, minutes }: { seances: number; minu
   );
 }
 
-export function FormulaireEcheance({ echeance, champDate }: { echeance: Echeance | null; champDate: string }) {
-  const [etat, envoyer, enCours] = useActionState(enregistrerEcheance, {});
-  const [nature, setNature] = useState<string>(echeance?.nature ?? "personnelle");
+export function FormulaireSessionPsy0({ sessionChoisie }: { sessionChoisie: string }) {
+  const [etat, envoyer, enCours] = useActionState(choisirSessionPsy0, {});
   return (
-    <form action={envoyer} className="flex max-w-md flex-col gap-5" key={echeance?.id ?? "nouvelle"}>
-      {echeance ? <input type="hidden" name="id" value={echeance.id} /> : null}
-      <Champ id="libelle" name="libelle" label="Nom" required maxLength={120} defaultValue={echeance?.libelle ?? ""} placeholder="Ex. : passage du PSY0" />
-      <Choix id="etape" name="etape" label="Étape" defaultValue={echeance?.etape ?? "psy0"}>
-        {Object.entries(ETAPES).map(([v, nom]) => (
-          <option key={v} value={v}>
-            {nom}
-          </option>
+    <form action={envoyer} className="flex max-w-md flex-col gap-5">
+      <Choix id="session-psy0" name="sessionPsy0" label="Session PSY0 visée" defaultValue={sessionChoisie || ""} required>
+        <option value="" disabled>Choisis une session</option>
+        {SESSIONS_PSY0.map((session) => (
+          <option key={session.date} value={session.date}>{session.libelle}</option>
         ))}
       </Choix>
-      <Champ id="date" name="date" type="datetime-local" label="Date et heure (heure de Paris)" required defaultValue={champDate} />
-      <Choix id="nature" name="nature" label="Nature de la date" value={nature} onChange={(e) => setNature(e.target.value)}>
-        {Object.entries(NATURES).map(([v, nom]) => (
-          <option key={v} value={v}>
-            {nom}
-          </option>
-        ))}
-      </Choix>
-      <Champ
-        id="source"
-        name="source"
-        type="url"
-        label={nature === "officielle" ? "Source (obligatoire)" : "Source (facultatif)"}
-        required={nature === "officielle"}
-        defaultValue={echeance?.source_url ?? ""}
-        placeholder="https://"
-        aide={
-          nature === "officielle"
-            ? "Le lien vers la page qui annonce cette date."
-            : nature === "previsionnelle"
-              ? "Une estimation : elle sera toujours affichée comme prévisionnelle."
-              : "Ton propre objectif : il sera toujours affiché comme personnel."
-        }
-      />
       <Bouton type="submit" disabled={enCours}>
-        {echeance ? "Enregistrer les modifications" : "Ajouter l'échéance"}
+        Enregistrer ma session
       </Bouton>
       {etat.erreur ? <Message type="erreur">{etat.erreur}</Message> : null}
       {etat.info ? <Message>{etat.info}</Message> : null}

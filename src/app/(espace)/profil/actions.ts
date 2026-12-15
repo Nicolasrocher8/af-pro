@@ -63,7 +63,10 @@ export async function enregistrerMotivation(_: EtatProfil, f: FormData): Promise
   const motivation = Number(String(f.get("motivationPreparation") ?? ""));
   if (!Number.isInteger(motivation) || motivation < 0 || motivation > 100) return { erreur: "Choisis un niveau entre 0 et 100 %." };
   const { error } = await supabase.from("profiles").update({ motivation_preparation: motivation }).eq("id", user.id);
-  if (error) return { erreur: t.comptes.erreurGenerique };
+  if (error) {
+    console.error("enregistrerMotivation", { code: error.code, message: error.message });
+    return { erreur: t.comptes.erreurGenerique };
+  }
   revalidatePath("/profil");
   return { info: "Ton autoévaluation personnelle est enregistrée." };
 }

@@ -8,3 +8,9 @@ export const SESSIONS_PSY0 = [
 export function trouverSessionPsy0(date: string) {
   return SESSIONS_PSY0.find((session) => session.date === date) ?? null;
 }
+
+export function estSessionPsy0Choisie(echeance: { etape: string; libelle: string; date_cible: string }) {
+  if (echeance.etape !== "psy0") return false;
+  const session = trouverSessionPsy0(echeance.date_cible.slice(0, 10));
+  return session !== null && echeance.libelle === `Session PSY0 visée · ${session.libelle}`;
+}
