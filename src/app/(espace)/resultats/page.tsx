@@ -10,6 +10,7 @@ import { analysable, construireResume } from "@/lib/analyse/resume";
 import { AnalyseAuto } from "./analyse-auto";
 import { AnalyseIA, type AnalyseEnregistree } from "./analyse";
 import { ImportPilotest } from "./import";
+import { CalendrierImports } from "@/components/calendrier-imports";
 
 export const metadata: Metadata = { title: "Résultats" };
 
@@ -52,6 +53,8 @@ export default async function Resultats() {
             : `Du ${jour.format(new Date(g.premiere!))} au ${jour.format(new Date(g.derniere!))}. Stanines telles que fournies par Pilotest.`}
         </p>
       </header>
+
+      <CalendrierImports imports={(imports?.data ?? []) as { created_at: string }[]} />
 
       {vide ? <ImportPilotest /> : null}
 

@@ -104,12 +104,37 @@ export function ImportPilotest() {
 
   return (
     <div className="flex flex-col gap-4 rounded-lg border border-filet bg-carte p-5">
+      <section className="flex flex-col gap-3 rounded-lg bg-surligneur p-4" aria-labelledby="titre-aide-export">
+        <div>
+          <h3 id="titre-aide-export" className="font-serif text-lg font-semibold">Télécharger ton CSV sur Pilotest</h3>
+          <p className="mt-1 text-sm leading-5 text-doux">Le bouton est tout en bas de la page « Tous mes résultats ».</p>
+        </div>
+        <ol className="flex flex-col gap-2 text-sm leading-5">
+          <li className="flex gap-2"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-bleu text-xs font-bold text-white">1</span><span>Sur Pilotest, ouvre <strong>Mon compte</strong>, puis <strong>Tous mes résultats</strong>.</span></li>
+          <li className="flex gap-2"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-bleu text-xs font-bold text-white">2</span><span>Descends jusqu&apos;au tout dernier bloc de la page.</span></li>
+        </ol>
+        <div role="img" aria-label="Repère visuel : en bas de Tous mes résultats, appuie sur Télécharger le fichier CSV" className="overflow-hidden rounded-xl border-2 border-encre/15 bg-carte shadow-sm">
+          <div className="flex items-center gap-2 border-b border-filet bg-surligneur px-3 py-2 text-xs font-semibold text-doux">
+            <span className="size-2 rounded-full bg-corail" /><span className="size-2 rounded-full bg-jaune" /><span className="size-2 rounded-full bg-vert" />
+            <span className="ml-1">Pilotest · Tous mes résultats</span>
+          </div>
+          <div className="flex flex-col gap-2 p-3">
+            <div className="h-2 w-2/5 rounded-full bg-filet" />
+            <div className="h-2 w-full rounded-full bg-filet/80" />
+            <div className="h-2 w-4/5 rounded-full bg-filet/80" />
+            <div className="mt-1 flex items-center justify-center border-t-2 border-dashed border-corail/70 pt-3">
+              <span className="inline-flex items-center gap-2 rounded-full border-2 border-corail bg-jaune px-4 py-2 text-center text-sm font-bold text-encre shadow-[0_3px_0_#ff5b46]">
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M5 20h14" /></svg>
+                Télécharger le fichier CSV
+              </span>
+            </div>
+          </div>
+        </div>
+        <p className="text-sm font-semibold leading-5">Appuie sur <span className="text-vert">« Télécharger le fichier CSV »</span>, puis sélectionne le fichier téléchargé juste en dessous.</p>
+      </section>
       <label htmlFor="fichier" className="flex flex-col gap-2">
         <span className="font-serif text-xl font-medium">Importer un export Pilotest</span>
-        <span className="text-sm leading-5 text-doux">
-          Sur Pilotest : Mon compte › Tous mes résultats › Exporter (CSV). Tu peux importer le même historique plusieurs fois :
-          seules les nouvelles tentatives sont ajoutées.
-        </span>
+        <span className="text-sm leading-5 text-doux">Tu peux réimporter un historique : seules les nouvelles tentatives seront ajoutées.</span>
       </label>
       <input
         ref={champ}
