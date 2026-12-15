@@ -7,7 +7,7 @@ export const fr = {
   nav: {
     carnet: "Carnet",
     cours: "Cours",
-    anglais: "Anglais",
+    anglais: "Anglais 🇬🇧",
     resultats: "Résultats",
     profil: "Profil",
     programme: "Programme",

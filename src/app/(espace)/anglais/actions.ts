@@ -40,12 +40,16 @@ export async function enregistrerObjectif(f: FormData) {
 export async function reviser(carte: string, su: boolean): Promise<boolean> {
   const { supabase, user } = await getUtilisateur();
   if (!supabase || !user || !CARTES.some((c) => c.id === carte)) return false;
-  const { data } = await supabase.from("anglais_revisions").select("boite").eq("carte", carte).maybeSingle();
+  const { data, error: lectureErreur } = await supabase.from("anglais_revisions").select("boite").eq("user_id", user.id).eq("carte", carte).maybeSingle();
+  if (lectureErreur) {
+    console.error("reviser:lecture", { code: lectureErreur.code, message: lectureErreur.message });
+    return false;
+  }
   const suite = apresReponse(data?.boite ?? null, su, jourParis(new Date()));
-  const ligne = { carte, ...suite, revue_le: new Date().toISOString() };
+  const revue_le = new Date().toISOString();
   const { error } = data
-    ? await supabase.from("anglais_revisions").update(ligne).eq("carte", carte)
-    : await supabase.from("anglais_revisions").insert(ligne);
+    ? await supabase.from("anglais_revisions").update({ ...suite, revue_le }).eq("user_id", user.id).eq("carte", carte)
+    : await supabase.from("anglais_revisions").insert({ carte, ...suite, revue_le });
   if (error) console.error("reviser", { code: error.code, message: error.message });
   return !error;
 }

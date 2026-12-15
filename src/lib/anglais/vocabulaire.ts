@@ -61,6 +61,24 @@ export const CARTES: Carte[] = [
   { id: "boarding", theme: "Radio et procédures", en: "boarding", fr: "embarquement", exemple: "Boarding is now complete." },
   { id: "first-officer", theme: "Radio et procédures", en: "first officer", fr: "copilote, officier pilote de ligne", exemple: "The first officer is flying this leg." },
   { id: "captain", theme: "Radio et procédures", en: "captain", fr: "commandant de bord", exemple: "The captain has overall authority on board." },
+
+  // Notions avancées
+  { id: "situational-awareness", theme: "Notions avancées", en: "situational awareness", fr: "conscience de la situation", exemple: "Good situational awareness helps the crew anticipate changing conditions." },
+  { id: "task-saturation", theme: "Notions avancées", en: "task saturation", fr: "surcharge de tâches", exemple: "The crew declared task saturation and requested a moment to review the plan." },
+  { id: "wake-turbulence", theme: "Notions avancées", en: "wake turbulence", fr: "turbulence de sillage", exemple: "Maintain the required separation to avoid wake turbulence." },
+  { id: "wind-shear", theme: "Notions avancées", en: "wind shear", fr: "cisaillement du vent", exemple: "The warning system alerted the pilots to wind shear on short final." },
+  { id: "microburst", theme: "Notions avancées", en: "microburst", fr: "rafale descendante intense", exemple: "A microburst can cause a sudden loss of airspeed close to the ground." },
+  { id: "structural-icing", theme: "Notions avancées", en: "structural icing", fr: "givrage de la cellule", exemple: "Structural icing may affect the aircraft's lift and handling." },
+  { id: "hydraulic-failure", theme: "Notions avancées", en: "hydraulic failure", fr: "panne hydraulique", exemple: "The crew followed the checklist after a hydraulic failure." },
+  { id: "rejected-takeoff", theme: "Notions avancées", en: "rejected take-off", fr: "décollage interrompu", exemple: "The captain ordered a rejected take-off after an engine warning." },
+  { id: "emergency-descent", theme: "Notions avancées", en: "emergency descent", fr: "descente d'urgence", exemple: "The pilots initiated an emergency descent following a cabin pressure warning." },
+  { id: "minimum-equipment-list", theme: "Notions avancées", en: "minimum equipment list", fr: "liste minimale d'équipements", exemple: "The defect was assessed against the aircraft's minimum equipment list." },
+  { id: "runway-excursion", theme: "Notions avancées", en: "runway excursion", fr: "sortie de piste", exemple: "Investigators examined the runway excursion after the aircraft came to a stop." },
+  { id: "controlled-flight-terrain", theme: "Notions avancées", en: "controlled flight into terrain", fr: "impact sans perte de contrôle avec le relief", exemple: "Terrain awareness systems are designed to reduce the risk of controlled flight into terrain." },
+  { id: "decision-making", theme: "Notions avancées", en: "decision-making", fr: "prise de décision", exemple: "Effective decision-making depends on clear communication and reliable information." },
+  { id: "mitigate", theme: "Notions avancées", en: "to mitigate", fr: "atténuer, réduire (un risque)", exemple: "The crew took steps to mitigate the effects of the crosswind." },
+  { id: "fatigue-risk-management", theme: "Notions avancées", en: "fatigue risk management", fr: "gestion du risque lié à la fatigue", exemple: "Fatigue risk management helps operators identify and reduce fatigue-related hazards." },
+  { id: "divert", theme: "Notions avancées", en: "to divert", fr: "dériver vers un autre aérodrome", exemple: "The aircraft had to divert because the destination airport was closed." },
 ];
 
 /** Intervalle en jours avant le prochain passage, selon la boîte (1 à 6). */

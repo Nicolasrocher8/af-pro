@@ -22,7 +22,7 @@ export function FormulaireTest({ questions }: { questions: Q[] }) {
             {corrige.bonnes} bonnes réponses sur {corrige.total}. Les corrections sont affichées sous chaque question.
           </p>
           <Link href="/anglais" className="text-sm text-vert underline underline-offset-2">
-            Retour à l&apos;anglais
+            ← Retour à l&apos;onglet Anglais
           </Link>
         </div>
       ) : null}

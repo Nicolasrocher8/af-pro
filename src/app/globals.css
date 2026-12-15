@@ -141,6 +141,44 @@ a[aria-current="page"]:is(:hover, :focus, :active) { color: var(--sur-encre); }
 @keyframes clignote { 50% { opacity: 0; } }
 .curseur-ecriture { animation: clignote .9s steps(1) infinite; }
 
+.anglais-progression {
+  position: relative;
+  height: 2.8rem;
+  overflow: hidden;
+  border: 1px solid var(--filet);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cyan) 20%, var(--carte));
+}
+.anglais-progression__eau {
+  position: absolute;
+  inset: 0 auto 0 0;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(180deg, #72d3ed 0%, #43b7dd 58%, #2499c5 100%);
+  transition: width .8s ease;
+}
+.anglais-progression__eau::after {
+  position: absolute;
+  top: -.35rem;
+  right: -1rem;
+  left: -1rem;
+  height: .8rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 55%);
+  content: "";
+  animation: anglais-vague 2.8s ease-in-out infinite alternate;
+}
+.anglais-progression__niveau {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: .9rem;
+  font-weight: 700;
+}
+@keyframes anglais-vague { to { transform: translateX(1rem) translateY(.2rem); } }
+
 /* Petit écran d'accueil au démarrage, qui se retire seul après l'animation. */
 .ecran-lancement {
   position: fixed;

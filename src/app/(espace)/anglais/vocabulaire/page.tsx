@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { InvitationPremium } from "@/components/premium";
-import { sessionDuJour, type Revision } from "@/lib/anglais/vocabulaire";
+import { CARTES, sessionDuJour, type Revision } from "@/lib/anglais/vocabulaire";
 import { accesPremium } from "@/lib/premium/donnees";
 import { jourParis } from "@/lib/programme/programme";
 import { getUtilisateur } from "@/lib/supabase/server";
@@ -16,7 +16,7 @@ export default async function Vocabulaire() {
     return (
       <section className="flex flex-col gap-6">
         <EnteteAnglais titre="Vocabulaire aéronautique">
-          <p>48 mots de l&apos;aviation en révisions espacées : chaque mot revient au moment où tu risques de l&apos;oublier.</p>
+          <p>{CARTES.length} mots et expressions de l&apos;aviation en révisions espacées, des bases aux notions avancées.</p>
         </EnteteAnglais>
         <InvitationPremium>Le vocabulaire fait partie de Premium.</InvitationPremium>
       </section>
