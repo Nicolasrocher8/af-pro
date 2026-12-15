@@ -15,7 +15,7 @@ export function CarteTempsPilotest({ epreuves }: { epreuves: Epreuves }) {
         </svg>
       </div>
       <div className="min-w-0">
-        <h2 id="titre-temps-pilotest" className="text-sm font-bold tracking-wide text-doux uppercase">Temps d’entraînement estimé sur Pilotest</h2>
+        <h2 id="titre-temps-pilotest" className="text-sm font-bold tracking-wide text-doux uppercase">Ton temps passé sur Pilotest</h2>
         <p className="mt-1 font-serif text-3xl font-semibold tabular-nums text-encre">{temps.libelle}</p>
         {temps.tentatives === 0 ? <p className="mt-1 text-xs leading-5 text-doux">Importe tes résultats Pilotest pour démarrer l’estimation.</p> : null}
       </div>

@@ -104,7 +104,9 @@ main ul.flex.flex-col.divide-y.border-y {
 main ul.flex.flex-col.divide-y.border-y > li + li { border-top: 1px solid var(--filet); }
 main ul.flex.flex-col.divide-y.border-y a:hover { background: transparent; }
 main a.rounded-lg.bg-carte:hover, main section.rounded-lg.bg-carte:hover { border-color: var(--bleu); }
-a:hover { color: var(--bleu); }
+a:not(.bg-bleu):not([aria-current="page"]):hover { color: var(--bleu); }
+.bg-bleu:is(:hover, :focus, :active),
+a[aria-current="page"]:is(:hover, :focus, :active) { color: var(--sur-encre); }
 
 ::selection { color: var(--encre); background: var(--jaune); }
 
