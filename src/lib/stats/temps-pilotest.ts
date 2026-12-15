@@ -27,7 +27,7 @@ function normaliser(nom: string) {
   return nom.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("fr-FR").trim();
 }
 
-function dureeParEpreuve(nom: string) {
+export function dureeParEpreuve(nom: string) {
   const cle = normaliser(nom);
   const entree = Object.entries(DUREES_SECONDES).find(([libelle]) => normaliser(libelle) === cle);
   if (entree) return entree[1];

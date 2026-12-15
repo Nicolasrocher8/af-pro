@@ -11,12 +11,19 @@ import { AnalyseAuto } from "./analyse-auto";
 import { AnalyseIA, type AnalyseEnregistree } from "./analyse";
 import { ImportPilotest } from "./import";
 import { CalendrierImports } from "@/components/calendrier-imports";
+import { CalendrierEntrainement } from "@/components/calendrier-entrainement";
 
 export const metadata: Metadata = { title: "Résultats" };
 
 const dateHeure = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Paris" });
 const jour = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Paris" });
 const jourCourt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", timeZone: "Europe/Paris" });
+const moisParis = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", timeZone: "Europe/Paris" });
+
+function cleMoisParis(date: Date) {
+  const pieces = Object.fromEntries(moisParis.formatToParts(date).map((part) => [part.type, part.value]));
+  return `${pieces.year}-${pieces.month}`;
+}
 
 type Rejet = { ligne: number; raison: string };
 
@@ -66,6 +73,8 @@ export default async function Resultats() {
               detail={new Date(g.derniere!).toLocaleDateString("fr-FR", { year: "numeric", timeZone: "Europe/Paris" })}
             />
           </section>
+
+          <CalendrierEntrainement jours={stats.calendrier} moisCourant={cleMoisParis(new Date())} />
 
           {/* Sans clé d'IA (choix du 11 décembre 2026 : rester gratuit), l'appli rédige l'analyse elle-même. */}
           {iaConfiguree() ? (

@@ -5,6 +5,28 @@ import { statsGlobales, statsParAptitude, statsParEpreuve, type Tentative } from
 import { bilanAnglais } from "@/lib/anglais/donnees";
 import { bilanQuiz, bilanTempsCoursPsy2 } from "@/lib/contenus/donnees";
 import { calculerIndice } from "./indice";
+import { dureeParEpreuve } from "./temps-pilotest";
+
+const dateParis = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/Paris",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+function calendrierEntrainement(tentatives: Tentative[]) {
+  const parJour = new Map<string, { tentatives: number; secondes: number }>();
+  for (const tentative of tentatives) {
+    const date = dateParis.format(new Date(tentative.faiteLe));
+    const jour = parJour.get(date) ?? { tentatives: 0, secondes: 0 };
+    jour.tentatives += 1;
+    jour.secondes += dureeParEpreuve(tentative.epreuve);
+    parJour.set(date, jour);
+  }
+  return [...parJour.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, jour]) => ({ date, tentatives: jour.tentatives, secondes: Math.round(jour.secondes * 1.3) }));
+}
 
 /** Charge les tentatives du candidat connecté (par paquets de 1 000) et calcule les trois niveaux. */
 export async function chargerStats() {
@@ -46,6 +68,7 @@ export async function chargerStats() {
   const global = statsGlobales(tentatives, epreuves);
   return {
     epreuves,
+    calendrier: calendrierEntrainement(tentatives),
     aptitudes: parAptitude,
     global,
     indice: calculerIndice(epreuves, parAptitude, global, tentatives, new Date(), {
