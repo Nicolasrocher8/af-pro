@@ -111,6 +111,27 @@ a:hover { color: var(--bleu); }
 @keyframes clignote { 50% { opacity: 0; } }
 .curseur-ecriture { animation: clignote .9s steps(1) infinite; }
 
+/* Petit écran d'accueil au démarrage, qui se retire seul après l'animation. */
+.ecran-lancement {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--papier);
+  animation: lancement-sortie .32s ease-in .82s forwards;
+}
+.ecran-lancement__contenu { display: flex; flex-direction: column; align-items: center; gap: .75rem; animation: lancement-entree .55s cubic-bezier(.2,.8,.2,1) both; }
+.ecran-lancement__logo { border-radius: 22%; box-shadow: 0 12px 32px rgb(29 29 50 / 12%); animation: lancement-flotte 1.1s ease-in-out infinite alternate; }
+.ecran-lancement__titre { color: var(--encre); font-size: 1.8rem; font-weight: 800; letter-spacing: -.055em; }
+.ecran-lancement__piste { position: relative; width: 3.5rem; height: 1.2rem; overflow: hidden; color: var(--bleu); }
+.ecran-lancement__piste::before { position: absolute; top: 50%; right: 0; left: 0; border-top: 2px solid var(--filet); content: ""; }
+.ecran-lancement__avion { position: absolute; top: 0; left: 0; color: var(--bleu); animation: lancement-vol .85s ease-in-out infinite alternate; }
+@keyframes lancement-entree { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes lancement-flotte { to { transform: translateY(-4px); } }
+@keyframes lancement-vol { from { transform: translateX(0) rotate(-8deg); } to { transform: translateX(2.1rem) rotate(8deg); } }
+@keyframes lancement-sortie { to { opacity: 0; visibility: hidden; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
