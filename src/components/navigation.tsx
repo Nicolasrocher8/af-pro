@@ -50,18 +50,18 @@ export function NavigationBas() {
   return (
     <nav
       aria-label={t.nav.navigationPrincipale}
-      className="navigation-bas fixed inset-x-0 bottom-0 z-10 border-t border-filet bg-carte pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(29,29,50,.06)] md:hidden"
+      className="navigation-bas fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] z-20 mx-auto w-[calc(100%-1.25rem)] max-w-[34rem] md:hidden"
     >
-      <ul className="mx-auto grid max-w-3xl grid-cols-6">
+      <ul className="navigation-bas__liste grid grid-cols-6">
         {ENTREES.filter((e) => e.mobile).map((e) => (
           <li key={e.href}>
             <Link
               href={e.href}
               aria-current={actif(chemin, e.href) ? "page" : undefined}
-              className="group flex min-h-[4.5rem] flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-doux aria-[current=page]:text-bleu sm:text-[11px]"
+              className="navigation-bas__lien group flex min-h-[4.25rem] flex-col items-center justify-center gap-1 text-[9px] font-semibold sm:text-[10px]"
             >
-              <e.Icone taille={24} />
-              {e.nom}
+              <e.Icone taille={22} />
+              <span className="navigation-bas__libelle">{e.nom}</span>
             </Link>
           </li>
         ))}
