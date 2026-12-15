@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { Bouton, Champ, Message } from "@/components/ui";
 import { textes } from "@/i18n";
-import { appliquerCodeFamille, enregistrerProfil, supprimerCompte } from "./actions";
+import { appliquerCodeFamille, enregistrerAvatar, enregistrerProfil, supprimerCompte } from "./actions";
 
 const t = textes();
 
@@ -120,13 +120,49 @@ export function FormulaireSuppression() {
   );
 }
 
+export function FormulaireAvatar({ avatarUrl, pilote }: { avatarUrl: string | null; pilote: string }) {
+  const [etat, envoyer, enCours] = useActionState(enregistrerAvatar, {});
+  return (
+    <form action={envoyer} className="flex max-w-2xl flex-col gap-4 rounded-lg border border-filet bg-carte p-4">
+      <div className="flex items-center gap-4">
+        <div role="img" aria-label={avatarUrl ? "Photo de profil" : pilote === "homme" ? "Avatar pilote, homme" : "Avatar pilote, femme"} className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-filet bg-surligneur text-4xl">
+          {avatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={avatarUrl} alt="" className="size-full object-cover" />
+          ) : pilote === "homme" ? "👨‍✈️" : "👩‍✈️"}
+        </div>
+        <div>
+          <h2 className="font-serif text-xl font-medium">Photo de profil</h2>
+          <p className="mt-1 text-sm text-doux">Ajoute une photo, ou garde un avatar pilote.</p>
+        </div>
+      </div>
+      <fieldset className="flex flex-wrap gap-3 text-sm">
+        <legend className="mb-2 text-doux">Avatar affiché</legend>
+        <label className={PILULE}><input type="radio" name="avatar_mode" value="pilote" defaultChecked={!avatarUrl} className="size-4 accent-[var(--vert)]" /> Avatar pilote</label>
+        <label className={PILULE}><input type="radio" name="avatar_mode" value="photo" defaultChecked={!!avatarUrl} className="size-4 accent-[var(--vert)]" /> Ma photo</label>
+      </fieldset>
+      <fieldset className="flex flex-wrap gap-4 text-sm">
+        <legend className="mb-2 text-doux">Choisis ton avatar pilote</legend>
+        <label className="flex min-h-11 items-center gap-2"><input type="radio" name="avatar_pilote" value="femme" defaultChecked={pilote !== "homme"} className="size-4 accent-[var(--vert)]" /> 👩‍✈️ Pilote femme</label>
+        <label className="flex min-h-11 items-center gap-2"><input type="radio" name="avatar_pilote" value="homme" defaultChecked={pilote === "homme"} className="size-4 accent-[var(--vert)]" /> 👨‍✈️ Pilote homme</label>
+      </fieldset>
+      <label className="flex flex-col gap-1.5 text-sm text-doux">
+        <span>Importer une photo (JPEG, PNG ou WebP, 4 Mo maximum)</span>
+        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" className="min-h-11 text-sm file:mr-3 file:min-h-10 file:rounded-full file:border file:border-filet file:bg-carte file:px-4 file:text-encre" />
+      </label>
+      {etat.erreur ? <Message type="erreur">{etat.erreur}</Message> : null}
+      {etat.info ? <Message>{etat.info}</Message> : null}
+      <Bouton type="submit" disabled={enCours} className="self-start">{enCours ? "Enregistrement…" : "Enregistrer l’avatar"}</Bouton>
+    </form>
+  );
+}
+
 export function FormulaireCodeFamille() {
   const [etat, envoyer, enCours] = useActionState(appliquerCodeFamille, {});
   return (
     <form action={envoyer} className="flex max-w-md flex-col gap-4 rounded-lg border border-filet p-4">
       <div className="flex flex-col gap-1">
-        <h3 className="font-serif text-lg font-medium">Code familial</h3>
-        <p className="text-sm leading-5 text-doux">Tu as reçu un code ? Utilise-le ici pour activer Premium gratuitement sur ton compte.</p>
+        <p className="text-sm leading-5 text-doux">Saisis ton code pour activer Premium sur ton compte.</p>
       </div>
       <Champ id="code-famille" name="code" label="Code promo" autoComplete="off" maxLength={64} required />
       {etat.erreur ? <Message type="erreur">{etat.erreur}</Message> : null}

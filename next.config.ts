@@ -5,7 +5,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Une page déjà vue reste affichée instantanément pendant 30 s quand on y revient (les actions la rafraîchissent).
-  experimental: { staleTimes: { dynamic: 30 } },
+  experimental: { staleTimes: { dynamic: 30 }, serverActions: { bodySizeLimit: "5mb" } },
   async headers() {
     return [
       {

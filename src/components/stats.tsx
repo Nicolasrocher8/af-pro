@@ -34,6 +34,29 @@ export function TendanceTexte({ e }: { e: StatsEpreuve }) {
   );
 }
 
+/** Résumé visuel simple : compare les cinq derniers résultats aux cinq précédents. */
+export function TendanceVisuelle({ e }: { e: StatsEpreuve }) {
+  const delta = e.mediane5 !== null && e.medianePrecedente !== null ? e.mediane5 - e.medianePrecedente : null;
+  const styles = {
+    hausse: { titre: "En progression", icone: "↗", classes: "border-[#2e8b57] bg-[#2e8b57]/10 text-encre" },
+    stable: { titre: "Stable", icone: "→", classes: "border-filet bg-surligneur text-encre" },
+    baisse: { titre: "À renforcer", icone: "↘", classes: "border-[#c4462b] bg-[#c4462b]/10 text-encre" },
+    insuffisant: { titre: "Tendance à préciser", icone: "·", classes: "border-filet bg-surligneur text-encre" },
+  }[e.tendance];
+  const detail = delta === null
+    ? `${e.tentatives} résultat${e.tentatives > 1 ? "s" : ""} · il en faut ${2 * SEUIL_TENTATIVES} pour comparer deux périodes.`
+    : `${delta > 0 ? "+" : ""}${nombre(delta)} point${Math.abs(delta) === 1 ? "" : "s"} de Stanine par rapport aux ${SEUIL_TENTATIVES} précédents.`;
+  return (
+    <div className={`flex items-start gap-3 rounded-lg border p-4 ${styles.classes}`}>
+      <span className="font-mono text-3xl font-semibold leading-none" aria-hidden>{styles.icone}</span>
+      <div>
+        <p className="font-semibold">{styles.titre}</p>
+        <p className="mt-1 text-sm leading-5">{detail}</p>
+      </div>
+    </div>
+  );
+}
+
 /** Niveau d'une épreuve ou d'une aptitude : jauge + valeur, ou « trop peu de données ». */
 export function Niveau({ valeur, n }: { valeur: number | null; n?: number }) {
   if (valeur === null) {

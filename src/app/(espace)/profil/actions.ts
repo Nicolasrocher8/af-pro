@@ -60,6 +60,49 @@ export async function enregistrerProfil(_: EtatProfil, f: FormData): Promise<Eta
   return { info: t.profil.enregistre };
 }
 
+/** Enregistre l'avatar du profil ou l'emoji pilote choisi. */
+export async function enregistrerAvatar(_: EtatProfil, f: FormData): Promise<EtatProfil> {
+  const { supabase, user } = await getUtilisateur();
+  if (!supabase || !user) return { erreur: t.comptes.nonConfigure };
+  const piloteSaisi = String(f.get("avatar_pilote") ?? "femme");
+  const pilote = piloteSaisi === "homme" ? "homme" : "femme";
+  const mode = String(f.get("avatar_mode") ?? "pilote");
+  let avatarPath: string | null = null;
+
+  if (mode === "photo") {
+    const { data: profil } = await supabase.from("profiles").select("avatar_path").eq("id", user.id).maybeSingle();
+    avatarPath = profil?.avatar_path ?? null;
+    const photo = f.get("photo");
+    if (photo instanceof File && photo.size > 0) {
+      const types = ["image/jpeg", "image/png", "image/webp"];
+      if (!types.includes(photo.type) || photo.size > 4 * 1024 * 1024) {
+        return { erreur: "Choisis une image JPEG, PNG ou WebP de 4 Mo maximum." };
+      }
+      const chemin = `${user.id}/avatar`;
+      const { error: uploadError } = await supabase.storage.from("avatars").upload(chemin, photo, {
+        upsert: true,
+        contentType: photo.type,
+        cacheControl: "0",
+      });
+      if (uploadError) {
+        console.error("enregistrerAvatar: upload", uploadError.message);
+        return { erreur: t.comptes.erreurGenerique };
+      }
+      avatarPath = chemin;
+    }
+    if (!avatarPath) return { erreur: "Sélectionne une photo avant d’enregistrer." };
+  }
+
+  const { error } = await supabase.from("profiles").update({ avatar_path: avatarPath, avatar_pilote: pilote }).eq("id", user.id);
+  if (error) {
+    console.error("enregistrerAvatar", { code: error.code, message: error.message });
+    return { erreur: t.comptes.erreurGenerique };
+  }
+  revalidatePath("/profil");
+  revalidatePath("/", "layout");
+  return { info: "Avatar enregistré." };
+}
+
 /** Active Premium familial sans créer de souscription Stripe. Le code reste uniquement côté serveur. */
 export async function appliquerCodeFamille(_: EtatProfil, f: FormData): Promise<EtatProfil> {
   const { user } = await getUtilisateurVerifie();
@@ -96,6 +139,7 @@ export async function supprimerCompte(_: EtatProfil, f: FormData): Promise<EtatP
   const { supabase, user } = await getUtilisateur();
   if (!supabase || !user) return { erreur: t.comptes.nonConfigure };
   // Un abonnement en cours est arrêté chez Stripe avant la suppression, pour qu'aucun prélèvement ne continue.
+  const { data: profil } = await supabase.from("profiles").select("avatar_path").eq("id", user.id).maybeSingle();
   const { data: a } = await supabase.from("abonnements").select("stripe_abonnement, statut").eq("user_id", user.id).maybeSingle();
   if (a?.stripe_abonnement && a.statut !== "canceled" && a.statut !== "incomplete_expired") {
     if (!stripeConfigure()) return { erreur: "Résilie d'abord ton abonnement, puis supprime ton compte." };
@@ -107,6 +151,13 @@ export async function supprimerCompte(_: EtatProfil, f: FormData): Promise<EtatP
         console.error("supprimerCompte : résiliation", (e as Error).message);
         return { erreur: "L'abonnement n'a pas pu être résilié. Réessaie, ou résilie-le depuis « Gérer mon abonnement »." };
       }
+    }
+  }
+  if (profil?.avatar_path) {
+    const { error } = await supabase.storage.from("avatars").remove([profil.avatar_path]);
+    if (error) {
+      console.error("supprimerCompte : avatar", error.message);
+      return { erreur: "La photo de profil n’a pas pu être supprimée. Réessaie avant de supprimer ton compte." };
     }
   }
   const { error } = await supabase.rpc("supprimer_mon_compte");

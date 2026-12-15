@@ -1,6 +1,8 @@
-import Link from "next/link";
 import { monAbonnement } from "@/lib/premium/donnees";
+import { PREMIUM } from "@/lib/offre";
+import { ESSAI_JOURS, formaterPrix, prixAffiches } from "@/lib/stripe/serveur";
 import { gererAbonnement } from "@/lib/stripe/actions";
+import { FormulaireAbonnement } from "../../(public)/tarifs/formulaire";
 import { FormulaireCodeFamille } from "./formulaires";
 
 const jour = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" });
@@ -8,7 +10,7 @@ const date = (iso: string) => jour.format(new Date(iso.length === 10 ? `${iso}T1
 
 /** État de l'abonnement, en clair, et accès au portail Stripe pour le gérer ou le résilier. */
 export async function SectionAbonnement() {
-  const { abonnement: a, premium } = await monAbonnement();
+  const [{ abonnement: a, premium }, prix] = await Promise.all([monAbonnement(), prixAffiches()]);
   const offre = a?.offre === "annuel" ? "annuel" : "mensuel";
   let texte: string;
   if (a?.statut === "trialing" && a.fin_periode) {
@@ -42,10 +44,24 @@ export async function SectionAbonnement() {
       ) : null}
       {premium ? null : (
         <>
-          <Link href="/tarifs" className="self-start text-sm text-vert underline underline-offset-2">
-            Voir les offres Premium
-          </Link>
-          <FormulaireCodeFamille />
+          <section className="flex flex-col gap-3 rounded-lg border border-filet bg-carte p-4">
+            <div>
+              <h3 className="font-serif text-xl font-medium">Choisir un forfait</h3>
+              <p className="mt-1 text-sm text-doux">Inclus avec Premium :</p>
+              <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-sm leading-6">
+                {PREMIUM.map((element) => <li key={element}>{element}</li>)}
+              </ul>
+            </div>
+            {prix ? (
+              <FormulaireAbonnement mensuel={formaterPrix(prix.mensuel)} annuel={formaterPrix(prix.annuel)} essaiJours={ESSAI_JOURS} />
+            ) : (
+              <p className="text-sm text-doux">Les forfaits ne sont pas disponibles pour le moment.</p>
+            )}
+          </section>
+          <details className="rounded-lg border border-filet p-4">
+            <summary className="min-h-11 cursor-pointer py-2 font-medium">J&apos;ai un code</summary>
+            <div className="pt-3"><FormulaireCodeFamille /></div>
+          </details>
         </>
       )}
     </section>

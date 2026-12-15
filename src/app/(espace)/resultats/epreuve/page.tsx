@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CourbeStanine } from "@/components/courbe-stanine";
-import { Niveau, TendanceTexte, Tuile, nombre } from "@/components/stats";
+import { Niveau, TendanceVisuelle, Tuile, nombre } from "@/components/stats";
 import { JaugeStanine } from "@/components/ui";
 import { SEUIL_TENTATIVES } from "@/lib/stats/calculs";
 import { chargerStats } from "@/lib/stats/donnees";
@@ -26,9 +26,7 @@ export default async function Epreuve({ searchParams }: PageProps<"/resultats/ep
           ← Résultats
         </Link>
         <h1 className="font-serif text-3xl font-medium sm:text-4xl">{e.epreuve}</h1>
-        <p className="text-sm text-doux">
-          {aptitude ? `${aptitude.nom} (classement interprété, N4)` : "Non classée"} · <TendanceTexte e={e} />
-        </p>
+        <p className="text-sm text-doux">{aptitude ? `${aptitude.nom} (classement interprété, N4)` : "Non classée"}</p>
       </header>
 
       <section aria-label="Chiffres clés" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -43,7 +41,11 @@ export default async function Epreuve({ searchParams }: PageProps<"/resultats/ep
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-serif text-xl font-medium">Évolution de la Stanine</h2>
+        <div>
+          <h2 className="font-serif text-xl font-medium">Évolution de la Stanine</h2>
+          <p className="mt-1 text-sm text-doux">Comparaison des 5 dernières tentatives avec les 5 précédentes.</p>
+        </div>
+        <TendanceVisuelle e={e} />
         <CourbeStanine points={e.serie} titre={e.epreuve} />
         <div className="flex items-center gap-3 text-sm">
           <span className="text-doux">Niveau actuel</span>

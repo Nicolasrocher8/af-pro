@@ -7,7 +7,7 @@ import { COOKIE_LOGO, lireChoixLogo } from "@/lib/logo/logo";
 import { getUtilisateur } from "@/lib/supabase/server";
 import { seDeconnecter } from "../../(compte)/actions";
 import { SectionAbonnement } from "./abonnement";
-import { FormulaireProfil, FormulaireSuppression } from "./formulaires";
+import { FormulaireAvatar, FormulaireProfil, FormulaireSuppression } from "./formulaires";
 
 const t = textes();
 
@@ -19,7 +19,10 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
   if (!supabase || !user) {
     return <h1 className="font-serif text-3xl font-medium">{t.profil.titre}</h1>;
   }
-  const { data: profil } = await supabase.from("profiles").select("prenom, profil_candidat, theme, apparence").eq("id", user.id).maybeSingle();
+  const { data: profil } = await supabase.from("profiles").select("prenom, profil_candidat, theme, apparence, avatar_path, avatar_pilote").eq("id", user.id).maybeSingle();
+  const { data: avatar } = profil?.avatar_path
+    ? await supabase.storage.from("avatars").createSignedUrl(profil.avatar_path, 60 * 60)
+    : { data: null };
   return (
     <>
       <header className="flex flex-col gap-1">
@@ -30,6 +33,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
         <span className="font-serif text-lg font-medium">Installer AF Pro sur ton écran d&apos;accueil</span>
         <span className="text-sm text-doux">Le tutoriel pas à pas, pour iPhone, Android et ordinateur</span>
       </Link>
+      <FormulaireAvatar avatarUrl={avatar?.signedUrl ?? null} pilote={profil?.avatar_pilote ?? "femme"} />
       <FormulaireProfil
         profil={profil ?? { prenom: null, profil_candidat: null, theme: "systeme", apparence: null }}
         logo={lireChoixLogo((await cookies()).get(COOKIE_LOGO)?.value)}

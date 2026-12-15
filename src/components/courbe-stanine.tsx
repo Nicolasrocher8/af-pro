@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 
 type Point = { faiteLe: string; stanine: number; scorePct: number };
 
-const H = 220;
-const M = { haut: 12, droite: 12, bas: 28, gauche: 28 };
+const H = 260;
+const M = { haut: 16, droite: 16, bas: 32, gauche: 36 };
 const hauteur = H - M.haut - M.bas;
 
 const dateHeure = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Paris" });
@@ -35,6 +35,8 @@ export function CourbeStanine({ points, titre }: { points: Point[]; titre: strin
   const x = (i: number) => M.gauche + (n === 1 ? largeur / 2 : (i * largeur) / (n - 1));
   const y = (s: number) => M.haut + ((9 - s) * hauteur) / 8;
   const trace = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.stanine).toFixed(1)}`).join("");
+  const debutRecent = Math.max(0, n - 5);
+  const traceRecente = points.slice(debutRecent).map((pt, j) => `${j ? "L" : "M"}${x(debutRecent + j).toFixed(1)},${y(pt.stanine).toFixed(1)}`).join("");
   const marqueurs = n <= 40;
 
   const viser = (clientX: number) => {
@@ -83,13 +85,14 @@ export function CourbeStanine({ points, titre }: { points: Point[]; titre: strin
           <text x={L - M.droite} y={H - 8} textAnchor="end" className="fill-doux text-[12px]">
             plus récente
           </text>
-          <path d={trace} fill="none" className="stroke-vert" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+          <path d={trace} fill="none" className="stroke-doux" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+          <path d={traceRecente} fill="none" className="stroke-vert" strokeWidth={4.5} strokeLinejoin="round" strokeLinecap="round" />
           {marqueurs
             ? points.map((pt, i) => (
-                <circle key={i} cx={x(i)} cy={y(pt.stanine)} r={4} className="fill-vert stroke-papier" strokeWidth={2} />
+                <circle key={i} cx={x(i)} cy={y(pt.stanine)} r={i >= debutRecent ? 6 : 4} className={`${i >= debutRecent ? "fill-vert" : "fill-doux"} stroke-papier`} strokeWidth={2} />
               ))
             : (
-                <circle cx={x(n - 1)} cy={y(points[n - 1].stanine)} r={4} className="fill-vert stroke-papier" strokeWidth={2} />
+                <circle cx={x(n - 1)} cy={y(points[n - 1].stanine)} r={6} className="fill-vert stroke-papier" strokeWidth={2} />
               )}
           {p && actif !== null ? (
             <g pointerEvents="none">

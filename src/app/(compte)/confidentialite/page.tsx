@@ -13,7 +13,7 @@ export default function Confidentialite() {
       <div className="flex flex-col gap-4 font-serif text-base leading-6">
         <p>Ce que cette version enregistre, sur des serveurs situés dans l&apos;Union européenne :</p>
         <ul className="list-disc space-y-1.5 pl-5">
-          <li>ton adresse e-mail et, si tu les renseignes, ton prénom, ta situation et ton apparence préférée ;</li>
+          <li>ton adresse e-mail et, si tu les renseignes, ton prénom, ta situation, ton apparence préférée et ton avatar (photo stockée dans un espace privé, ou pilote illustré) ;</li>
           <li>les tentatives des exports Pilotest que tu importes toi-même, telles qu&apos;écrites dans le fichier ;</li>
           <li>le temps actif passé sur les fiches PSY2 (l&apos;onglet doit rester visible ; le texte consulté n&apos;est pas enregistré) ;</li>
           <li>les échéances que tu ajoutes, tes disponibilités d&apos;entraînement et les séances que tu coches ;</li>
