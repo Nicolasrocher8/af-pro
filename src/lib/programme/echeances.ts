@@ -1,6 +1,6 @@
 /**
  * Échéances du candidat (étape 3e). Sa nature est toujours affichée ; une date « officielle » cite sa source.
- * Aucune date de sélection n'est pré-remplie : le candidat saisit les siennes.
+ * Une session PSY0 peut être choisie à l'inscription ; les autres échéances sont saisies par le candidat.
  */
 import { TZDate } from "@date-fns/tz";
 

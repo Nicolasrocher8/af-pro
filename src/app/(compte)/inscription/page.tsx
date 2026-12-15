@@ -1,31 +1,29 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bouton } from "@/components/ui";
+import { Message } from "@/components/ui";
 import { textes } from "@/i18n";
 import { fournisseursActifs } from "@/lib/supabase/fournisseurs";
-import { continuerAvecGoogle, creerCompte } from "../actions";
+import { continuerAvecGoogleInscription, creerCompte } from "../actions";
 import { Formulaire } from "../formulaire";
 
 const t = textes();
 
 export const metadata: Metadata = { title: t.comptes.inscriptionTitre };
 
-export default async function Inscription() {
+export default async function Inscription({ searchParams }: PageProps<"/inscription">) {
+  const { erreur } = await searchParams;
   const { google } = await fournisseursActifs();
   return (
     <section className="flex flex-col gap-6">
       <h1 className="font-serif text-3xl font-medium">{t.comptes.inscriptionTitre}</h1>
-      {google ? (
-        <>
-          <form action={continuerAvecGoogle}>
-            <Bouton type="submit" variante="contour" className="w-full">
-              {t.comptes.google}
-            </Bouton>
-          </form>
-          <p className="text-center text-xs text-doux">{t.comptes.ou}</p>
-        </>
-      ) : null}
-      <Formulaire action={creerCompte} bouton={t.comptes.inscriptionBouton} champs={["email", "motDePasse"]} inscription />
+      {erreur === "session" ? <Message type="erreur">Choisis la session PSY0 qui t&apos;intéresse.</Message> : null}
+      <Formulaire
+        action={creerCompte}
+        bouton={t.comptes.inscriptionBouton}
+        champs={["email", "motDePasse"]}
+        inscription
+        actionGoogle={google ? continuerAvecGoogleInscription : undefined}
+      />
       <p className="text-xs leading-5 text-doux">{t.comptes.consentement}</p>
       <p className="text-sm">
         {t.comptes.dejaUnCompte}{" "}

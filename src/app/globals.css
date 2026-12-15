@@ -108,6 +108,7 @@ main a.rounded-lg.bg-carte:hover, main section.rounded-lg.bg-carte:hover { borde
 a:not(.bg-bleu):not([aria-current="page"]):hover { color: var(--bleu); }
 .bg-bleu:is(:hover, :focus, :active),
 a[aria-current="page"]:is(:hover, :focus, :active) { color: var(--sur-encre); }
+.navigation-bas a[aria-current="page"]:is(:hover, :focus, :active) { color: var(--bleu); }
 
 ::selection { color: var(--encre); background: var(--jaune); }
 

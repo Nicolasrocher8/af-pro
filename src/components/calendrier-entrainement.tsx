@@ -112,7 +112,6 @@ export function CalendrierEntrainement({ jours, moisCourant }: { jours: JourEntr
           <p className="text-doux">Sélectionne un jour pour afficher le temps estimé de ta séance.</p>
         )}
       </div>
-      <p className="text-[0.7rem] text-doux">Temps estimé majoré de 30 %. Seules les tentatives présentes dans tes imports apparaissent.</p>
     </section>
   );
 }

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Bouton, Champ, Message } from "@/components/ui";
 import { textes } from "@/i18n";
+import { SESSIONS_PSY0 } from "@/lib/programme/sessions-psy0";
 import type { Etat } from "./actions";
 
 const t = textes();
@@ -12,9 +13,10 @@ type Props = {
   bouton: string;
   champs: ("email" | "motDePasse" | "nouveauMotDePasse")[];
   inscription?: boolean;
+  actionGoogle?: (formData: FormData) => Promise<void>;
 };
 
-export function Formulaire({ action, bouton, champs, inscription }: Props) {
+export function Formulaire({ action, bouton, champs, inscription, actionGoogle }: Props) {
   const [etat, envoyer, enCours] = useActionState(action, {});
   if (etat.info) return <Message>{etat.info}</Message>;
   return (
@@ -34,6 +36,27 @@ export function Formulaire({ action, bouton, champs, inscription }: Props) {
           required
         />
       ) : null}
+      {inscription ? (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="text-sm font-semibold">Quelle session PSY0 vises-tu ?</legend>
+          <p className="text-xs leading-5 text-doux">Choisis une seule session pour afficher automatiquement ton compte à rebours.</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {SESSIONS_PSY0.map((session, index) => (
+              <label key={session.date} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-filet bg-carte px-4 py-3 text-base hover:border-bleu">
+                <input
+                  type="radio"
+                  name="sessionPsy0"
+                  value={session.date}
+                  required={index === 0}
+                  defaultChecked={etat.sessionPsy0 === session.date}
+                  className="size-5 accent-[var(--bleu)]"
+                />
+                {session.libelle}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
       {champs.includes("nouveauMotDePasse") ? (
         <Champ
           id="motDePasse"
@@ -50,6 +73,14 @@ export function Formulaire({ action, bouton, champs, inscription }: Props) {
       <Bouton type="submit" disabled={enCours}>
         {bouton}
       </Bouton>
+      {actionGoogle ? (
+        <>
+          <p className="text-center text-xs text-doux">{t.comptes.ou}</p>
+          <Bouton type="submit" formAction={actionGoogle} formNoValidate variante="contour" className="w-full">
+            {t.comptes.google}
+          </Bouton>
+        </>
+      ) : null}
     </form>
   );
 }

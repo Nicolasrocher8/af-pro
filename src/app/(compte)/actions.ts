@@ -2,12 +2,14 @@
 
 import { redirect } from "next/navigation";
 import { textes } from "@/i18n";
+import { enregistrerSessionPsy0 } from "@/lib/programme/enregistrer-session-psy0";
+import { trouverSessionPsy0 } from "@/lib/programme/sessions-psy0";
 import { siteUrl } from "@/lib/supabase/config";
 import { getSupabaseServer } from "@/lib/supabase/server";
 
 const t = textes();
 
-export type Etat = { erreur?: string; info?: string; email?: string };
+export type Etat = { erreur?: string; info?: string; email?: string; sessionPsy0?: string };
 
 const emailValide = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length <= 254;
 const lire = (f: FormData, nom: string) => String(f.get(nom) ?? "").trim();
@@ -28,17 +30,29 @@ export async function creerCompte(_: Etat, f: FormData): Promise<Etat> {
   if (!supabase) return { erreur: t.comptes.nonConfigure };
   const email = lire(f, "email").toLowerCase();
   const motDePasse = String(f.get("motDePasse") ?? "");
-  if (!emailValide(email)) return { erreur: t.comptes.erreurEmail, email };
-  if (motDePasse.length < 8 || motDePasse.length > 72) return { erreur: t.comptes.erreurMotDePasse, email };
-  const { error } = await supabase.auth.signUp({
+  const sessionPsy0 = lire(f, "sessionPsy0");
+  const session = trouverSessionPsy0(sessionPsy0);
+  if (!session) return { erreur: "Choisis la session PSY0 qui t'intéresse.", email, sessionPsy0 };
+  if (!emailValide(email)) return { erreur: t.comptes.erreurEmail, email, sessionPsy0 };
+  if (motDePasse.length < 8 || motDePasse.length > 72) return { erreur: t.comptes.erreurMotDePasse, email, sessionPsy0 };
+  const { data, error } = await supabase.auth.signUp({
     email,
     password: motDePasse,
-    options: { emailRedirectTo: `${siteUrl}/auth/confirmer?suite=/` },
+    options: {
+      emailRedirectTo: `${siteUrl}/auth/confirmer?suite=/`,
+      data: { session_psy0: session.date },
+    },
   });
   if (error) {
     // Supabase refuse les mots de passe trop faibles ou déjà divulgués : on relaie son explication.
-    if (error.code === "weak_password") return { erreur: error.message, email };
-    return { erreur: t.comptes.erreurGenerique, email };
+    if (error.code === "weak_password") return { erreur: error.message, email, sessionPsy0 };
+    return { erreur: t.comptes.erreurGenerique, email, sessionPsy0 };
+  }
+  if (data.session && data.user) {
+    const enregistree = await enregistrerSessionPsy0(supabase, data.user.id, session.date);
+    if (!enregistree) {
+      return { erreur: "Le compte est créé, mais la session PSY0 n'a pas pu être enregistrée. Réessaie depuis Programme.", email, sessionPsy0 };
+    }
   }
   // Même message qu'une adresse soit déjà inscrite ou non : on ne révèle pas qui a un compte.
   return { info: t.comptes.inscriptionEnvoyee };
@@ -65,15 +79,28 @@ export async function changerMotDePasse(_: Etat, f: FormData): Promise<Etat> {
   redirect("/");
 }
 
-export async function continuerAvecGoogle() {
+async function ouvrirGoogle(sessionDate?: string) {
   const supabase = await getSupabaseServer();
   if (!supabase) redirect("/connexion");
+  const redirectTo = sessionDate
+    ? `${siteUrl}/auth/retour?session_psy0=${encodeURIComponent(sessionDate)}`
+    : `${siteUrl}/auth/retour`;
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: `${siteUrl}/auth/retour` },
+    options: { redirectTo },
   });
   if (error || !data.url) redirect("/connexion?erreur=google");
   redirect(data.url);
+}
+
+export async function continuerAvecGoogle(_: FormData) {
+  await ouvrirGoogle();
+}
+
+export async function continuerAvecGoogleInscription(f: FormData) {
+  const session = trouverSessionPsy0(lire(f, "sessionPsy0"));
+  if (!session) redirect("/inscription?erreur=session");
+  await ouvrirGoogle(session.date);
 }
 
 export async function seDeconnecter() {

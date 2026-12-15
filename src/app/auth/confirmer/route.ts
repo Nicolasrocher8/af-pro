@@ -1,6 +1,8 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { suiteSure } from "@/lib/chemins";
+import { enregistrerSessionPsy0 } from "@/lib/programme/enregistrer-session-psy0";
+import { trouverSessionPsy0 } from "@/lib/programme/sessions-psy0";
 import { getSupabaseServer } from "@/lib/supabase/server";
 
 const TYPES: EmailOtpType[] = ["signup", "email", "recovery", "email_change", "invite", "magiclink"];
@@ -16,7 +18,14 @@ export async function GET(request: NextRequest) {
 
   if (supabase && tokenHash && type && TYPES.includes(type)) {
     const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
-    if (!error) return NextResponse.redirect(new URL(suite, request.url));
+    if (!error) {
+      if (type === "signup") {
+        const { data: { user } } = await supabase.auth.getUser();
+        const session = trouverSessionPsy0(String(user?.user_metadata.session_psy0 ?? ""));
+        if (user && session) await enregistrerSessionPsy0(supabase, user.id, session.date);
+      }
+      return NextResponse.redirect(new URL(suite, request.url));
+    }
   } else if (supabase && code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(new URL(suite, request.url));

@@ -11,6 +11,7 @@ import { getUtilisateur } from "@/lib/supabase/server";
 import { AmisCarnet, type TableauAmis } from "./amis/amis";
 
 const dateHeure = new Intl.DateTimeFormat("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: "Europe/Paris" });
+const dateSeule = new Intl.DateTimeFormat("fr-FR", { dateStyle: "full", timeZone: "Europe/Paris" });
 
 export default async function Carnet() {
   const { supabase, user } = await getUtilisateur();
@@ -67,10 +68,12 @@ export default async function Carnet() {
               </svg>
               <div>
                 <h2 id="titre-compte-rebours" className="text-sm font-bold tracking-wide text-encre uppercase">
-                  Temps restant avant les PSY0 des Cadets Air France
+                  {premiereEpreuve.nature === "personnelle" ? "Compte à rebours vers ta session PSY0 visée" : "Temps restant avant les PSY0 des Cadets Air France"}
                 </h2>
                 <p className="mt-1 text-xs leading-5 text-encre/70">
-                  {dateHeure.format(new Date(premiereEpreuve.date_cible))}
+                  {premiereEpreuve.nature === "personnelle"
+                    ? dateSeule.format(new Date(premiereEpreuve.date_cible))
+                    : dateHeure.format(new Date(premiereEpreuve.date_cible))}
                 </p>
               </div>
             </div>

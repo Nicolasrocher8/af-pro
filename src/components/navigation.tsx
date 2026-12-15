@@ -50,7 +50,7 @@ export function NavigationBas() {
   return (
     <nav
       aria-label={t.nav.navigationPrincipale}
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-filet bg-carte pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(29,29,50,.06)] md:hidden"
+      className="navigation-bas fixed inset-x-0 bottom-0 z-10 border-t border-filet bg-carte pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(29,29,50,.06)] md:hidden"
     >
       <ul className="mx-auto grid max-w-3xl grid-cols-6">
         {ENTREES.filter((e) => e.mobile).map((e) => (
