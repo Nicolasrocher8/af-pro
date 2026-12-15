@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CompteARebours } from "@/components/compte-a-rebours";
 import { Salutation } from "@/components/salutation";
 import { CarteIndice } from "@/components/indice";
-import { NATURES, prochaine, type Echeance } from "@/lib/programme/echeances";
+import { prochaine, type Echeance } from "@/lib/programme/echeances";
 import { construireProgramme, jourParis, lundiDe } from "@/lib/programme/programme";
 import { chargerStats } from "@/lib/stats/donnees";
 import { salutation } from "@/lib/salutation/salutation";
@@ -48,7 +48,7 @@ export default async function Carnet() {
             <p className="font-serif text-xl">{suivante.libelle}</p>
             <CompteARebours cible={suivante.date_cible} />
             <p className="text-xs leading-5 text-doux">
-              {dateHeure.format(new Date(suivante.date_cible))} · {NATURES[suivante.nature]}
+              {dateHeure.format(new Date(suivante.date_cible))}
               {suivante.source_url ? (
                 <>
                   {" · "}
