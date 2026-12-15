@@ -1,6 +1,7 @@
 import type { ExercicePsy0 } from "@/lib/contenus/psy0-exercices";
 
 const BLOCS: Record<string, { etapes: string[]; couleurs: string[] }> = {
+  "flow": { etapes: ["Observer", "Analyser", "Répondre"], couleurs: ["#a7e7f6", "#ffe16a", "#ffb3a8"] },
   "dominos": { etapes: ["Observer", "Tester", "Vérifier"], couleurs: ["#ffe16a", "#a7e7f6", "#ffb3a8"] },
   "grilles": { etapes: ["Lire", "Calculer", "Valider"], couleurs: ["#a7e7f6", "#ffe16a", "#ffb3a8"] },
   "pair": { etapes: ["Nombre", "Unité", "Réponse"], couleurs: ["#f0eadb", "#ffe16a", "#a7e7f6"] },
