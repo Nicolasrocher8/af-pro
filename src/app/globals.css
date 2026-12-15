@@ -145,31 +145,3 @@ body {
 :root[data-densite="compacte"] .p-4 { padding:calc(1rem * var(--espace-carte)); }
 :root[data-coins="nets"] .rounded-lg, :root[data-coins="nets"] .rounded-xl { border-radius:var(--rayon-apparence); }
 :root[data-coins="ronds"] .rounded-lg, :root[data-coins="ronds"] .rounded-xl { border-radius:var(--rayon-apparence); }
-
-/* Logo : version claire ou sombre selon l'apparence. */
-.logo-sombre {
-  display: none;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="clair"]) .logo-clair {
-    display: none;
-  }
-  :root:not([data-theme="clair"]) .logo-sombre {
-    display: inline-block;
-  }
-}
-:root[data-theme="sombre"] .logo-clair {
-  display: none;
-}
-:root[data-theme="sombre"] .logo-sombre {
-  display: inline-block;
-}
-/* Logo imposé depuis le profil, quelle que soit l'apparence. */
-:root[data-logo="clair"] .logo-clair,
-:root[data-logo="sombre"] .logo-sombre {
-  display: inline-block;
-}
-:root[data-logo="clair"] .logo-sombre,
-:root[data-logo="sombre"] .logo-clair {
-  display: none;
-}

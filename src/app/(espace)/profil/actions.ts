@@ -1,11 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { timingSafeEqual } from "node:crypto";
 import { textes } from "@/i18n";
-import { COOKIE_LOGO, lireChoixLogo } from "@/lib/logo/logo";
 import { getUtilisateur, getUtilisateurVerifie } from "@/lib/supabase/server";
 import { monAbonnement } from "@/lib/premium/donnees";
 import { accorderPremiumFamille, stripe, stripeConfigure } from "@/lib/stripe/serveur";
@@ -48,14 +46,6 @@ export async function enregistrerProfil(_: EtatProfil, f: FormData): Promise<Eta
     console.error("enregistrerProfil", { code: error.code, message: error.message, hint: error.hint });
     return { erreur: t.comptes.erreurGenerique };
   }
-  // Choix du logo : réglage d'affichage gardé sur l'appareil (cookie d'un an), sans donnée personnelle.
-  (await cookies()).set(COOKIE_LOGO, lireChoixLogo(String(f.get("logo") ?? "")), {
-    maxAge: 60 * 60 * 24 * 365,
-    path: "/",
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    httpOnly: true,
-  });
   revalidatePath("/", "layout");
   return { info: t.profil.enregistre };
 }

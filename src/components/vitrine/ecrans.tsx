@@ -4,12 +4,8 @@ import type { ReactNode } from "react";
 const cible = "rounded-md ring-2 ring-ocre ring-offset-2 ring-offset-papier animate-[pulse_2s_ease-in-out_infinite]";
 
 const IconeAFPro = ({ taille = 34 }: { taille?: number }) => (
-  <>
-    {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src="/icones/clair-180.png" alt="" width={taille} height={taille} className="logo-clair rounded-[22%]" />
-    {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src="/icones/sombre-180.png" alt="" width={taille} height={taille} className="logo-sombre rounded-[22%]" />
-  </>
+  // eslint-disable-next-line @next/next/no-img-element
+  <img src="/icones/clair-180.png" alt="" width={taille} height={taille} className="rounded-[22%]" />
 );
 
 const PageFloue = () => (

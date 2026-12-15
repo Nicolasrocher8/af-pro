@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Message } from "@/components/ui";
 import { textes } from "@/i18n";
-import { cookies } from "next/headers";
-import { COOKIE_LOGO, lireChoixLogo } from "@/lib/logo/logo";
 import { getUtilisateur } from "@/lib/supabase/server";
 import { seDeconnecter } from "../../(compte)/actions";
 import { SectionAbonnement } from "./abonnement";
@@ -36,7 +34,6 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
       <FormulaireAvatar avatarUrl={avatar?.signedUrl ?? null} pilote={profil?.avatar_pilote ?? "femme"} />
       <FormulaireProfil
         profil={profil ?? { prenom: null, profil_candidat: null, theme: "systeme", apparence: null }}
-        logo={lireChoixLogo((await cookies()).get(COOKIE_LOGO)?.value)}
       />
       <SectionAbonnement />
       {portail === "indisponible" ? (

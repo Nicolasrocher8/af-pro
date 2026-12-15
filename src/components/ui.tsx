@@ -1,15 +1,12 @@
 import type { ComponentProps, ReactNode } from "react";
 
-/** Logo « Carnet » : balise de navigation hexagonale traversée par une route. */
+/** Pictogramme AF Pro. */
 export function Logo({ taille = 28, titre }: { taille?: number; titre?: string }) {
-  // Deux versions dessinées par Nicolas : la claire en mode clair, la sombre en mode sombre (voir globals.css).
   const commun = { width: taille, height: taille, "aria-hidden": titre ? undefined : true } as const;
   return (
     <span className="inline-flex shrink-0">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logos/logo-clair.png" alt={titre ?? ""} className="logo-clair rounded-[22%]" {...commun} />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logos/logo-sombre.png" alt="" className="logo-sombre rounded-[22%]" {...commun} />
+      <img src="/logos/logo-clair.png" alt={titre ?? ""} className="rounded-[22%]" {...commun} />
     </span>
   );
 }

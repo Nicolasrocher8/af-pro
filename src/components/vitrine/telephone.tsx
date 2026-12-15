@@ -40,9 +40,7 @@ export function CarnetExemple() {
     <div className="flex h-full flex-col gap-2.5 px-3.5 pt-9 pb-3 text-encre">
       <div className="flex items-center gap-1.5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logos/logo-clair.png" alt="" width={16} height={16} className="logo-clair rounded-[22%]" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logos/logo-sombre.png" alt="" width={16} height={16} className="logo-sombre rounded-[22%]" />
+        <img src="/logos/logo-clair.png" alt="" width={16} height={16} className="rounded-[22%]" />
         <span className="font-serif text-[13px] font-medium">AF Pro</span>
       </div>
       <p className="font-serif text-[22px] leading-tight font-medium">Salut Léa</p>

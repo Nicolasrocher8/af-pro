@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">AF Pro</title>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#fdfdfd"/></linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff536f"/><stop offset="1" stop-color="#ed1742"/></linearGradient>
+    <filter id="shadow" x="-25%" y="-25%" width="150%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#676b85" flood-opacity=".32"/></filter>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>
+  <rect width="512" height="512" rx="128" fill="url(#paper)"/>
+  <g fill="none" stroke="#090e31" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" filter="url(#shadow)">
+    <path d="M75 362 142 152 210 362 M111 288 173 288"/>
+    <path d="M255 362 255 152 365 152 M255 252 345 252"/>
+  </g>
+  <circle cx="405" cy="333" r="34" fill="#ff5a78" opacity=".24" filter="url(#glow)"/>
+  <circle cx="405" cy="333" r="28" fill="url(#red)"/>
+  <circle cx="397" cy="324" r="5.6" fill="#ffadbb" opacity=".65"/>
+</svg>
