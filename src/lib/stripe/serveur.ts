@@ -83,5 +83,11 @@ export async function synchroniserAbonnement(abonnementId: string) {
   if (error) throw new Error(`enregistrer_abonnement_stripe : ${error.message}`);
 }
 
+/** Active définitivement l'offre familiale après validation du code dans l'action serveur. */
+export async function accorderPremiumFamille(userId: string) {
+  const { error } = await supabaseServeur().rpc("offrir_premium_famille", { p_user: userId });
+  if (error) throw new Error(`offrir_premium_famille : ${error.message}`);
+}
+
 export const formaterPrix = (p: PrixAffiche) =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: p.devise.toUpperCase() }).format(p.montant / 100);

@@ -3,10 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { timingSafeEqual } from "node:crypto";
 import { textes } from "@/i18n";
 import { COOKIE_LOGO, lireChoixLogo } from "@/lib/logo/logo";
-import { getUtilisateur } from "@/lib/supabase/server";
-import { stripe, stripeConfigure } from "@/lib/stripe/serveur";
+import { getUtilisateur, getUtilisateurVerifie } from "@/lib/supabase/server";
+import { monAbonnement } from "@/lib/premium/donnees";
+import { accorderPremiumFamille, stripe, stripeConfigure } from "@/lib/stripe/serveur";
 
 const t = textes();
 
@@ -14,6 +16,7 @@ export type EtatProfil = { erreur?: string; info?: string };
 
 const SITUATIONS = ["decouverte", "preparation", "en_selection"] as const;
 const THEMES = ["systeme", "clair", "sombre"] as const;
+const ABONNEMENTS_EN_COURS = ["trialing", "active", "past_due", "unpaid", "incomplete", "paused"];
 
 export async function enregistrerProfil(_: EtatProfil, f: FormData): Promise<EtatProfil> {
   const { supabase, user } = await getUtilisateur();
@@ -43,6 +46,37 @@ export async function enregistrerProfil(_: EtatProfil, f: FormData): Promise<Eta
   });
   revalidatePath("/", "layout");
   return { info: t.profil.enregistre };
+}
+
+/** Active Premium familial sans créer de souscription Stripe. Le code reste uniquement côté serveur. */
+export async function appliquerCodeFamille(_: EtatProfil, f: FormData): Promise<EtatProfil> {
+  const { user } = await getUtilisateurVerifie();
+  if (!user) return { erreur: "Connecte-toi pour utiliser ce code." };
+
+  const codeConfigure = (process.env.CODE_PROMO_FAMILLE ?? "").trim().toUpperCase();
+  const codeSaisi = String(f.get("code") ?? "").trim().toUpperCase();
+  if (!/^[A-Z0-9-]{16,64}$/.test(codeConfigure)) {
+    return { erreur: "Le code familial n'est pas encore configuré." };
+  }
+  const attendu = Buffer.from(codeConfigure, "utf8");
+  const recu = Buffer.from(codeSaisi, "utf8");
+  if (attendu.length !== recu.length || !timingSafeEqual(attendu, recu)) {
+    return { erreur: "Ce code promo n'est pas valide." };
+  }
+
+  const { abonnement } = await monAbonnement();
+  if (abonnement?.statut && ABONNEMENTS_EN_COURS.includes(abonnement.statut)) {
+    return { erreur: "Un abonnement est en cours sur ce compte. Résilie-le depuis ton profil et attends sa fin avant d'utiliser le code familial, pour éviter tout prélèvement." };
+  }
+  try {
+    await accorderPremiumFamille(user.id);
+  } catch (e) {
+    console.error("appliquerCodeFamille", (e as Error).message);
+    return { erreur: t.comptes.erreurGenerique };
+  }
+  revalidatePath("/", "layout");
+  revalidatePath("/profil");
+  return { info: "Code accepté : Premium est maintenant offert sur ce compte." };
 }
 
 export async function supprimerCompte(_: EtatProfil, f: FormData): Promise<EtatProfil> {

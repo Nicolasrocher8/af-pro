@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { monAbonnement } from "@/lib/premium/donnees";
 import { gererAbonnement } from "@/lib/stripe/actions";
+import { FormulaireCodeFamille } from "./formulaires";
 
 const jour = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" });
 const date = (iso: string) => jour.format(new Date(iso.length === 10 ? `${iso}T12:00:00Z` : iso));
@@ -20,6 +21,8 @@ export async function SectionAbonnement() {
       : `Abonnement ${offre} actif. Prochain renouvellement le ${date(a.fin_periode)}.`;
   } else if (a?.statut === "past_due" || a?.statut === "unpaid") {
     texte = "Le dernier paiement n'est pas passé. Mets à jour ta carte depuis « Gérer mon abonnement ».";
+  } else if (premium && a?.offert_jusqu_au === "9999-12-31") {
+    texte = "Premium offert par le code familial. Aucun paiement ne sera prélevé.";
   } else if (premium && a?.offert_jusqu_au) {
     texte = `Premium offert jusqu'au ${date(a.offert_jusqu_au)}.`;
   } else {
@@ -38,9 +41,12 @@ export async function SectionAbonnement() {
         </form>
       ) : null}
       {premium ? null : (
-        <Link href="/tarifs" className="self-start text-sm text-vert underline underline-offset-2">
-          Voir les offres Premium
-        </Link>
+        <>
+          <Link href="/tarifs" className="self-start text-sm text-vert underline underline-offset-2">
+            Voir les offres Premium
+          </Link>
+          <FormulaireCodeFamille />
+        </>
       )}
     </section>
   );

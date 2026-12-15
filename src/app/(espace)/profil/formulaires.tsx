@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { Bouton, Champ, Message } from "@/components/ui";
 import { textes } from "@/i18n";
-import { enregistrerProfil, supprimerCompte } from "./actions";
+import { appliquerCodeFamille, enregistrerProfil, supprimerCompte } from "./actions";
 
 const t = textes();
 
@@ -79,6 +79,24 @@ export function FormulaireSuppression() {
       >
         {t.profil.suppressionBouton}
       </button>
+    </form>
+  );
+}
+
+export function FormulaireCodeFamille() {
+  const [etat, envoyer, enCours] = useActionState(appliquerCodeFamille, {});
+  return (
+    <form action={envoyer} className="flex max-w-md flex-col gap-4 rounded-lg border border-filet p-4">
+      <div className="flex flex-col gap-1">
+        <h3 className="font-serif text-lg font-medium">Code familial</h3>
+        <p className="text-sm leading-5 text-doux">Tu as reçu un code ? Utilise-le ici pour activer Premium gratuitement sur ton compte.</p>
+      </div>
+      <Champ id="code-famille" name="code" label="Code promo" autoComplete="off" maxLength={64} required />
+      {etat.erreur ? <Message type="erreur">{etat.erreur}</Message> : null}
+      {etat.info ? <Message>{etat.info}</Message> : null}
+      <Bouton type="submit" disabled={enCours} className="self-start">
+        {enCours ? "Vérification…" : "Activer Premium"}
+      </Bouton>
     </form>
   );
 }
