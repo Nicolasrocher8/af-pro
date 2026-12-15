@@ -34,7 +34,7 @@ export function AnalyseIA({
         </h2>
         {derniere ? (
           <p className="text-xs text-doux">
-            Du {dateHeure.format(new Date(derniere.created_at))}, sur {derniere.tentatives} tentatives.
+            Du {dateHeure.format(new Date(derniere.created_at))}, sur {derniere.tentatives} exercices réalisés.
           </p>
         ) : null}
       </div>
@@ -59,7 +59,7 @@ export function AnalyseIA({
       {!disponible ? (
         <p className="text-sm text-doux">Analyse non disponible pour l&apos;instant. Tes statistiques restent complètes ci-dessous.</p>
       ) : !analysable ? (
-        <p className="text-sm text-doux">L&apos;analyse s&apos;ouvre dès qu&apos;une épreuve compte 5 tentatives.</p>
+        <p className="text-sm text-doux">L&apos;analyse s&apos;ouvre dès qu&apos;une épreuve compte 5 exercices réalisés.</p>
       ) : nouvelles ? (
         <form action={lancer}>
           <Bouton type="submit" variante={derniere ? "contour" : "plein"} disabled={enCours}>
@@ -67,7 +67,7 @@ export function AnalyseIA({
           </Bouton>
         </form>
       ) : (
-        <p className="text-xs text-doux">À jour : pas de nouvelle tentative depuis cette analyse.</p>
+        <p className="text-xs text-doux">À jour : pas de nouvel exercice réalisé depuis cette analyse.</p>
       )}
       {etat.message ? <Message type={etat.erreur ? "erreur" : "info"}>{etat.message}</Message> : null}
 

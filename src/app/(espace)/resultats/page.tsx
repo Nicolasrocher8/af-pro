@@ -56,7 +56,7 @@ export default async function Resultats() {
         <h1 className="font-serif text-3xl font-medium sm:text-4xl">Résultats Pilotest</h1>
         <p className="text-sm text-doux">
           {vide
-            ? "Aucune tentative pour l'instant : importe ton premier export."
+            ? "Aucun exercice réalisé pour l'instant : importe ton premier export."
             : `Du ${jour.format(new Date(g.premiere!))} au ${jour.format(new Date(g.derniere!))}. Stanines telles que fournies par Pilotest.`}
         </p>
       </header>
@@ -64,11 +64,11 @@ export default async function Resultats() {
       {!vide ? (
         <>
           <section aria-label="Vue d'ensemble" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Tuile libelle="Tentatives" valeur={String(g.tentatives)} detail={`${g.tentatives30j} sur les 30 derniers jours`} />
-            <Tuile libelle="Épreuves mesurées" valeur={`${g.epreuvesMesurees}/${g.epreuves}`} detail={`au moins ${SEUIL_TENTATIVES} tentatives`} />
+            <Tuile libelle="Exercices réalisés" valeur={String(g.tentatives)} detail={`${g.tentatives30j} sur les 30 derniers jours`} />
+            <Tuile libelle="Épreuves mesurées" valeur={`${g.epreuvesMesurees}/${g.epreuves}`} detail={`au moins ${SEUIL_TENTATIVES} exercices réalisés`} />
             <Tuile libelle="Semaines actives" valeur={`${g.semainesActives8}/8`} detail="sur les 8 dernières semaines" />
             <Tuile
-              libelle="Dernière tentative"
+              libelle="Dernier exercice réalisé"
               valeur={jourCourt.format(new Date(g.derniere!))}
               detail={new Date(g.derniere!).toLocaleDateString("fr-FR", { year: "numeric", timeZone: "Europe/Paris" })}
             />
@@ -111,7 +111,7 @@ export default async function Resultats() {
                     <div className="flex min-w-0 flex-col">
                       <span className="truncate">{e.epreuve}</span>
                       <span className="text-xs text-doux">
-                        {e.tentatives} tentative{e.tentatives > 1 ? "s" : ""} · meilleure {e.meilleureStanine} · <TendanceTexte e={e} />
+                        {e.tentatives} exercice{e.tentatives > 1 ? "s" : ""} réalisé{e.tentatives > 1 ? "s" : ""} · meilleure {e.meilleureStanine} · <TendanceTexte e={e} />
                       </span>
                     </div>
                     <Niveau valeur={e.mediane5} n={e.tentatives} />
@@ -124,7 +124,7 @@ export default async function Resultats() {
           <section className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
               <h2 className="font-serif text-2xl font-medium">Par aptitude</h2>
-              <p className="text-sm text-doux">Moyenne des médianes (5 dernières tentatives) des épreuves mesurées.</p>
+              <p className="text-sm text-doux">Moyenne des médianes sur les 5 derniers exercices réalisés pour chaque épreuve mesurée.</p>
             </div>
             <ul className="flex flex-col divide-y divide-filet border-y border-filet">
               {stats.aptitudes
@@ -134,7 +134,7 @@ export default async function Resultats() {
                     <div className="flex flex-col">
                       <span className="font-serif text-lg">{a.nom}</span>
                       <span className="text-xs text-doux">
-                        {a.epreuves.length} épreuve{a.epreuves.length > 1 ? "s" : ""} · {a.tentatives} tentative{a.tentatives > 1 ? "s" : ""}
+                        {a.epreuves.length} épreuve{a.epreuves.length > 1 ? "s" : ""} · {a.tentatives} exercice{a.tentatives > 1 ? "s" : ""} réalisé{a.tentatives > 1 ? "s" : ""}
                         {a.epreuvesMesurees < a.epreuves.length ? ` · ${a.epreuvesMesurees} mesurée(s)` : ""}
                       </span>
                     </div>

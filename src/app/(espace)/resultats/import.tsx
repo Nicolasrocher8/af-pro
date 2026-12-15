@@ -38,7 +38,7 @@ export function ImportPilotest() {
     return (
       <div className="flex flex-col gap-4 rounded-lg border border-filet bg-carte p-5">
         <Message>
-          Import enregistré : {etat.nouvelles} nouvelle{etat.nouvelles > 1 ? "s" : ""} tentative{etat.nouvelles > 1 ? "s" : ""} ajoutée
+          Import enregistré : {etat.nouvelles} {etat.nouvelles > 1 ? "nouveaux exercices réalisés ajoutés" : "nouvel exercice réalisé ajouté"}
           {etat.nouvelles > 1 ? "s" : ""}, {etat.dejaImportees} déjà importée{etat.dejaImportees > 1 ? "s" : ""}.
           {etat.rejetees ? ` ${etat.rejetees} ligne(s) rejetée(s), détaillée(s) dans l'historique.` : ""}
         </Message>
@@ -62,7 +62,7 @@ export function ImportPilotest() {
         </div>
         <dl>
           <Ligne nom="Lignes lues" valeur={a.lues} />
-          <Ligne nom="Nouvelles tentatives" valeur={a.nouvelles} accent />
+          <Ligne nom="Nouveaux exercices réalisés" valeur={a.nouvelles} accent />
           <Ligne nom="Déjà importées (ignorées)" valeur={a.dejaImportees} />
           <Ligne nom="Lignes rejetées" valeur={a.rejets.length} />
           <Ligne nom="Épreuves" valeur={a.epreuves} />
@@ -92,7 +92,7 @@ export function ImportPilotest() {
         ) : null}
         <div className="flex flex-wrap gap-3">
           <Bouton onClick={() => lancer("importer")} disabled={enCours || a.nouvelles === 0}>
-            {a.nouvelles === 0 ? "Rien de nouveau à importer" : `Importer ${a.nouvelles} tentative${a.nouvelles > 1 ? "s" : ""}`}
+            {a.nouvelles === 0 ? "Rien de nouveau à importer" : `Importer ${a.nouvelles} exercice${a.nouvelles > 1 ? "s" : ""} réalisé${a.nouvelles > 1 ? "s" : ""}`}
           </Bouton>
           <Bouton variante="contour" onClick={recommencer} disabled={enCours}>
             Annuler
@@ -134,7 +134,7 @@ export function ImportPilotest() {
       </section>
       <label htmlFor="fichier" className="flex flex-col gap-2">
         <span className="font-serif text-xl font-medium">Importer un export Pilotest</span>
-        <span className="text-sm leading-5 text-doux">Tu peux réimporter un historique : seules les nouvelles tentatives seront ajoutées.</span>
+        <span className="text-sm leading-5 text-doux">Tu peux réimporter un historique : seuls les nouveaux exercices réalisés seront ajoutés.</span>
       </label>
       <input
         ref={champ}

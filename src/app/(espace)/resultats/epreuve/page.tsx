@@ -30,11 +30,11 @@ export default async function Epreuve({ searchParams }: PageProps<"/resultats/ep
       </header>
 
       <section aria-label="Chiffres clés" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Tuile libelle="Tentatives" valeur={String(e.tentatives)} />
+        <Tuile libelle="Exercices réalisés" valeur={String(e.tentatives)} />
         <Tuile
-          libelle="Médiane des 5 dernières"
+          libelle="Médiane sur 5 exercices réalisés"
           valeur={e.mediane5 === null ? "—" : nombre(e.mediane5)}
-          detail={e.mediane5 === null ? `trop peu de données (${e.tentatives}/${SEUIL_TENTATIVES})` : "Stanine"}
+          detail={e.mediane5 === null ? `trop peu de données (${e.tentatives}/${SEUIL_TENTATIVES} exercices réalisés)` : "Stanine"}
         />
         <Tuile libelle="Meilleure Stanine" valeur={String(e.meilleureStanine)} />
         <Tuile libelle="Score moyen (5 dernières)" valeur={e.scoreMoyen5 === null ? "—" : `${nombre(e.scoreMoyen5)} %`} />
@@ -43,7 +43,7 @@ export default async function Epreuve({ searchParams }: PageProps<"/resultats/ep
       <section className="flex flex-col gap-3">
         <div>
           <h2 className="font-serif text-xl font-medium">Évolution de la Stanine</h2>
-          <p className="mt-1 text-sm text-doux">Comparaison des 5 dernières tentatives avec les 5 précédentes.</p>
+          <p className="mt-1 text-sm text-doux">Comparaison des résultats des 5 derniers exercices réalisés avec les 5 précédents.</p>
         </div>
         <TendanceVisuelle e={e} />
         <CourbeStanine points={e.serie} titre={e.epreuve} />
@@ -54,7 +54,7 @@ export default async function Epreuve({ searchParams }: PageProps<"/resultats/ep
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-serif text-xl font-medium">Toutes les tentatives</h2>
+        <h2 className="font-serif text-xl font-medium">Tous les exercices réalisés</h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-encre text-doux">

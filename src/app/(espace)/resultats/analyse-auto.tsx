@@ -28,7 +28,7 @@ export function AnalyseAuto({ analyse }: { analyse: ReponseAnalyse | null }) {
           ) : null}
         </>
       ) : (
-        <p className="text-sm text-doux">L&apos;analyse s&apos;affiche dès qu&apos;une épreuve compte 5 tentatives.</p>
+        <p className="text-sm text-doux">L&apos;analyse s&apos;affiche dès qu&apos;une épreuve compte 5 exercices réalisés.</p>
       )}
       <p className="border-l-2 border-ocre pl-3 text-xs leading-5">
         Calculée par l&apos;appli à partir de tes seuls chiffres, mise à jour à chaque import. Ce n&apos;est ni un avis
