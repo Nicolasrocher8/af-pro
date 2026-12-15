@@ -89,7 +89,7 @@ export function CarteIndice({ indice }: { indice: Indice }) {
         <div className="grid grid-cols-10 gap-1" aria-hidden>
           {COULEURS_INDICE.map((couleur, i) => <span key={couleur} className="h-2 rounded-full" style={{ backgroundColor: couleur }} title={`${i * 10}–${i === 9 ? 100 : i * 10 + 9}`} />)}
         </div>
-        <div className="flex justify-between text-[0.7rem] text-doux"><span>0 · bas</span><span>Couleur différente tous les 10 points</span><span>100 · haut</span></div>
+        <div className="flex justify-between text-[0.7rem] text-doux"><span>0 · bas</span><span>100 · haut</span></div>
       </div>
       <ul className="grid gap-3 md:grid-cols-3">
         {indice.phases.map((phase) => <CartePhase key={phase.id} phase={phase} />)}
