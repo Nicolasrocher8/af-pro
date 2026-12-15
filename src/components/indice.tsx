@@ -81,7 +81,7 @@ export function CarteIndice({ indice }: { indice: Indice }) {
     <section className="flex flex-col gap-4" aria-labelledby="titre-indice">
       <div className="flex flex-col gap-1">
         <h2 id="titre-indice" className="font-serif text-xl font-medium">
-          Chances de réussite
+          Chance de réussite
         </h2>
         <p className="text-sm leading-5 text-doux">Des repères calculés à partir de tes résultats d&apos;entraînement. Ils suivent ta progression, mais ne prédisent pas tes chances de réussir la sélection.</p>
       </div>
