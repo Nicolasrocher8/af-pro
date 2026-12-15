@@ -1,12 +1,13 @@
 import type { ReponseAnalyse } from "@/lib/analyse/controle";
 
 /** Analyse rédigée par l'appli à partir des chiffres (sans IA), recalculée à chaque affichage. */
-export function AnalyseAuto({ analyse }: { analyse: ReponseAnalyse | null }) {
+export function AnalyseAuto({ analyse, tendance }: { analyse: ReponseAnalyse | null; tendance: string }) {
   return (
     <section className="flex flex-col gap-4 rounded-lg border border-filet bg-carte p-5" aria-labelledby="titre-analyse">
       <h2 id="titre-analyse" className="font-serif text-xl font-medium">
-        Analyse de tes résultats
+        Analyse de tes résultats calculée par l&apos;application
       </h2>
+      <p className="rounded bg-surligneur px-3 py-2.5 text-sm leading-5">{tendance}</p>
       {analyse ? (
         <>
           <p className="font-serif text-base leading-6">{analyse.bilan}</p>

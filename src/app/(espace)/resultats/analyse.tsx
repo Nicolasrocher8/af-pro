@@ -18,11 +18,13 @@ export function AnalyseIA({
   disponible,
   nouvelles,
   analysable,
+  tendance,
 }: {
   derniere: AnalyseEnregistree | null;
   disponible: boolean;
   nouvelles: boolean;
   analysable: boolean;
+  tendance: string;
 }) {
   const [etat, lancer, enCours] = useActionState<EtatAnalyse, FormData>(() => analyser(), { message: null, erreur: false });
 
@@ -30,7 +32,7 @@ export function AnalyseIA({
     <section className="flex flex-col gap-4 rounded-lg border border-filet bg-carte p-5" aria-labelledby="titre-analyse">
       <div className="flex flex-col gap-1">
         <h2 id="titre-analyse" className="font-serif text-xl font-medium">
-          Analyse de tes résultats
+          Analyse de tes résultats par l&apos;IA
         </h2>
         {derniere ? (
           <p className="text-xs text-doux">
@@ -55,6 +57,8 @@ export function AnalyseIA({
           </ol>
         </>
       ) : null}
+
+      <p className="rounded bg-surligneur px-3 py-2.5 text-sm leading-5">{tendance}</p>
 
       {!disponible ? (
         <p className="text-sm text-doux">Analyse non disponible pour l&apos;instant. Tes statistiques restent complètes ci-dessous.</p>

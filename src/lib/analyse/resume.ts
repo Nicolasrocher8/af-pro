@@ -49,6 +49,24 @@ export function analysable(epreuves: StatsEpreuve[]) {
   return epreuves.some((e) => e.mediane5 !== null);
 }
 
+/** Synthèse déterministe des tendances : elle ne dépend pas de la formulation du modèle IA. */
+export function tendanceFactuelle(epreuves: StatsEpreuve[]) {
+  const groupe = {
+    baisse: epreuves.filter((e) => e.tendance === "baisse").map((e) => e.epreuve),
+    stable: epreuves.filter((e) => e.tendance === "stable").map((e) => e.epreuve),
+    hausse: epreuves.filter((e) => e.tendance === "hausse").map((e) => e.epreuve),
+    aConfirmer: epreuves.filter((e) => e.tendance === "insuffisant").map((e) => e.epreuve),
+  };
+  const liste = (noms: string[]) => noms.join(", ");
+  const constats = [
+    groupe.baisse.length ? `en baisse pour ${liste(groupe.baisse)}` : null,
+    groupe.stable.length ? `sans progression mesurée pour ${liste(groupe.stable)}` : null,
+    groupe.hausse.length ? `en progression pour ${liste(groupe.hausse)}` : null,
+    groupe.aConfirmer.length ? `à confirmer faute d'historique suffisant pour ${liste(groupe.aConfirmer)}` : null,
+  ].filter((constat): constat is string => constat !== null);
+  return constats.length ? `Évolution mesurée : ${constats.join(" ; ")}.` : "Évolution non mesurable avec les données disponibles.";
+}
+
 export function construireResume(
   epreuves: StatsEpreuve[],
   aptitudes: StatsAptitude[],

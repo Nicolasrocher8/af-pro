@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Niveau, TendanceTexte, Tuile } from "@/components/stats";
-import { SEUIL_TENTATIVES } from "@/lib/stats/calculs";
 import { chargerStats } from "@/lib/stats/donnees";
 import { getUtilisateur } from "@/lib/supabase/server";
 import { iaConfiguree } from "@/lib/analyse/ia";
 import { redigerSansIA } from "@/lib/analyse/redaction";
-import { analysable, construireResume } from "@/lib/analyse/resume";
+import { analysable, construireResume, tendanceFactuelle } from "@/lib/analyse/resume";
 import { AnalyseAuto } from "./analyse-auto";
 import { AnalyseIA, type AnalyseEnregistree } from "./analyse";
 import { ImportPilotest } from "./import";
@@ -25,6 +24,31 @@ function cleMoisParis(date: Date) {
 }
 
 type Rejet = { ligne: number; raison: string };
+
+const EMOJI_APTITUDE: Record<string, string> = {
+  "vision-spatiale": "🧊",
+  "memoire-travail": "🧠",
+  attention: "🎯",
+  "raisonnement-numerique": "🔢",
+  verbal: "🔤",
+  psychomotricite: "🎮",
+  "culture-aero": "✈️",
+  anglais: "🇬🇧",
+  "non-classee": "📌",
+};
+
+function emojiEpreuve(nom: string) {
+  const n = nom.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (n.includes("anglais")) return "🇬🇧";
+  if (n.includes("culture") || n.includes("aero") || n.includes("aviat")) return "✈️";
+  if (n.includes("memoire") || n.includes("memory")) return "🧠";
+  if (n.includes("spatial") || n.includes("cube") || n.includes("3d") || n.includes("rotation")) return "🧊";
+  if (n.includes("calcul") || n.includes("numerique") || n.includes("domino")) return "🔢";
+  if (n.includes("verbal") || n.includes("mot") || n.includes("texte")) return "🔤";
+  if (n.includes("psychomoteur") || n.includes("coordination")) return "🎮";
+  if (n.includes("attention") || n.includes("vitesse") || n.includes("pair")) return "🎯";
+  return "🧩";
+}
 
 export default async function Resultats() {
   const { supabase, user } = await getUtilisateur();
@@ -60,7 +84,7 @@ export default async function Resultats() {
         <>
           <section aria-label="Vue d'ensemble" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Tuile libelle="Exercices réalisés" valeur={String(g.tentatives)} detail={`${g.tentatives30j} sur les 30 derniers jours`} />
-            <Tuile libelle="Épreuves mesurées" valeur={`${g.epreuvesMesurees}/${g.epreuves}`} detail={`au moins ${SEUIL_TENTATIVES} exercices réalisés`} />
+            <Tuile libelle="Épreuves mesurées" valeur={`${g.epreuvesMesurees}/${g.epreuves}`} />
             <Tuile libelle="Semaines actives" valeur={`${g.semainesActives8}/8`} detail="sur les 8 dernières semaines" />
             <Tuile
               libelle="Dernier exercice réalisé"
@@ -78,9 +102,11 @@ export default async function Resultats() {
               disponible
               analysable={analysable(stats.epreuves)}
               nouvelles={derniereAnalyse?.tentatives !== g.tentatives}
+              tendance={tendanceFactuelle(stats.epreuves)}
             />
           ) : (
             <AnalyseAuto
+              tendance={tendanceFactuelle(stats.epreuves)}
               analyse={
                 analysable(stats.epreuves)
                   ? redigerSansIA(construireResume(stats.epreuves, stats.aptitudes, g, stats.indice))
@@ -104,7 +130,7 @@ export default async function Resultats() {
                     className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 hover:bg-surligneur"
                   >
                     <div className="flex min-w-0 flex-col">
-                      <span className="truncate">{e.epreuve}</span>
+                      <span className="flex min-w-0 items-center gap-2"><span aria-hidden="true" className="shrink-0">{emojiEpreuve(e.epreuve)}</span><span className="truncate">{e.epreuve}</span></span>
                       <span className="text-xs text-doux">
                         {e.tentatives} exercice{e.tentatives > 1 ? "s" : ""} réalisé{e.tentatives > 1 ? "s" : ""} · meilleure {e.meilleureStanine} · <TendanceTexte e={e} />
                       </span>
@@ -125,15 +151,15 @@ export default async function Resultats() {
               {stats.aptitudes
                 .filter((a) => a.tentatives > 0)
                 .map((a) => (
-                  <li key={a.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
-                    <div className="flex flex-col">
-                      <span className="font-serif text-lg">{a.nom}</span>
+                  <li key={a.id} className="grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-3 py-3">
+                    <div className="flex min-w-0 flex-col">
+                      <span className="flex items-center gap-2 font-serif text-lg"><span aria-hidden="true" className="shrink-0">{EMOJI_APTITUDE[a.id] ?? "📚"}</span><span>{a.nom}</span></span>
                       <span className="text-xs text-doux">
                         {a.epreuves.length} épreuve{a.epreuves.length > 1 ? "s" : ""} · {a.tentatives} exercice{a.tentatives > 1 ? "s" : ""} réalisé{a.tentatives > 1 ? "s" : ""}
                         {a.epreuvesMesurees < a.epreuves.length ? ` · ${a.epreuvesMesurees} mesurée(s)` : ""}
                       </span>
                     </div>
-                    <Niveau valeur={a.niveau} />
+                    <div className="w-28 text-right"><Niveau valeur={a.niveau} /></div>
                   </li>
                 ))}
             </ul>
