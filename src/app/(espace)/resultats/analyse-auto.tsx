@@ -5,7 +5,7 @@ export function AnalyseAuto({ analyse, tendance }: { analyse: ReponseAnalyse | n
   return (
     <section className="flex flex-col gap-4 rounded-lg border border-filet bg-carte p-5" aria-labelledby="titre-analyse">
       <h2 id="titre-analyse" className="font-serif text-xl font-medium">
-        Analyse de tes résultats calculée par l&apos;application
+        Analyse de tes résultats par l&apos;IA
       </h2>
       <p className="rounded bg-surligneur px-3 py-2.5 text-sm leading-5">{tendance}</p>
       {analyse ? (
