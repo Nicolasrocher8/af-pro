@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import webpush from "web-push";
+import { sendNotification, setVapidDetails } from "web-push";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -35,7 +35,7 @@ export async function GET(request: Request) {
   if (!publicKey || !privateKey || !subject) return NextResponse.json({ erreur: "Envoi push non configuré." }, { status: 503 });
 
   try {
-    webpush.setVapidDetails(subject, publicKey, privateKey);
+    setVapidDetails(subject, publicKey, privateKey);
     const admin = getSupabaseAdmin();
     const { data, error } = await admin.rpc("rappels_push_a_envoyer");
     if (error) {
@@ -52,7 +52,7 @@ export async function GET(request: Request) {
       await Promise.all(rappels.slice(debut, debut + 20).map(async (rappel) => {
         const index = rappel.message_index % MESSAGES.length;
         try {
-          await webpush.sendNotification(
+          await sendNotification(
             { endpoint: rappel.endpoint, keys: { p256dh: rappel.p256dh, auth: rappel.auth } },
             JSON.stringify({ title: "AF Pro", body: MESSAGES[index], url: "/resultats" }),
             { TTL: 3600, urgency: "normal" },
