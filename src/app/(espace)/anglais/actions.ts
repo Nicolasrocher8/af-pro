@@ -26,16 +26,6 @@ export async function envoyerTest(_: ResultatTest | null, f: FormData): Promise<
   return r;
 }
 
-export async function enregistrerObjectif(f: FormData) {
-  const { supabase, user } = await getUtilisateur();
-  const objectif = String(f.get("objectif") ?? "");
-  if (!supabase || !user || !["B1", "B2", "C1"].includes(objectif)) return;
-  const { error } = await supabase.from("profiles").update({ objectif_anglais: objectif }).eq("id", user.id);
-  if (error) console.error("enregistrerObjectif", { code: error.code, message: error.message });
-  revalidatePath("/anglais");
-  revalidatePath("/");
-}
-
 /** Enregistre une réponse de révision ; la boîte est relue en base, jamais fournie par le navigateur. */
 export async function reviser(carte: string, su: boolean): Promise<boolean> {
   const { supabase, user } = await getUtilisateur();

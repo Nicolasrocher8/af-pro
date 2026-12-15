@@ -1,24 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BadgePremium } from "@/components/premium";
-import { Bouton } from "@/components/ui";
 import { sessionDuJour, type Revision } from "@/lib/anglais/vocabulaire";
 import { NIVEAUX_ANGLAIS, type NiveauAnglais } from "@/lib/anglais/test";
 import { jourParis } from "@/lib/programme/programme";
 import { getUtilisateur } from "@/lib/supabase/server";
-import { enregistrerObjectif } from "./actions";
 
 export const metadata: Metadata = { title: "Anglais 🇬🇧" };
 
 export default async function Anglais() {
   const { supabase, user } = await getUtilisateur();
   if (!supabase || !user) return null;
-  const [profil, revisions, dernierTest] = await Promise.all([
-    supabase.from("profiles").select("objectif_anglais").eq("id", user.id).maybeSingle(),
+  const [revisions, dernierTest] = await Promise.all([
     supabase.from("anglais_revisions").select("carte, boite, prochaine_le").eq("user_id", user.id),
     supabase.from("anglais_tests").select("niveau").eq("user_id", user.id).order("fait_le", { ascending: false }).limit(1).maybeSingle(),
   ]);
-  const objectif = profil.data?.objectif_anglais ?? "B2";
+  const objectif = "B2";
   const niveau = (dernierTest.data?.niveau as NiveauAnglais | undefined) ?? null;
   const progression = niveau ? ((NIVEAUX_ANGLAIS.indexOf(niveau) + 0.5) / NIVEAUX_ANGLAIS.length) * 100 : 0;
   const positionObjectif = ((NIVEAUX_ANGLAIS.indexOf(objectif as NiveauAnglais) + 0.5) / NIVEAUX_ANGLAIS.length) * 100;
@@ -90,18 +87,6 @@ export default async function Anglais() {
         </div>
         {!niveau ? <Link href="/anglais/test" className="w-fit text-sm font-medium text-vert underline underline-offset-2">Faire le test de niveau →</Link> : null}
       </section>
-
-      <form action={enregistrerObjectif} className="flex flex-wrap items-end gap-3 rounded-lg border border-filet bg-carte p-4">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="objectif" className="text-sm font-medium">Niveau visé</label>
-          <select id="objectif" name="objectif" defaultValue={objectif} className="min-h-11 border-0 border-b border-encre bg-transparent px-0 py-2 text-base text-encre outline-none focus:border-vert">
-            <option value="B1">B1</option>
-            <option value="B2">B2</option>
-            <option value="C1">C1</option>
-          </select>
-        </div>
-        <Bouton type="submit" variante="contour">Enregistrer</Bouton>
-      </form>
 
       <ul className="grid gap-3 sm:grid-cols-2">
         {cartes.map(([href, titre, texte, premium]) => (
