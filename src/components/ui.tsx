@@ -16,11 +16,11 @@ type BoutonProps = ComponentProps<"button"> & { variante?: "plein" | "contour" }
 export function Bouton({ variante = "plein", className = "", ...props }: BoutonProps) {
   const style =
     variante === "plein"
-      ? "bg-encre text-sur-encre hover:opacity-90"
-      : "border border-encre text-encre hover:bg-surligneur";
+      ? "bg-bleu text-white hover:brightness-95"
+      : "border-2 border-encre bg-carte text-encre hover:bg-surligneur";
   return (
     <button
-      className={`min-h-11 rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:opacity-50 ${style} ${className}`}
+      className={`min-h-12 rounded-full px-6 py-3 text-base font-bold transition disabled:opacity-50 ${style} ${className}`}
       {...props}
     />
   );

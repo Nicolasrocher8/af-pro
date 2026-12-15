@@ -34,11 +34,7 @@ export default async function LayoutEspace({ children }: { children: React.React
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center gap-2.5 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] md:hidden">
-          <Logo taille={24} />
-          <span className="font-serif text-lg font-medium">{t.appli.nom}</span>
-        </header>
-        <main className="flex flex-1 flex-col gap-8 px-5 pt-6 pb-28 md:px-12 md:py-12">
+        <main className="flex flex-1 flex-col gap-8 px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-28 md:px-12 md:py-12">
           {!supabase ? <Message type="erreur">{t.comptes.nonConfigure}</Message> : null}
           {children}
         </main>

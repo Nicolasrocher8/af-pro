@@ -39,8 +39,8 @@ export default async function Carnet() {
         <Salutation texte={salutation(instant, prenom)} />
       </header>
 
-      <section className="flex flex-col gap-3 rounded-lg border border-filet bg-carte p-5" aria-labelledby="titre-echeance">
-        <h2 id="titre-echeance" className="text-xs font-semibold tracking-wider text-ocre uppercase">
+      <section className="flex flex-col gap-3 rounded-lg border-0 bg-jaune p-6" aria-labelledby="titre-echeance">
+        <h2 id="titre-echeance" className="text-xs font-bold tracking-wider text-encre uppercase">
           Prochaine échéance
         </h2>
         {suivante ? (
@@ -70,17 +70,17 @@ export default async function Carnet() {
         )}
       </section>
 
-      <Link href="/programme" className="flex flex-col gap-1 rounded-lg border border-filet bg-carte p-5 hover:border-encre">
-        <span className="text-xs font-semibold tracking-wider text-ocre uppercase">Séance du jour</span>
+      <Link href="/programme" className="flex flex-col gap-1 rounded-lg border-0 bg-bleu p-6 text-white hover:brightness-95">
+        <span className="text-xs font-bold tracking-wider text-white/80 uppercase">Séance du jour</span>
         {duJour ? (
           <>
             <span className="font-serif text-xl">
               {duJour.minutes} min : {duJour.epreuves.map((e) => e.nom).join(", ")}
             </span>
-            <span className="text-xs text-doux">Sur Pilotest · coche-la dans Programme une fois faite</span>
+            <span className="text-xs text-white/80">Sur Pilotest · coche-la dans Programme une fois faite</span>
           </>
         ) : (
-          <span className="text-sm text-doux">
+          <span className="text-sm text-white/85">
             {restantes === 0
               ? "Toutes les séances de la semaine sont faites."
               : `Pas de séance prévue aujourd'hui · ${restantes} à venir cette semaine`}

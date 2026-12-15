@@ -18,7 +18,7 @@ const t = textes();
 export const ENTREES = [
   { href: "/", nom: t.nav.carnet, mobile: true, Icone: IconeCarnet },
   { href: "/resultats", nom: t.nav.resultats, mobile: true, Icone: IconeResultats },
-  { href: "/programme", nom: t.nav.programme, mobile: false, Icone: IconeProgramme },
+  { href: "/programme", nom: t.nav.programme, mobile: true, Icone: IconeProgramme },
   { href: "/cours", nom: t.nav.cours, mobile: true, Icone: IconeCours },
   { href: "/anglais", nom: t.nav.anglais, mobile: true, Icone: IconeAnglais },
   { href: "/profil", nom: t.nav.profil, mobile: true, Icone: IconeProfil },
@@ -36,7 +36,7 @@ export function NavigationLaterale({ admin }: { admin: boolean }) {
           key={e.href}
           href={e.href}
           aria-current={actif(chemin, e.href) ? "page" : undefined}
-          className="rounded-full px-4 py-2 text-sm aria-[current=page]:bg-encre aria-[current=page]:text-sur-encre hover:bg-surligneur aria-[current=page]:hover:bg-encre"
+          className="rounded-full px-4 py-2 text-sm aria-[current=page]:bg-bleu aria-[current=page]:text-white hover:bg-surligneur aria-[current=page]:hover:bg-bleu"
         >
           {e.nom}
         </Link>
@@ -50,18 +50,17 @@ export function NavigationBas() {
   return (
     <nav
       aria-label={t.nav.navigationPrincipale}
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-filet bg-papier/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-filet bg-carte pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(29,29,50,.06)] md:hidden"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-5">
+      <ul className="mx-auto grid max-w-3xl grid-cols-6">
         {ENTREES.filter((e) => e.mobile).map((e) => (
           <li key={e.href}>
             <Link
               href={e.href}
               aria-current={actif(chemin, e.href) ? "page" : undefined}
-              className="group flex min-h-16 flex-col items-center justify-center gap-0.5 text-[11px] text-doux aria-[current=page]:font-semibold aria-[current=page]:text-encre"
+              className="group flex min-h-[4.5rem] flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-doux aria-[current=page]:text-bleu sm:text-[11px]"
             >
-              <span aria-hidden className="h-1 w-5 rounded-full bg-transparent group-aria-[current=page]:bg-vert" />
-              <e.Icone taille={22} />
+              <e.Icone taille={24} />
               {e.nom}
             </Link>
           </li>

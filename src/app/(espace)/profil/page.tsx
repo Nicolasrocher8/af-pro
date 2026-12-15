@@ -17,7 +17,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
   if (!supabase || !user) {
     return <h1 className="font-serif text-3xl font-medium">{t.profil.titre}</h1>;
   }
-  const { data: profil } = await supabase.from("profiles").select("prenom, profil_candidat, theme, apparence, avatar_path, avatar_pilote").eq("id", user.id).maybeSingle();
+  const { data: profil } = await supabase.from("profiles").select("prenom, profil_candidat, avatar_path, avatar_pilote").eq("id", user.id).maybeSingle();
   const { data: avatar } = profil?.avatar_path
     ? await supabase.storage.from("avatars").createSignedUrl(profil.avatar_path, 60 * 60)
     : { data: null };
@@ -33,7 +33,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
       </Link>
       <FormulaireAvatar avatarUrl={avatar?.signedUrl ?? null} pilote={profil?.avatar_pilote ?? "femme"} />
       <FormulaireProfil
-        profil={profil ?? { prenom: null, profil_candidat: null, theme: "systeme", apparence: null }}
+        profil={profil ?? { prenom: null, profil_candidat: null }}
       />
       <SectionAbonnement />
       {portail === "indisponible" ? (

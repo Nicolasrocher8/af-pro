@@ -38,9 +38,9 @@ export function TendanceTexte({ e }: { e: StatsEpreuve }) {
 export function TendanceVisuelle({ e }: { e: StatsEpreuve }) {
   const delta = e.mediane5 !== null && e.medianePrecedente !== null ? e.mediane5 - e.medianePrecedente : null;
   const styles = {
-    hausse: { titre: "En progression", icone: "↗", classes: "border-[#2e8b57] bg-[#2e8b57]/10 text-encre" },
+    hausse: { titre: "En progression", icone: "↗", classes: "border-bleu bg-bleu/10 text-encre" },
     stable: { titre: "Stable", icone: "→", classes: "border-filet bg-surligneur text-encre" },
-    baisse: { titre: "À renforcer", icone: "↘", classes: "border-[#c4462b] bg-[#c4462b]/10 text-encre" },
+    baisse: { titre: "À renforcer", icone: "↘", classes: "border-corail bg-corail/10 text-encre" },
     insuffisant: { titre: "Tendance à préciser", icone: "·", classes: "border-filet bg-surligneur text-encre" },
   }[e.tendance];
   const detail = delta === null
