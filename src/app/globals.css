@@ -293,6 +293,13 @@ a[aria-current="page"]:is(:hover, :focus, :active) { color: var(--sur-encre); }
   transform-origin: center;
   will-change: transform, border-radius;
 }
+.navigation-bas .navigation__gel {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 42%), rgb(255 255 255 / 18%) 48%, rgb(255 255 255 / 9%)),
+    linear-gradient(145deg, rgb(167 231 246 / 38%), rgb(48 60 218 / 18%));
+  -webkit-backdrop-filter: blur(9px) saturate(190%);
+  backdrop-filter: blur(9px) saturate(190%);
+}
 .navigation__gel::after {
   position: absolute;
   top: 2px;
