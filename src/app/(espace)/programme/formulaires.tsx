@@ -58,7 +58,7 @@ export function FormulaireSessionPsy0({ sessionChoisie }: { sessionChoisie: stri
       <Choix id="session-psy0" name="sessionPsy0" label="Session PSY0 visée" defaultValue={sessionChoisie || ""} required>
         <option value="" disabled>Choisis une session</option>
         {SESSIONS_PSY0.map((session) => (
-          <option key={session.date} value={session.date}>{session.libelle}</option>
+          <option key={session.date} value={session.date}>{session.libelleChoix}</option>
         ))}
       </Choix>
       <Bouton type="submit" disabled={enCours}>

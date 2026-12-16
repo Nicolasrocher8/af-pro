@@ -52,7 +52,7 @@ export function Formulaire({ action, bouton, champs, inscription, actionGoogle }
                   defaultChecked={etat.sessionPsy0 === session.date}
                   className="size-5 accent-[var(--bleu)]"
                 />
-                {session.libelle}
+                {session.libelleChoix}
               </label>
             ))}
           </div>
