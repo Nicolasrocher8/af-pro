@@ -12,10 +12,12 @@ import type { Ciel } from "@/components/vitrine/ciel-3d";
  * tout de suite. Sans WebGL, un cockpit dessiné en SVG joue la même séquence. Le script de `intro-cockpit-script.ts`,
  * posé par la page juste avant, évite tout clignotement avant React.
  */
-const REPERES_3D = { titre: 4500, fin: 6500 };
+const REPERES_3D = { titre: 4400, fin: 6300 };
 const REPERES_SECOURS = { sortie: 1300, titre: 2300, fin: 4600 };
+/** Durée du fondu de sortie du voile (doit suivre la transition CSS de `.cinematique-voile--sortie`). */
+const DUREE_SORTIE = 1100;
 
-type Phase = "chargement" | "cockpit" | "montee" | "titre" | "fin";
+type Phase = "chargement" | "cockpit" | "montee" | "titre" | "sortie" | "fin";
 
 export function CinematiqueAccueil({ children }: { children: ReactNode }) {
   const toileRef = useRef<HTMLCanvasElement>(null);
@@ -25,12 +27,18 @@ export function CinematiqueAccueil({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<Phase>("chargement");
   const [pret3d, setPret3d] = useState(false);
 
-  const liberer = () => {
+  /** Rend la page : le titre s'envole, le voile s'efface et le haut de page entre en cascade en même temps. */
+  const liberer = (immediat = false) => {
     minuteurs.current.forEach((m) => window.clearTimeout(m));
     minuteurs.current = [];
     document.documentElement.style.overflow = "";
     document.getElementById("intro-cockpit-style")?.remove();
-    setPhase("fin");
+    if (immediat) {
+      setPhase("fin");
+      return;
+    }
+    setPhase("sortie");
+    minuteurs.current.push(window.setTimeout(() => setPhase("fin"), DUREE_SORTIE));
   };
 
   useEffect(() => {
@@ -44,7 +52,7 @@ export function CinematiqueAccueil({ children }: { children: ReactNode }) {
 
     const programmer = (ms: number, f: () => void) => minuteurs.current.push(window.setTimeout(f, ms));
 
-    if (vue) programmer(0, liberer);
+    if (vue) programmer(0, () => liberer(true));
     else document.documentElement.style.overflow = "hidden";
 
     const sequence3d = () => {
@@ -64,10 +72,14 @@ export function CinematiqueAccueil({ children }: { children: ReactNode }) {
 
     // La 3D se charge à part ; sans WebGL, le ciel dessiné en CSS et le cockpit SVG prennent le relais.
     import("@/components/vitrine/ciel-3d")
-      .then(({ creerCiel }) => {
+      .then(async ({ creerCiel }) => {
         if (annule || !toileRef.current) return;
         const mobile = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
-        const ciel = creerCiel(toileRef.current, { mobile });
+        const ciel = await creerCiel(toileRef.current, { mobile });
+        if (annule) {
+          ciel.detruire();
+          return;
+        }
         cielRef.current = ciel;
         if (vue) ciel.finir();
         if (reduit) window.setTimeout(() => ciel.actif(false), 300);
@@ -108,9 +120,10 @@ export function CinematiqueAccueil({ children }: { children: ReactNode }) {
     cielRef.current?.finir();
     liberer();
   };
+  const finie = phase === "sortie" || phase === "fin";
 
   return (
-    <section ref={sectionRef} className="cinematique relative flex min-h-[100svh] flex-col justify-end overflow-hidden">
+    <section ref={sectionRef} className={`cinematique relative flex min-h-[100svh] flex-col justify-end overflow-hidden ${phase === "fin" || phase === "sortie" ? "" : "cinematique--intro"}`}>
       {/* Ciel de secours (avant la 3D ou sans WebGL), puis la 3D par-dessus. */}
       <div aria-hidden className="cinematique__secours absolute inset-0 z-0" />
       <canvas ref={toileRef} aria-hidden className={`absolute inset-0 z-[1] size-full transition-opacity duration-700 ${pret3d ? "opacity-100" : "opacity-0"}`} />
@@ -132,9 +145,11 @@ export function CinematiqueAccueil({ children }: { children: ReactNode }) {
             </span>
             <span className="cinematique-voile__sous-titre">Prépare ton décollage</span>
           </div>
-          <button type="button" onClick={passer} className="cinematique-voile__passer">
-            Passer l&apos;intro
-          </button>
+          {finie ? null : (
+            <button type="button" onClick={passer} className="cinematique-voile__passer">
+              Passer l&apos;intro
+            </button>
+          )}
         </div>
       ) : null}
     </section>

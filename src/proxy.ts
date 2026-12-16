@@ -17,6 +17,7 @@ const PAGES_PUBLIQUES = [
   "/mentions-legales",
   "/conditions-de-vente",
   "/api/stripe/webhook", // appelée par Stripe, protégée par sa signature
+  "/bruit-nuages.js", // calcul des nuages de la page d’accueil
 ];
 
 const estPublique = (chemin: string) => PAGES_PUBLIQUES.some((p) => chemin === p || chemin.startsWith(p + "/"));

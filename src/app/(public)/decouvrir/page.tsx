@@ -50,6 +50,18 @@ function Section({ id, surTitre, titre, sousTitre, children }: { id?: string; su
 // Délai d'entrée en cascade des éléments du haut de page (joué juste après l'intro cockpit).
 const entree = (ms: number) => ({ style: { animationDelay: `${ms}ms` } });
 
+/** Découpe un texte en mots qui montent l'un après l'autre (70 ms d'écart). */
+function mots(texte: string, depart: number) {
+  return texte.split(" ").map((mot, i, liste) => (
+    <span key={`${mot}-${i}`}>
+      <span className="mot-hero">
+        <span style={{ animationDelay: `${depart + i * 70}ms` }}>{mot}</span>
+      </span>
+      {i < liste.length - 1 ? " " : null}
+    </span>
+  ));
+}
+
 export default async function Decouvrir() {
   const prix = await prixAffiches();
   return (
@@ -61,14 +73,14 @@ export default async function Decouvrir() {
           <p {...entree(0)} className="entree-hero self-start rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wider text-jaune uppercase backdrop-blur-md">
             Préparation aux sélections Cadets
           </p>
-          <h1 {...entree(120)} className="entree-hero max-w-3xl font-serif text-4xl font-medium leading-[1.1] sm:text-6xl">
-            Prépare les sélections Cadets <span className="text-jaune">avec méthode.</span>
+          <h1 className="titre-hero max-w-3xl font-serif text-4xl font-medium leading-[1.1] sm:text-6xl">
+            {mots("Prépare les sélections Cadets", 120)} <span className="text-jaune">{mots("avec méthode.", 420)}</span>
           </h1>
-          <p {...entree(260)} className="entree-hero max-w-xl text-lg leading-8 text-white/80">
+          <p {...entree(560)} className="entree-hero max-w-xl text-lg leading-8 text-white/80">
             Importe tes résultats Pilotest : MyCadet te dit quoi travailler. Des cours, de l&apos;anglais et de la culture
             aéro, avec leurs sources.
           </p>
-          <div {...entree(380)} className="entree-hero flex flex-wrap gap-3">
+          <div {...entree(680)} className="entree-hero flex flex-wrap gap-3">
             <Link href="/inscription" className="rounded-full bg-jaune px-6 py-3 text-base font-semibold text-encre shadow-[0_10px_30px_-10px_rgba(255,225,106,0.7)] hover:!text-encre hover:brightness-105">
               Créer un compte gratuit
             </Link>

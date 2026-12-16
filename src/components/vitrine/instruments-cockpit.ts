@@ -407,20 +407,46 @@ export function dessinerMcdu(ctx: CanvasRenderingContext2D) {
 
 export function dessinerFcu(ctx: CanvasRenderingContext2D, v: Vol) {
   const L = 1024, H = 128;
-  ctx.fillStyle = "#3c414a";
+  const fond = ctx.createLinearGradient(0, 0, 0, H);
+  fond.addColorStop(0, "#5a6370");
+  fond.addColorStop(1, "#47505c");
+  ctx.fillStyle = fond;
   ctx.fillRect(0, 0, L, H);
+  // Fenêtres à cristaux liquides, petites et en creux, avec le nom gravé au-dessus.
   const cases: [string, string, number][] = [
-    ["SPD", String(Math.round(v.vitesse / 5) * 5), 70],
-    ["HDG", String(Math.round(v.cap)).padStart(3, "0"), 300],
-    ["ALT", "35000", 580],
-    ["V/S", "+1800", 830],
+    ["SPD", String(Math.round(v.vitesse / 5) * 5), 30],
+    ["HDG", String(Math.round(v.cap)).padStart(3, "0"), 240],
+    ["ALT", "35000", 650],
+    ["V/S", "+1800", 834],
   ];
   cases.forEach(([nom, val, x]) => {
-    texte(ctx, nom, x + 70, 22, BLANC, 22);
-    ctx.fillStyle = "#07080a";
-    ctx.fillRect(x, 42, 140, 60);
-    texte(ctx, val, x + 70, 73, AMBRE, 40);
+    texte(ctx, nom, x + 52, 20, "#e9edf3", 18, "center", false);
+    ctx.fillStyle = "#1b1e22";
+    ctx.fillRect(x - 3, 37, 110, 54);
+    const lcd = ctx.createLinearGradient(0, 40, 0, 88);
+    lcd.addColorStop(0, "#0c0d0b");
+    lcd.addColorStop(1, "#151612");
+    ctx.fillStyle = lcd;
+    ctx.fillRect(x, 40, 104, 48);
+    texte(ctx, val, x + 52, 65, AMBRE, 30);
+    // Témoin de mode géré sous la fenêtre.
+    ctx.fillStyle = "#2a2d31";
+    ctx.beginPath();
+    ctx.arc(x + 146, 112, 5, 0, Math.PI * 2);
+    ctx.fill();
   });
+  // Touches du pilote automatique, voyant vert allumé.
+  [["AP1", true], ["AP2", false], ["A/THR", true]].forEach(([nom, allume], i) => {
+    const x = 492 + i * 60;
+    texte(ctx, String(nom), x, 20, "#e9edf3", 15, "center", false);
+    ctx.fillStyle = allume ? VERT : "#20342a";
+    ctx.fillRect(x - 12, 104, 24, 4);
+  });
+  // Joints et vis du boîtier.
+  ctx.strokeStyle = "rgba(0,0,0,0.5)";
+  ctx.lineWidth = 2;
+  [212, 432, 628].forEach((x) => ligne(ctx, x, 6, x, H - 6, "rgba(0,0,0,0.35)", 2));
+  ctx.strokeRect(2, 2, L - 4, H - 4);
 }
 
 /* ---------------- Instruments de secours à aiguilles ---------------- */

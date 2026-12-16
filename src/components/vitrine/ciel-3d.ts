@@ -1,6 +1,7 @@
 // Scène 3D de la vitrine : un cockpit de ligne modélisé, des nuages en volume qu'on traverse, puis la mer de nuages à l'aube.
 // Chargé seulement dans le navigateur (import dynamique), jamais côté serveur. Tout est dessiné par le code : aucune image externe.
 import * as THREE from "three";
+import { bruitEnArrierePlan } from "@/components/vitrine/bruit-nuages";
 import { dessinerAltimetre, dessinerAnemometre, dessinerEcam, dessinerFcu, dessinerHorizonSecours, dessinerMcdu, dessinerNd, dessinerPfd, type Vol } from "@/components/vitrine/instruments-cockpit";
 
 export type Ciel = {
@@ -33,49 +34,8 @@ function aleatoire(graine: number) {
   };
 }
 
-function texture3D(n: number): THREE.Data3DTexture {
-  const hasard = aleatoire(20261216);
-  const mod = (a: number, p: number) => ((a % p) + p) % p;
-  const reseau = (p: number) => Float32Array.from({ length: p * p * p }, hasard);
-  const valeur = (g: Float32Array, p: number, x: number, y: number, z: number) => {
-    const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
-    const fx = lisse(x - xi), fy = lisse(y - yi), fz = lisse(z - zi);
-    const v = (a: number, b: number, c: number) => g[mod(a, p) + mod(b, p) * p + mod(c, p) * p * p];
-    const l = melange;
-    return l(
-      l(l(v(xi, yi, zi), v(xi + 1, yi, zi), fx), l(v(xi, yi + 1, zi), v(xi + 1, yi + 1, zi), fx), fy),
-      l(l(v(xi, yi, zi + 1), v(xi + 1, yi, zi + 1), fx), l(v(xi, yi + 1, zi + 1), v(xi + 1, yi + 1, zi + 1), fx), fy),
-      fz,
-    );
-  };
-  const points = (c: number) => Float32Array.from({ length: c * c * c * 3 }, hasard);
-  const worley = (pts: Float32Array, c: number, x: number, y: number, z: number) => {
-    const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
-    let min = 9;
-    for (let dz = -1; dz <= 1; dz++)
-      for (let dy = -1; dy <= 1; dy++)
-        for (let dx = -1; dx <= 1; dx++) {
-          const cx = xi + dx, cy = yi + dy, cz = zi + dz;
-          const k = (mod(cx, c) + mod(cy, c) * c + mod(cz, c) * c * c) * 3;
-          const ex = cx + pts[k] - x, ey = cy + pts[k + 1] - y, ez = cz + pts[k + 2] - z;
-          const d = ex * ex + ey * ey + ez * ez;
-          if (d < min) min = d;
-        }
-    return Math.min(1, Math.sqrt(min));
-  };
-  const g4 = reseau(4), g8 = reseau(8), g16 = reseau(16);
-  const p4 = points(4), p9 = points(9);
-  const donnees = new Uint8Array(n * n * n);
-  let i = 0;
-  for (let z = 0; z < n; z++)
-    for (let y = 0; y < n; y++)
-      for (let x = 0; x < n; x++) {
-        const u = x / n, v = y / n, w = z / n;
-        const val = valeur(g4, 4, u * 4, v * 4, w * 4) * 0.5 + valeur(g8, 8, u * 8, v * 8, w * 8) * 0.3 + valeur(g16, 16, u * 16, v * 16, w * 16) * 0.2;
-        const wor = 1 - (worley(p4, 4, u * 4, v * 4, w * 4) * 0.65 + worley(p9, 9, u * 9, v * 9, w * 9) * 0.35);
-        const pw = Math.min(1, Math.max(0, (val * 0.45 + wor * 0.55 - 0.18) / 0.7));
-        donnees[i++] = Math.round(pw * 255);
-      }
+/** Crée la texture 3D à partir des valeurs du bruit. */
+function texture3D(donnees: Uint8Array, n: number): THREE.Data3DTexture {
   const t = new THREE.Data3DTexture(donnees, n, n, n);
   t.format = THREE.RedFormat;
   t.type = THREE.UnsignedByteType;
@@ -203,7 +163,44 @@ const SHADER_NUAGES = /* glsl */ `
     fin = aces(fin * exposition);
     fin = pow(fin, vec3(1.0 / 2.2));
     fin += (hash12(gl_FragCoord.xy + 17.0) - 0.5) / 160.0;
-    gl_FragColor = vec4(fin, 1.0);
+    // Alpha : part du soleil qui traverse les nuages, pour l'éblouissement.
+    gl_FragColor = vec4(fin, T);
+  }
+`;
+
+/** Agrandit l'image des nuages et ajoute l'éblouissement du soleil (halo, traînée, reflets dans l'optique). */
+const SHADER_COMPOSITION = /* glsl */ `
+  uniform sampler2D carte;
+  uniform vec2 etendue;
+  uniform vec2 texel;
+  uniform vec2 soleilEcran;
+  uniform float soleilVisible;
+  uniform float aspect;
+  varying vec2 vUv;
+
+  vec2 dansCible(vec2 uv) { return clamp(uv, texel * 0.5, vec2(1.0) - texel * 0.5) * etendue; }
+
+  void main() {
+    vec3 c = texture2D(carte, dansCible(vUv)).rgb;
+    if (soleilVisible > 0.001) {
+      float passe = texture2D(carte, dansCible(soleilEcran)).a;
+      float bord = 1.0 - smoothstep(0.9, 1.35, max(abs(soleilEcran.x - 0.5), abs(soleilEcran.y - 0.5)) * 2.0);
+      float v = soleilVisible * passe * bord;
+      vec2 d = (vUv - soleilEcran) * vec2(aspect, 1.0);
+      float r = length(d);
+      c += vec3(1.0, 0.93, 0.8) * (exp(-r * 11.0) * 0.32 + exp(-r * 3.0) * 0.07) * v;
+      c += vec3(0.85, 0.9, 1.0) * exp(-abs(d.y) * 140.0) * exp(-abs(d.x) * 2.6) * 0.13 * v;
+      vec2 axe = vec2(0.5) - soleilEcran;
+      for (int k = 0; k < 4; k++) {
+        float f = float(k) * 0.42 + 0.35;
+        vec2 g = (vUv - (soleilEcran + axe * f * 2.0)) * vec2(aspect, 1.0);
+        float taille = 0.025 + float(k) * 0.018;
+        float disque = 1.0 - smoothstep(taille * 0.75, taille, length(g));
+        vec3 teinte = k == 1 ? vec3(0.45, 0.75, 1.0) : k == 2 ? vec3(1.0, 0.65, 0.4) : vec3(0.6, 1.0, 0.75);
+        c += teinte * disque * 0.045 * v;
+      }
+    }
+    gl_FragColor = vec4(c, 1.0);
   }
 `;
 
@@ -225,6 +222,129 @@ function toileEcran(l = 512, h = l) {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
   return { ctx, texture };
+}
+
+/* ------------------------------------------------------------------ */
+/* Matières du cockpit : grain, joints, vis et poussière, dessinés par le code. */
+/* ------------------------------------------------------------------ */
+
+function toile2d(l: number, h = l) {
+  const toile = document.createElement("canvas");
+  toile.width = l;
+  toile.height = h;
+  return { toile, ctx: toile.getContext("2d")! };
+}
+
+/** Bruit fin, pixel par pixel, autour d'une couleur. */
+function grain(ctx: CanvasRenderingContext2D, l: number, h: number, [r, v, b]: [number, number, number], amplitude: number, graine: number) {
+  const hasard = aleatoire(graine);
+  const image = ctx.createImageData(l, h);
+  for (let i = 0; i < image.data.length; i += 4) {
+    const n = (hasard() - 0.5) * amplitude;
+    image.data[i] = r + n;
+    image.data[i + 1] = v + n;
+    image.data[i + 2] = b + n;
+    image.data[i + 3] = 255;
+  }
+  ctx.putImageData(image, 0, 0);
+}
+
+/** Bords assombris (les recoins reçoivent moins de lumière). */
+function ombreBords(ctx: CanvasRenderingContext2D, l: number, h: number, largeur: number, force: number) {
+  const bandes: [number, number, number, number, number, number, number, number][] = [
+    [0, 0, 0, largeur, 0, 0, l, largeur],
+    [0, h, 0, h - largeur, 0, h - largeur, l, largeur],
+    [0, 0, largeur, 0, 0, 0, largeur, h],
+    [l, 0, l - largeur, 0, l - largeur, 0, largeur, h],
+  ];
+  bandes.forEach(([x0, y0, x1, y1, rx, ry, rl, rh]) => {
+    const d = ctx.createLinearGradient(x0, y0, x1, y1);
+    d.addColorStop(0, `rgba(0,0,0,${force})`);
+    d.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = d;
+    ctx.fillRect(rx, ry, rl, rh);
+  });
+}
+
+function vis(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, relief: boolean) {
+  ctx.fillStyle = relief ? "#c8c8c8" : "#3a3f47";
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = relief ? "#505050" : "#1a1c20";
+  ctx.lineWidth = r * 0.35;
+  ctx.beginPath();
+  ctx.moveTo(x - r * 0.6, y - r * 0.6);
+  ctx.lineTo(x + r * 0.6, y + r * 0.6);
+  ctx.stroke();
+  if (!relief) {
+    ctx.fillStyle = "rgba(255,255,255,0.18)";
+    ctx.beginPath();
+    ctx.arc(x - r * 0.3, y - r * 0.35, r * 0.35, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+/** Panneau d'instruments : peinture gris-bleu grainée, joint en creux, vis aux coins. Couleur et relief. */
+function texturesPanneau() {
+  const S = 512;
+  const c = toile2d(S);
+  grain(c.ctx, S, S, [92, 101, 113], 14, 7);
+  ombreBords(c.ctx, S, S, 40, 0.4);
+  c.ctx.strokeStyle = "rgba(10,12,16,0.75)";
+  c.ctx.lineWidth = 3;
+  c.ctx.strokeRect(5, 5, S - 10, S - 10);
+  c.ctx.strokeStyle = "rgba(255,255,255,0.12)";
+  c.ctx.lineWidth = 1.5;
+  c.ctx.strokeRect(8, 8, S - 16, S - 16);
+  [[26, 26], [S - 26, 26], [26, S - 26], [S - 26, S - 26]].forEach(([x, y]) => vis(c.ctx, x, y, 7, false));
+  const r = toile2d(S);
+  grain(r.ctx, S, S, [128, 128, 128], 26, 8);
+  r.ctx.strokeStyle = "#202020";
+  r.ctx.lineWidth = 4;
+  r.ctx.strokeRect(5, 5, S - 10, S - 10);
+  [[26, 26], [S - 26, 26], [26, S - 26], [S - 26, S - 26]].forEach(([x, y]) => vis(r.ctx, x, y, 7, true));
+  return { couleur: c.toile, relief: r.toile };
+}
+
+/** Revêtement grainé et mat de l'auvent. */
+function texturesCuir() {
+  const S = 256;
+  const c = toile2d(S);
+  grain(c.ctx, S, S, [36, 37, 42], 10, 11);
+  const r = toile2d(S);
+  grain(r.ctx, S, S, [128, 128, 128], 90, 12);
+  return { couleur: c.toile, relief: r.toile };
+}
+
+/** Grain fin des plastiques de l'habillage (relief seulement). */
+function textureGrainFin() {
+  const r = toile2d(256);
+  grain(r.ctx, 256, 256, [128, 128, 128], 60, 13);
+  return r.toile;
+}
+
+/** Poussière et traces d'essuie-glace sur le pare-brise, qui s'allument dans le soleil. */
+function texturePoussiere() {
+  const S = 512;
+  const { toile, ctx } = toile2d(S);
+  const hasard = aleatoire(21);
+  for (let i = 0; i < 380; i++) {
+    const a = 0.05 + hasard() * 0.2;
+    ctx.fillStyle = `rgba(255,248,235,${a})`;
+    ctx.beginPath();
+    ctx.arc(hasard() * S, hasard() * S, 0.3 + hasard() * 0.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 26; i++) {
+    const rayon = S * (0.55 + hasard() * 0.5);
+    ctx.strokeStyle = `rgba(255,250,240,${0.025 + hasard() * 0.04})`;
+    ctx.beginPath();
+    ctx.arc(S * 0.5, S * 1.05, rayon, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
+  }
+  return toile;
 }
 
 /* ------------------------------------------------------------------ */
@@ -253,6 +373,9 @@ type Materiaux = {
   mat: THREE.Material;
   panneau: THREE.Material;
   lunette: THREE.Material;
+  poussiere: THREE.Material;
+  /** Panneau d'instruments, motif répété rx × ry fois sur la face. */
+  panneauDe: (rx: number, ry: number) => THREE.Material;
 };
 
 function maillage(geo: THREE.BufferGeometry, mat: THREE.Material, ombres = true) {
@@ -263,7 +386,7 @@ function maillage(geo: THREE.BufferGeometry, mat: THREE.Material, ombres = true)
 }
 
 /** Une vitre : masque de profondeur (ouvre sur le ciel), verre, cadre épais et habillage autour. */
-function fenetre(l: number, h: number, r: number, m: Materiaux) {
+function fenetre(l: number, h: number, r: number, m: Materiaux, avant = false) {
   const g = new THREE.Group();
   const forme = cheminArrondi(new THREE.Shape(), l, h, r) as THREE.Shape;
   const masque = new THREE.Mesh(new THREE.ShapeGeometry(forme, 12), m.masque);
@@ -278,6 +401,26 @@ function fenetre(l: number, h: number, r: number, m: Materiaux) {
   const geoHabillage = new THREE.ExtrudeGeometry(habillage, { depth: 0.015, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.03, bevelSegments: 4, curveSegments: 12 });
   geoHabillage.translate(0, 0, -0.025);
   g.add(masque, vitre, maillage(geoCadre, m.cadre), maillage(geoHabillage, m.structure));
+  if (avant) {
+    // Poussière sur le verre, et l'essuie-glace au repos, dehors, le long du bas de la vitre.
+    const poussiere = new THREE.Mesh(new THREE.ShapeGeometry(forme, 12), m.poussiere);
+    poussiere.position.z = 0.003;
+    poussiere.renderOrder = 7;
+    const essuie = new THREE.Group();
+    const bras = new THREE.Mesh(new THREE.BoxGeometry(l * 0.5, 0.007, 0.008), m.lunette);
+    bras.position.x = -l * 0.06;
+    const balai = new THREE.Mesh(new THREE.BoxGeometry(l * 0.56, 0.005, 0.012), m.lunette);
+    balai.position.set(0, 0.008, -0.004);
+    const pivot = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.02, 16), m.lunette);
+    pivot.rotation.x = Math.PI / 2;
+    pivot.position.x = -l * 0.31;
+    essuie.add(bras, balai, pivot);
+    essuie.position.set(0, -h / 2 + 0.03, -0.02);
+    essuie.rotation.z = 0.035;
+    // Dessiné avant le masque : il reste visible derrière la vitre.
+    essuie.traverse((o) => (o.renderOrder = -3));
+    g.add(poussiere, essuie);
+  }
   return g;
 }
 
@@ -303,10 +446,10 @@ function construireCockpit(m: Materiaux, textures: Record<"pfd" | "nd" | "ecam" 
   cockpit.add(fond);
 
   // Pare-brise en V, montant central, vitres latérales.
-  const avantG = fenetre(0.84, 0.54, 0.07, m);
+  const avantG = fenetre(0.84, 0.54, 0.07, m, true);
   avantG.position.set(-0.47, 0.15, -1.0);
   avantG.rotation.set(0.5, 0.27, 0, "YXZ");
-  const avantD = fenetre(0.84, 0.54, 0.07, m);
+  const avantD = fenetre(0.84, 0.54, 0.07, m, true);
   avantD.position.set(0.47, 0.15, -1.0);
   avantD.rotation.set(0.5, -0.27, 0, "YXZ");
   const coteG = fenetre(0.56, 0.42, 0.13, m);
@@ -320,6 +463,20 @@ function construireCockpit(m: Materiaux, textures: Record<"pfd" | "nd" | "ecam" 
   montant.rotation.x = 0.5;
   cockpit.add(avantG, avantD, coteG, coteD, montant);
 
+  // Compas de secours, accroché en haut du montant central.
+  const compas = new THREE.Group();
+  const boiteCompas = maillage(new THREE.BoxGeometry(0.065, 0.05, 0.05), m.lunette);
+  const fenetreCompas = new THREE.Mesh(new THREE.PlaneGeometry(0.045, 0.02), new THREE.MeshBasicMaterial({ color: "#d8d2c0", toneMapped: false }));
+  fenetreCompas.position.z = 0.026;
+  const repere = new THREE.Mesh(new THREE.PlaneGeometry(0.002, 0.02), new THREE.MeshBasicMaterial({ color: "#ff8a2a", toneMapped: false }));
+  repere.position.z = 0.027;
+  const tigeCompas = maillage(new THREE.BoxGeometry(0.012, 0.05, 0.012), m.cadre);
+  tigeCompas.position.y = 0.045;
+  compas.add(boiteCompas, fenetreCompas, repere, tigeCompas);
+  compas.position.set(0, 0.36, -1.02);
+  compas.rotation.x = 0.12;
+  cockpit.add(compas);
+
   // Auvent (glareshield) : profil arrondi extrudé sur toute la largeur.
   const profil = new THREE.Shape();
   profil.moveTo(-0.98, -0.16);
@@ -332,19 +489,39 @@ function construireCockpit(m: Materiaux, textures: Record<"pfd" | "nd" | "ecam" 
   geoAuvent.rotateY(-Math.PI / 2);
   geoAuvent.translate(1.05, 0, 0);
   const auvent = maillage(geoAuvent, m.mat);
+  // Couture du revêtement le long du bord de l'auvent.
+  const couture = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.003, 0.003), new THREE.MeshStandardMaterial({ color: "#56585e", roughness: 0.9 }));
+  couture.position.set(0, -0.128, -0.6);
+  cockpit.add(couture);
   cockpit.add(auvent);
 
   // Panneau de commande du pilote automatique sur l'auvent.
   const fcu = new THREE.Group();
-  const boitier = maillage(new THREE.BoxGeometry(0.72, 0.09, 0.05), m.panneau);
+  const boitier = maillage(new THREE.BoxGeometry(0.72, 0.09, 0.05), m.panneauDe(2, 0.4));
   const face = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.085), new THREE.MeshBasicMaterial({ map: textures.fcu, toneMapped: false, color: new THREE.Color(0.75, 0.75, 0.75) }));
   face.position.z = 0.026;
   fcu.add(boitier, face);
+  // Boutons rotatifs à droite de chaque fenêtre, et les touches du pilote automatique.
+  const px = (x: number) => (x / 1024 - 0.5) * 0.7;
+  [176, 386, 806, 990].forEach((x) => {
+    const bouton = maillage(new THREE.CylinderGeometry(0.0155, 0.017, 0.024, 32), m.lunette);
+    bouton.rotation.x = Math.PI / 2;
+    bouton.position.set(px(x), -0.004, 0.038);
+    const jupe = maillage(new THREE.CylinderGeometry(0.02, 0.02, 0.006, 32), m.cadre);
+    jupe.rotation.x = Math.PI / 2;
+    jupe.position.set(px(x), -0.004, 0.028);
+    fcu.add(bouton, jupe);
+  });
+  [492, 552, 612].forEach((x) => {
+    const touche = maillage(new THREE.BoxGeometry(0.034, 0.024, 0.01), m.lunette);
+    touche.position.set(px(x), -0.012, 0.031);
+    fcu.add(touche);
+  });
   fcu.position.set(0, -0.2, -0.535);
   fcu.rotation.x = -0.08;
   cockpit.add(fcu);
   [-0.62, 0.62].forEach((x) => {
-    const efis = maillage(new THREE.BoxGeometry(0.26, 0.085, 0.05), m.panneau);
+    const efis = maillage(new THREE.BoxGeometry(0.26, 0.085, 0.05), m.panneauDe(1, 0.4));
     efis.position.set(x, -0.2, -0.54);
     cockpit.add(efis);
     for (let k = 0; k < 3; k++) {
@@ -356,7 +533,7 @@ function construireCockpit(m: Materiaux, textures: Record<"pfd" | "nd" | "ecam" 
   });
 
   // Tableau de bord principal et ses écrans.
-  const tableau = maillage(new THREE.BoxGeometry(2.0, 0.5, 0.06), m.panneau);
+  const tableau = maillage(new THREE.BoxGeometry(2.0, 0.5, 0.06), m.panneauDe(5, 1));
   tableau.position.set(0, -0.47, -0.63);
   tableau.rotation.x = -0.2;
   cockpit.add(tableau);
@@ -410,7 +587,7 @@ function construireCockpit(m: Materiaux, textures: Record<"pfd" | "nd" | "ecam" 
   cockpit.add(levier);
 
   // Pylône central avec manettes des gaz et écrans de gestion du vol.
-  const pylone = maillage(new THREE.BoxGeometry(0.42, 0.16, 0.9), m.panneau);
+  const pylone = maillage(new THREE.BoxGeometry(0.42, 0.16, 0.9), m.panneauDe(1, 2));
   pylone.position.set(0, -0.8, -0.28);
   pylone.rotation.x = 0.12;
   cockpit.add(pylone);
@@ -431,7 +608,7 @@ function construireCockpit(m: Materiaux, textures: Record<"pfd" | "nd" | "ecam" 
   });
 
   // Panneau supérieur : boutons et voyants.
-  const plafond = maillage(new THREE.BoxGeometry(0.95, 0.04, 1.1), m.panneau);
+  const plafond = maillage(new THREE.BoxGeometry(0.95, 0.04, 1.1), m.panneauDe(2, 3));
   plafond.position.set(0, 0.62, -0.38);
   plafond.rotation.x = 0.28;
   cockpit.add(plafond);
@@ -471,9 +648,15 @@ function construireCockpit(m: Materiaux, textures: Record<"pfd" | "nd" | "ecam" 
 /* Scène complète.                                                       */
 /* ------------------------------------------------------------------ */
 
-export function creerCiel(toile: HTMLCanvasElement, { mobile }: { mobile: boolean }): Ciel {
+/**
+ * Prépare la scène sans jamais figer la page : le bruit des nuages est calculé dans un fil à part,
+ * les shaders sont compilés en tâche de fond et quelques images sont rendues avant de rendre la main.
+ */
+export async function creerCiel(toile: HTMLCanvasElement, { mobile }: { mobile: boolean }): Promise<Ciel> {
+  const tailleBruit = mobile ? 56 : 64;
+  const promesseBruit = bruitEnArrierePlan(tailleBruit);
   const rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, powerPreference: "high-performance" });
-  rendu.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 2 : 1.75));
+  rendu.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.6 : 1.75));
   rendu.toneMapping = THREE.ACESFilmicToneMapping;
   rendu.toneMappingExposure = 0.9;
   rendu.outputColorSpace = THREE.SRGBColorSpace;
@@ -486,8 +669,16 @@ export function creerCiel(toile: HTMLCanvasElement, { mobile }: { mobile: boolea
   const soleil = new THREE.Vector3(0.2, Math.sin(elevation), -1).normalize();
 
   // 1. Ciel et nuages, rendus dans une image réduite puis agrandie.
-  const bruit = texture3D(mobile ? 56 : 64);
+  let bruit = texture3D(new Uint8Array(8), 2);
   const cible = new THREE.WebGLRenderTarget(2, 2, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+  const composition = {
+    carte: { value: cible.texture },
+    etendue: { value: new THREE.Vector2(1, 1) },
+    texel: { value: new THREE.Vector2(0.01, 0.01) },
+    soleilEcran: { value: new THREE.Vector2(0.5, 0.5) },
+    soleilVisible: { value: 0 },
+    aspect: { value: 1 },
+  };
   const camVol = new THREE.PerspectiveCamera(60, 1, 1, 20000);
   const uniformes = {
     bruit: { value: bruit },
@@ -508,9 +699,9 @@ export function creerCiel(toile: HTMLCanvasElement, { mobile }: { mobile: boolea
     new THREE.Mesh(
       triangle,
       new THREE.ShaderMaterial({
-        uniforms: { carte: { value: cible.texture } },
+        uniforms: composition,
         vertexShader: SHADER_PLEIN_ECRAN,
-        fragmentShader: /* glsl */ `uniform sampler2D carte; varying vec2 vUv; void main() { gl_FragColor = texture2D(carte, vUv); }`,
+        fragmentShader: SHADER_COMPOSITION,
         depthTest: false,
         depthWrite: false,
       }),
@@ -541,12 +732,39 @@ export function creerCiel(toile: HTMLCanvasElement, { mobile }: { mobile: boolea
   sceneCockpit.environmentIntensity = 0.3;
 
   const masque = new THREE.MeshBasicMaterial({ colorWrite: false });
+  const textures: THREE.Texture[] = [];
+  const texture = (image: HTMLCanvasElement, rx: number, ry: number, couleur: boolean) => {
+    const t = new THREE.CanvasTexture(image);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(rx, ry);
+    t.anisotropy = 8;
+    if (couleur) t.colorSpace = THREE.SRGBColorSpace;
+    textures.push(t);
+    return t;
+  };
+  const panneauImages = texturesPanneau();
+  const cuirImages = texturesCuir();
+  const grainFin = textureGrainFin();
+  const panneaux: THREE.Material[] = [];
+  const panneauDe = (rx: number, ry: number) => {
+    const m = new THREE.MeshStandardMaterial({
+      map: texture(panneauImages.couleur, rx, ry, true),
+      bumpMap: texture(panneauImages.relief, rx, ry, false),
+      bumpScale: 1.4,
+      roughness: 0.74,
+      metalness: 0.06,
+    });
+    panneaux.push(m);
+    return m;
+  };
   const materiaux: Materiaux = {
+    panneauDe,
+    poussiere: new THREE.MeshBasicMaterial({ map: texture(texturePoussiere(), 1, 1, true), transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
     masque,
     vitre: new THREE.MeshStandardMaterial({ color: "#a9bddc", transparent: true, opacity: 0.08, roughness: 0.06, metalness: 0, depthWrite: false, envMapIntensity: 1.6 }),
     cadre: new THREE.MeshStandardMaterial({ color: "#a3a8b0", roughness: 0.42, metalness: 0.3 }),
-    structure: new THREE.MeshStandardMaterial({ color: "#8e939b", roughness: 0.7, metalness: 0.05 }),
-    mat: new THREE.MeshStandardMaterial({ color: "#222329", roughness: 0.93, metalness: 0 }),
+    structure: new THREE.MeshStandardMaterial({ color: "#8e939b", roughness: 0.72, metalness: 0.05, bumpMap: texture(grainFin, 9, 9, false), bumpScale: 0.6 }),
+    mat: new THREE.MeshStandardMaterial({ color: "#ffffff", map: texture(cuirImages.couleur, 5, 5, true), bumpMap: texture(cuirImages.relief, 5, 5, false), bumpScale: 1.2, roughness: 0.92, metalness: 0 }),
     panneau: new THREE.MeshStandardMaterial({ color: "#5d636c", roughness: 0.72, metalness: 0.08 }),
     lunette: new THREE.MeshStandardMaterial({ color: "#121318", roughness: 0.42, metalness: 0.2 }),
   };
@@ -603,9 +821,21 @@ export function creerCiel(toile: HTMLCanvasElement, { mobile }: { mobile: boolea
   const eAvion = new THREE.Euler(0, 0, 0, "YXZ");
   const eTete = new THREE.Euler(0, 0, 0, "YXZ");
   const soleilLocal = new THREE.Vector3();
+  const qInverse = new THREE.Quaternion();
+  const projete = new THREE.Vector3();
   const vol: Vol = { tangage: 0, roulis: 0, altitude: 11200, vitesse: 248, cap: 92, vario: 1800, temps: 0 };
 
-  let largeur = 1, hauteur = 1, echelle = mobile ? 0.5 : 0.55;
+  // Les nuages sont rendus dans une image réduite. Sa taille est réservée une fois ; seule la zone utilisée
+  // varie, par petits pas, selon l'aisance de l'appareil : aucun à-coup de réallocation.
+  let largeur = 1, hauteur = 1, qualite = 1;
+  const zone = { l: 2, h: 2 };
+  const appliquerZone = () => {
+    zone.l = Math.max(48, Math.round(cible.width * qualite));
+    zone.h = Math.max(48, Math.round(cible.height * qualite));
+    cible.viewport.set(0, 0, zone.l, zone.h);
+    composition.etendue.value.set(zone.l / cible.width, zone.h / cible.height);
+    composition.texel.value.set(1 / zone.l, 1 / zone.h);
+  };
   const appliquerTailles = () => {
     rendu.setSize(largeur, hauteur, false);
     const fov = largeur / hauteur < 0.8 ? 76 : 64;
@@ -613,9 +843,11 @@ export function creerCiel(toile: HTMLCanvasElement, { mobile }: { mobile: boolea
     camCockpit.aspect = camVol.aspect = largeur / hauteur;
     camCockpit.updateProjectionMatrix();
     camVol.updateProjectionMatrix();
-    const max = mobile ? 560 : 1000;
-    const l = Math.max(64, Math.round(Math.min(max, largeur * echelle)));
+    composition.aspect.value = largeur / hauteur;
+    const max = mobile ? 540 : 1000;
+    const l = Math.max(64, Math.round(Math.min(max, largeur * (mobile ? 0.5 : 0.6))));
     cible.setSize(l, Math.max(64, Math.round(l * (hauteur / largeur))));
+    appliquerZone();
   };
   const redimensionner = () => {
     const { clientWidth: l, clientHeight: h } = toile;
@@ -673,7 +905,7 @@ export function creerCiel(toile: HTMLCanvasElement, { mobile }: { mobile: boolea
     camVol.updateMatrixWorld();
 
     // Le soleil, vu depuis l'avion.
-    soleilLocal.copy(soleil).applyQuaternion(qAvion.clone().invert());
+    soleilLocal.copy(soleil).applyQuaternion(qInverse.copy(qAvion).invert());
     lumiereSoleil.position.copy(soleilLocal).multiplyScalar(4);
     lumiereSoleil.target.position.set(0, 0, 0);
 
@@ -691,7 +923,8 @@ export function creerCiel(toile: HTMLCanvasElement, { mobile }: { mobile: boolea
   let precedent = performance.now();
   const depart = performance.now();
   let compteur = 0;
-  let moyenne = 16;
+  let moyenne = 14;
+  let eclat = 1;
 
   const boucle = () => {
     image = requestAnimationFrame(boucle);
@@ -702,13 +935,13 @@ export function creerCiel(toile: HTMLCanvasElement, { mobile }: { mobile: boolea
     precedent = maintenant;
     const temps = (maintenant - depart) / 1000;
 
-    // Résolution des nuages adaptée à la machine.
-    moyenne = moyenne * 0.92 + dtMs * 0.08;
-    if (++compteur % 30 === 0) {
-      const avant = echelle;
-      if (moyenne > 24 && echelle > 0.28) echelle *= 0.85;
-      else if (moyenne < 15 && echelle < (mobile ? 0.5 : 0.62)) echelle *= 1.08;
-      if (avant !== echelle) appliquerTailles();
+    // Définition des nuages ajustée en douceur selon l'aisance de l'appareil (petits pas, rarement).
+    moyenne = moyenne * 0.95 + Math.min(dtMs, 60) * 0.05;
+    if (++compteur % 45 === 0) {
+      const avant = qualite;
+      if (moyenne > 21) qualite = Math.max(0.5, qualite - 0.06);
+      else if (moyenne < 13.5) qualite = Math.min(1, qualite + 0.04);
+      if (avant !== qualite) appliquerZone();
     }
 
     let t = 0;
@@ -724,6 +957,14 @@ export function creerCiel(toile: HTMLCanvasElement, { mobile }: { mobile: boolea
     uniformes.camMonde.value.copy(camVol.matrixWorld);
     uniformes.projInv.value.copy(camVol.projectionMatrixInverse);
 
+    // Position du soleil à l'écran, pour l'éblouissement.
+    projete.copy(soleil).multiplyScalar(5000).add(camVol.position).project(camVol);
+    const devant = projete.z < 1;
+    composition.soleilEcran.value.set(projete.x * 0.5 + 0.5, projete.y * 0.5 + 0.5);
+    // Après l'intro, l'éblouissement se calme pour laisser lire le texte posé sur le ciel.
+    eclat += ((fini ? 0.45 : 1) - eclat) * Math.min(1, dt * 1.5);
+    composition.soleilVisible.value = devant ? eclat : 0;
+
     rendu.setRenderTarget(cible);
     rendu.render(sceneNuages, ortho);
     rendu.setRenderTarget(null);
@@ -731,21 +972,55 @@ export function creerCiel(toile: HTMLCanvasElement, { mobile }: { mobile: boolea
     rendu.render(sceneFond, ortho);
 
     if (cockpit.visible) {
+      // Les écrans sont redessinés à tour de rôle : l'horizon souvent, les autres un par image.
       if (compteur % 2 === 0) {
         dessinerPfd(ecrans.pfd.ctx, vol);
-        dessinerNd(ecrans.nd.ctx, vol);
-        dessinerEcam(ecrans.ecam.ctx, vol);
-        dessinerFcu(ecrans.fcu.ctx, vol);
-        dessinerHorizonSecours(ecrans.horizon.ctx, vol);
-        dessinerAltimetre(ecrans.alti.ctx, vol);
-        dessinerAnemometre(ecrans.anemo.ctx, vol);
-        Object.values(ecrans).forEach((e) => (e.texture.needsUpdate = true));
+        ecrans.pfd.texture.needsUpdate = true;
+      } else {
+        const [dessiner, e] = tournante[(compteur >> 1) % tournante.length];
+        dessiner(e.ctx, vol);
+        e.texture.needsUpdate = true;
       }
       rendu.clearDepth();
       rendu.render(sceneCockpit, camCockpit);
     }
   };
+  const tournante: [(ctx: CanvasRenderingContext2D, v: Vol) => void, (typeof ecrans)["pfd"]][] = [
+    [dessinerHorizonSecours, ecrans.horizon],
+    [dessinerNd, ecrans.nd],
+    [dessinerAltimetre, ecrans.alti],
+    [dessinerFcu, ecrans.fcu],
+    [dessinerHorizonSecours, ecrans.horizon],
+    [dessinerEcam, ecrans.ecam],
+    [dessinerAnemometre, ecrans.anemo],
+  ];
   placer(0, 0, 0);
+  [dessinerPfd, dessinerNd, dessinerEcam, dessinerFcu, dessinerHorizonSecours, dessinerAltimetre, dessinerAnemometre].forEach((f, i) => {
+    const e = [ecrans.pfd, ecrans.nd, ecrans.ecam, ecrans.fcu, ecrans.horizon, ecrans.alti, ecrans.anemo][i];
+    f(e.ctx, vol);
+    e.texture.needsUpdate = true;
+  });
+
+  // Nuages prêts, shaders compilés en tâche de fond, puis deux images d'échauffement (envoi des textures).
+  const donnees = await promesseBruit;
+  bruit.dispose();
+  bruit = texture3D(donnees, tailleBruit);
+  uniformes.bruit.value = bruit;
+  try {
+    await Promise.all([rendu.compileAsync(sceneNuages, ortho, null), rendu.compileAsync(sceneFond, ortho, null), rendu.compileAsync(sceneCockpit, camCockpit, null)]);
+  } catch {
+    // Compilation directe au premier rendu.
+  }
+  for (let i = 0; i < 2; i++) {
+    rendu.setRenderTarget(cible);
+    rendu.render(sceneNuages, ortho);
+    rendu.setRenderTarget(null);
+    rendu.clear();
+    rendu.render(sceneFond, ortho);
+    rendu.clearDepth();
+    rendu.render(sceneCockpit, camCockpit);
+  }
+  precedent = performance.now();
   boucle();
 
   return {
@@ -775,9 +1050,11 @@ export function creerCiel(toile: HTMLCanvasElement, { mobile }: { mobile: boolea
         }),
       );
       Object.values(ecrans).forEach((e) => e.texture.dispose());
-      Object.values(materiaux).forEach((x) => x.dispose());
+      Object.values(materiaux).forEach((x) => typeof x !== "function" && x.dispose());
+      panneaux.forEach((x) => x.dispose());
       bruit.dispose();
       texEnv.dispose();
+      textures.forEach((x) => x.dispose());
       env.dispose();
       pmrem.dispose();
       cible.dispose();
