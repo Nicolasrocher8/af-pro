@@ -632,9 +632,9 @@ html, body { overflow-x: clip; }
 
 /* Personnage pilote : léger balancement, clignement des yeux, coucou de la main. */
 .personnage { overflow: visible; }
-.personnage__corps { transform-box: view-box; transform-origin: 100px 250px; animation: personnage-balance 6s ease-in-out infinite; }
-.personnage__yeux { transform-box: view-box; transform-origin: 100px 110px; animation: personnage-cligne 5.2s infinite; }
-.personnage__bras { transform-box: view-box; transform-origin: 152px 206px; animation: personnage-coucou 2.6s ease-in-out infinite; }
+.personnage__corps { transform-box: view-box; transform-origin: 120px 280px; animation: personnage-balance 6s ease-in-out infinite; }
+.personnage__yeux { transform-box: view-box; transform-origin: 120px 121px; animation: personnage-cligne 5.2s infinite; }
+.personnage__bras { transform-box: view-box; transform-origin: 184px 232px; animation: personnage-coucou 2.6s ease-in-out infinite; }
 @keyframes personnage-balance { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
 @keyframes personnage-cligne { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(.08); } }
 @keyframes personnage-coucou {
