@@ -47,10 +47,10 @@ export const CULTURE_MIN = 10;
 /** Une heure de lecture active des fiches PSY2 donne 100/100 au critère de suivi des cours. */
 export const PSY2_COURS_CIBLE_SECONDES = 60 * 60;
 
-/** Mesures des modules AF Pro (phase 4), déjà filtrées sur leur période. */
+/** Mesures des modules MyCadet (phase 4), déjà filtrées sur leur période. */
 export type Modules = {
   culture?: { bonnes: number; total: number } | null;
-  /** Dernier test de niveau d'AF Pro et objectif choisi par le candidat. */
+  /** Dernier test de niveau de MyCadet et objectif choisi par le candidat. */
   anglais?: { niveau: NiveauAnglais; objectif: Objectif } | null;
   /** Fiches PSY2 : temps actif cumulé en secondes. */
   tempsCoursPsy2Secondes?: number | null;
@@ -233,6 +233,6 @@ function anglais(a: { niveau: NiveauAnglais; objectif: Objectif } | null): Compo
   return {
     ...base,
     valeur: valeurAnglais(a.niveau, a.objectif),
-    detail: `Niveau estimé ${a.niveau === "A2" ? "A2 ou moins" : a.niveau} au dernier test d'AF Pro (estimation, pas une certification), rapporté à ton objectif ${a.objectif}.`,
+    detail: `Niveau estimé ${a.niveau === "A2" ? "A2 ou moins" : a.niveau} au dernier test de MyCadet (estimation, pas une certification), rapporté à ton objectif ${a.objectif}.`,
   };
 }

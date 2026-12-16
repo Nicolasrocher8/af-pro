@@ -3,7 +3,7 @@ import { fichesDe } from "@/lib/contenus/donnees";
 import type { Rubrique } from "@/lib/contenus/fiche";
 import { BadgePremium } from "./premium";
 
-const NOM_NIVEAU = { N1: "officiel", N2: "témoignage", N3: "consensus", N4: "méthode AF Pro" } as const;
+const NOM_NIVEAU = { N1: "officiel", N2: "témoignage", N3: "consensus", N4: "méthode MyCadet" } as const;
 
 /** Liste des fiches d'une rubrique, avec le niveau de fiabilité de chacune. */
 export async function ListeFiches({ rubrique }: { rubrique: Rubrique }) {

@@ -1,4 +1,4 @@
-// Écoute et expression orale : textes et situations écrits pour AF Pro.
+// Écoute et expression orale : textes et situations écrits pour MyCadet.
 // Les textes sont fictifs ; ils ne reproduisent aucune épreuve d'Air France.
 
 export type QuestionEcoute = { enonce: string; choix: string[]; bonne: number };

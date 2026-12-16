@@ -81,7 +81,7 @@ export default async function PageExercicePsy1({ params }: { params: Promise<{ s
 
       <section className="rounded-xl border border-filet bg-carte p-5 sm:p-6" aria-labelledby="sources">
         <h2 id="sources" className="text-lg">Sources et limites</h2>
-        <p className="mt-2 max-w-prose text-sm leading-6 text-doux">Air France ne publie pas la liste détaillée de ses tests à l&apos;avance. Les formats décrits proviennent du catalogue de préparation Pilotest et, pour les nouveautés, du compte rendu de la session cadets d&apos;octobre 2026. Les conseils sont des méthodes d&apos;entraînement AF Pro. Le programme, l&apos;ordre, les consignes et le barème de la prochaine session peuvent différer; le jour J, les instructions affichées font foi.</p>
+        <p className="mt-2 max-w-prose text-sm leading-6 text-doux">Air France ne publie pas la liste détaillée de ses tests à l&apos;avance. Les formats décrits proviennent du catalogue de préparation Pilotest et, pour les nouveautés, du compte rendu de la session cadets d&apos;octobre 2026. Les conseils sont des méthodes d&apos;entraînement MyCadet. Le programme, l&apos;ordre, les consignes et le barème de la prochaine session peuvent différer; le jour J, les instructions affichées font foi.</p>
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
           <a href={exercice.source} target="_blank" rel="noopener noreferrer" className="text-bleu underline underline-offset-2">Voir la fiche Pilotest ↗</a>
           <a href="https://corporate.airfrance.com/fr/pilote-de-ligne" target="_blank" rel="noopener noreferrer" className="text-bleu underline underline-offset-2">Sélection pilote Air France ↗</a>

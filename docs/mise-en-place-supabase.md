@@ -20,12 +20,12 @@ Menu **Authentication** › **URL Configuration** :
 Menu **Authentication** › **Sign In / Providers** › **Email** : laisse **Confirm email** activé.
 
 E-mails : le service d'envoi gratuit de Supabase n'écrit qu'aux membres du projet, quelques fois par heure, avec ses
-modèles en anglais (non modifiables sans service à soi). Ça suffit pour développer. Avant d'ouvrir AF Pro à d'autres
+modèles en anglais (non modifiables sans service à soi). Ça suffit pour développer. Avant d'ouvrir MyCadet à d'autres
 personnes, il faudra brancher un service d'e-mails (« custom SMTP », Resend par exemple) avec un nom de domaine :
 dépense à décider ensemble. Les modèles en français sont prêts dans `supabase/emails/` (liens valables dans tous les
 navigateurs).
 
-Google (facultatif, gratuit) : se règle dans Google Cloud puis dans **Providers › Google**. Le bouton « Continuer avec Google » n'apparaît dans AF Pro que lorsque c'est activé.
+Google (facultatif, gratuit) : se règle dans Google Cloud puis dans **Providers › Google**. Le bouton « Continuer avec Google » n'apparaît dans MyCadet que lorsque c'est activé.
 Apple : nécessite le programme Apple Developer (99 $/an) ; seulement avec ton accord.
 
 ## 4. Brancher l'appli

@@ -31,7 +31,7 @@ export function SeanceLibre({
     <section className="flex flex-col gap-4 rounded-xl border border-bleu/20 bg-bleu/5 p-4 sm:p-5" aria-labelledby="titre-seance-libre">
       <div>
         <h2 id="titre-seance-libre" className="font-serif text-2xl font-medium">J&apos;ai du temps maintenant</h2>
-        <p className="mt-1 text-sm leading-5 text-doux">Choisis le temps que tu as : AF Pro te propose quoi travailler tout de suite.</p>
+        <p className="mt-1 text-sm leading-5 text-doux">Choisis le temps que tu as : MyCadet te propose quoi travailler tout de suite.</p>
       </div>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end">

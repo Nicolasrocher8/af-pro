@@ -64,7 +64,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
         <div className="flex flex-col gap-1">
           <h2 className="font-serif text-xl font-medium">Ma session PSY0</h2>
           <p className="text-sm text-doux">
-            Choisis la session que tu vises parmi les dates proposées. AF Pro ne permet pas d&apos;ajouter d&apos;autres échéances.
+            Choisis la session que tu vises parmi les dates proposées. MyCadet ne permet pas d&apos;ajouter d&apos;autres échéances.
           </p>
         </div>
         {sessionChoisie ? <p className="text-sm">Session actuelle : <strong>{sessionChoisie.libelle.replace("Session PSY0 visée · ", "")}</strong></p> : null}
@@ -90,29 +90,29 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
       <section className="flex flex-col gap-5 border-t border-filet pt-6" aria-labelledby="a-propos-af-pro">
         <div className="flex flex-col gap-1">
           <p className="text-xs font-semibold tracking-wider text-ocre uppercase">Une équipe de candidats, au service des candidats</p>
-          <h2 id="a-propos-af-pro" className="font-serif text-2xl font-medium">Derrière AF Pro, deux passionnés</h2>
+          <h2 id="a-propos-af-pro" className="font-serif text-2xl font-medium">Derrière MyCadet, deux passionnés</h2>
         </div>
         <p className="max-w-prose text-sm leading-6 text-doux">
-          Nous préparons nous-mêmes les sélections Cadets Air France. AF Pro est née de cette expérience : nous construisons, avec passion, les outils que nous aurions aimé avoir pour nous entraîner et progresser. Notre objectif est d&apos;accompagner chaque candidat avec des ressources concrètes, pensées par des candidats.
+          Nous préparons nous-mêmes les sélections Cadets Air France. MyCadet est née de cette expérience : nous construisons, avec passion, les outils que nous aurions aimé avoir pour nous entraîner et progresser. Notre objectif est d&apos;accompagner chaque candidat avec des ressources concrètes, pensées par des candidats.
         </p>
         <div className="grid gap-4 md:grid-cols-2">
           <article className="flex flex-col gap-4 rounded-lg border border-filet bg-carte p-4 sm:flex-row sm:items-start">
             <Image
               src="/nicolas-rocher.jpg"
-              alt="Portrait de Nicolas Rocher, Founder d’AF Pro"
+              alt="Portrait de Nicolas Rocher, Founder de MyCadet"
               width={1400}
               height={1867}
               className="size-24 shrink-0 rounded-full object-cover object-[50%_25%]"
             />
             <div className="flex flex-col gap-2">
               <div><h3 className="font-serif text-lg font-medium">Nicolas Rocher</h3><p className="text-xs font-semibold tracking-wide text-ocre uppercase">Founder</p></div>
-              <p className="text-sm leading-6 text-doux">Nicolas a {ageNicolas} ans et est né le 30 avril 2008. Étudiant en Bachelor systèmes aéronautiques et spatiaux à l&apos;ESME Bordeaux, il prépare les sélections Cadets Air France. Candidat lui-même, il a lancé AF Pro pour aider d&apos;autres aspirants pilotes à s&apos;entraîner et à suivre leurs progrès.</p>
+              <p className="text-sm leading-6 text-doux">Nicolas a {ageNicolas} ans et est né le 30 avril 2008. Étudiant en Bachelor systèmes aéronautiques et spatiaux à l&apos;ESME Bordeaux, il prépare les sélections Cadets Air France. Candidat lui-même, il a lancé MyCadet pour aider d&apos;autres aspirants pilotes à s&apos;entraîner et à suivre leurs progrès.</p>
             </div>
           </article>
           <article className="flex flex-col gap-4 rounded-lg border border-filet bg-carte p-4 sm:flex-row sm:items-start">
             <Image
               src="/raphael-gobert.jpg"
-              alt="Portrait de Raphaël Gobert, Co-founder d’AF Pro"
+              alt="Portrait de Raphaël Gobert, Co-founder de MyCadet"
               width={1146}
               height={1373}
               className="size-24 shrink-0 rounded-full object-cover object-[50%_25%]"

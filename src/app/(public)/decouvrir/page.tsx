@@ -15,21 +15,21 @@ import { ESSAI_JOURS, formaterPrix, prixAffiches } from "@/lib/stripe/serveur";
 export const metadata: Metadata = {
   title: "Préparer les sélections Cadets avec méthode",
   description:
-    "AF Pro analyse tes résultats Pilotest, te donne tes priorités de la semaine et des cours sourcés.",
+    "MyCadet analyse tes résultats Pilotest, te donne tes priorités de la semaine et des cours sourcés.",
 };
 
 const GARANTIES = [
-  ["Ton mot de passe Pilotest", "AF Pro ne te le demande jamais. Tu importes toi-même ton fichier."],
+  ["Ton mot de passe Pilotest", "MyCadet ne te le demande jamais. Tu importes toi-même ton fichier."],
   ["Des sources affichées", "Chaque fiche dit d'où vient l'information, de N1 à N4."],
   ["Tes données dans l'UE", "Elles sont hébergées en Europe. Le paiement passe par Stripe."],
   ["Sans engagement", "Le suivi reste gratuit. Premium se résilie en quelques clics."],
-  ["Appli indépendante", "AF Pro n'est pas lié à Air France ni à Pilotest."],
+  ["Appli indépendante", "MyCadet n'est pas lié à Air France ni à Pilotest."],
 ] as const;
 
 const FAQ = [
-  ["AF Pro propose-t-il des tests psychotechniques ?", "Non. Pour t'entraîner, utilise Pilotest ou les outils de ton choix ; AF Pro t'aide à comprendre tes résultats et à organiser ta préparation."],
+  ["MyCadet propose-t-il des tests psychotechniques ?", "Non. Pour t'entraîner, utilise Pilotest ou les outils de ton choix ; MyCadet t'aide à comprendre tes résultats et à organiser ta préparation."],
   ["Les indices de préparation prédisent-ils ma réussite ?", "Non. Les indices PSY0 et PSY1 résument tes Stanines par étape. L'indice PSY2 combine ton niveau d'anglais estimé et ton temps actif sur les fiches PSY2. Ce sont des repères d'entraînement, pas des probabilités de réussite."],
-  ["Faut-il télécharger AF Pro sur l'App Store ?", "Non. AF Pro s'installe directement depuis ton navigateur, en quelques secondes, et s'ouvre ensuite comme une appli depuis ton écran d'accueil."],
+  ["Faut-il télécharger MyCadet sur l'App Store ?", "Non. MyCadet s'installe directement depuis ton navigateur, en quelques secondes, et s'ouvre ensuite comme une appli depuis ton écran d'accueil."],
   ["Puis-je résilier quand je veux ?", "Oui, depuis ton profil, en quelques clics. Premium reste ouvert jusqu'à la fin de la période payée."],
 ] as const;
 
@@ -65,7 +65,7 @@ export default async function Decouvrir() {
             Prépare les sélections Cadets <span className="text-jaune">avec méthode.</span>
           </h1>
           <p {...entree(260)} className="entree-hero max-w-xl text-lg leading-8 text-white/80">
-            Importe tes résultats Pilotest : AF Pro te dit quoi travailler. Des cours, de l&apos;anglais et de la culture
+            Importe tes résultats Pilotest : MyCadet te dit quoi travailler. Des cours, de l&apos;anglais et de la culture
             aéro, avec leurs sources.
           </p>
           <div {...entree(380)} className="entree-hero flex flex-wrap gap-3">
@@ -99,14 +99,14 @@ export default async function Decouvrir() {
       <Section
         id="installer"
         surTitre="Installation · 30 secondes"
-        titre="Installe AF Pro sur ton écran d'accueil"
+        titre="Installe MyCadet sur ton écran d'accueil"
         sousTitre="Pas besoin de l'App Store. Regarde la vidéo."
       >
         <TutoInstallation />
       </Section>
 
       {/* Fonctions */}
-      <Section surTitre="En bref" titre="Ce que tu peux faire avec AF Pro" sousTitre="Touche une carte pour en savoir plus.">
+      <Section surTitre="En bref" titre="Ce que tu peux faire avec MyCadet" sousTitre="Touche une carte pour en savoir plus.">
         <Fonctions />
       </Section>
 
@@ -179,7 +179,7 @@ export default async function Decouvrir() {
         <span aria-hidden className="pointer-events-none absolute -z-10 -top-16 -right-16 size-56 rounded-full bg-bleu/40 blur-2xl" />
         <span aria-hidden className="pointer-events-none absolute -z-10 -bottom-20 left-1/3 size-48 rounded-full bg-jaune/20 blur-2xl" />
         <h2 className="font-serif text-3xl font-medium leading-tight sm:text-4xl">Ta préparation commence aujourd&apos;hui.</h2>
-        <p className="max-w-xl text-base leading-7 opacity-80">Crée ton compte en une minute, puis ajoute AF Pro à ton écran d&apos;accueil.</p>
+        <p className="max-w-xl text-base leading-7 opacity-80">Crée ton compte en une minute, puis ajoute MyCadet à ton écran d&apos;accueil.</p>
         <div className="flex flex-wrap gap-3">
           <Link href="/inscription" className="rounded-full bg-sur-encre px-6 py-3 text-base font-semibold text-encre">
             Créer un compte gratuit

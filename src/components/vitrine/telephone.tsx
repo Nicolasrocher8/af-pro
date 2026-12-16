@@ -41,7 +41,7 @@ export function CarnetExemple() {
     <div className="flex h-full flex-col gap-2.5 px-3.5 pt-9 pb-3 text-encre">
       <div className="flex items-center gap-1.5">
         <Logo taille={16} />
-        <span className="font-serif text-[13px] font-medium">AF Pro</span>
+        <span className="font-serif text-[13px] font-medium">MyCadet</span>
       </div>
       <p className="font-serif text-[22px] leading-tight font-medium">Salut Léa</p>
       <div className="flex flex-col gap-1 rounded-lg border border-filet bg-carte p-2.5">

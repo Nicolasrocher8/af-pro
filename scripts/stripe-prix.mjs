@@ -1,4 +1,4 @@
-// Crée chez Stripe (mode test seulement) le produit « AF Pro Premium » et ses deux prix.
+// Crée chez Stripe (mode test seulement) le produit « MyCadet Premium » et ses deux prix.
 // Usage : npm run stripe:prix   (lit STRIPE_SECRET_KEY dans .env.local ; la clé n'est jamais affichée)
 // Peut être relancé : ce qui existe déjà n'est pas recréé.
 import Stripe from "stripe";
@@ -19,7 +19,7 @@ const existants = await stripe.prices.list({ lookup_keys: OFFRES.map((o) => o.cl
 let produit = existants.data[0]?.product;
 if (!produit) {
   const trouves = await stripe.products.search({ query: "metadata['af_pro']:'premium'" });
-  produit = trouves.data[0]?.id ?? (await stripe.products.create({ name: "AF Pro Premium", metadata: { af_pro: "premium" } })).id;
+  produit = trouves.data[0]?.id ?? (await stripe.products.create({ name: "MyCadet Premium", metadata: { af_pro: "premium" } })).id;
 }
 for (const o of OFFRES) {
   if (existants.data.some((p) => p.lookup_key === o.cle)) {

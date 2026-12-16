@@ -20,7 +20,7 @@ export default function Confidentialite() {
           <li>les erreurs que tu signales sur une fiche de cours (le message que tu écris) ;</li>
           <li>tes réponses aux quiz de culture aéronautique ;</li>
           <li>tes résultats au test de niveau d&apos;anglais, ton objectif et tes révisions de vocabulaire (ce que tu dis ou écris dans l&apos;expression orale n&apos;est ni enregistré ni envoyé) ;</li>
-          <li>l&apos;état de ton abonnement Premium (offre, statut, dates) et ton identifiant client chez Stripe ; ta carte bancaire reste chez Stripe, AF Pro ne la voit jamais ;</li>
+          <li>l&apos;état de ton abonnement Premium (offre, statut, dates) et ton identifiant client chez Stripe ; ta carte bancaire reste chez Stripe, MyCadet ne la voit jamais ;</li>
           <li>un journal des opérations sensibles (imports, suppression de compte), lisible par l&apos;administrateur seul.</li>
         </ul>
         <p>
@@ -35,7 +35,7 @@ export default function Confidentialite() {
           Si tu t&apos;abonnes, le paiement est traité par Stripe, qui reçoit ton adresse e-mail et les données de paiement
           que tu saisis sur sa page. La suppression de ton compte arrête d&apos;abord ton abonnement chez Stripe.
         </p>
-        <p>AF Pro ne demande jamais ton mot de passe Pilotest et n&apos;accède jamais à ton compte Pilotest.</p>
+        <p>MyCadet ne demande jamais ton mot de passe Pilotest et n&apos;accède jamais à ton compte Pilotest.</p>
       </div>
     </section>
   );

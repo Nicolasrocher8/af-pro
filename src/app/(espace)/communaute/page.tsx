@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUtilisateur } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Communauté · AF Pro" };
+export const metadata: Metadata = { title: "Communauté · MyCadet" };
 
 type ProfilPublic = {
   pseudo: string;
@@ -53,7 +53,7 @@ export default async function Communaute({ searchParams }: { searchParams: Promi
     <>
       <header className="flex flex-col gap-2">
         <p className="text-xs font-bold tracking-wider text-ocre uppercase">Entraîne-toi à plusieurs</p>
-        <h1 className="font-serif text-3xl font-medium sm:text-4xl">Communauté AF Pro</h1>
+        <h1 className="font-serif text-3xl font-medium sm:text-4xl">Communauté MyCadet</h1>
         <p className="max-w-2xl text-sm leading-6 text-doux">Découvre les profils publics et compare les indices de préparation partagés. Le classement porte uniquement sur les membres ayant choisi un profil public et renseigné un pseudo.</p>
       </header>
 

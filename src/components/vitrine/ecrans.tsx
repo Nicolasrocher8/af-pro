@@ -79,7 +79,7 @@ export function EcranIphone({ etape, adresse }: { etape: number; adresse: string
         <div className="mx-3 mt-2 flex items-center gap-2 rounded-lg bg-papier p-2">
           <IconeAFPro taille={30} />
           <span className="flex flex-col text-[10px]">
-            <span className="font-semibold">AF Pro</span>
+            <span className="font-semibold">MyCadet</span>
             <span className="text-doux">{adresse}</span>
           </span>
         </div>
@@ -131,7 +131,7 @@ export function EcranAndroid({ etape, adresse }: { etape: number; adresse: strin
           <span className="text-[11px] font-semibold">Installer l&apos;application</span>
           <div className="flex items-center gap-2">
             <IconeAFPro taille={28} />
-            <span className="text-[10px]">AF Pro</span>
+            <span className="text-[10px]">MyCadet</span>
           </div>
           <div className="flex justify-end gap-3 text-[10px] font-semibold text-vert">
             <span>Annuler</span>

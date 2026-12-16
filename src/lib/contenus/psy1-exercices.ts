@@ -4,7 +4,7 @@ export type ExercicePsy1 = ExercicePsy0 & { actualite?: string };
 
 const retours2026 = "https://www.pilotest.com/fr/blog/psy1-cadets-air-france-octobre-2026";
 
-/** Fiches de méthode AF Pro basées sur le catalogue Pilotest et le débriefing d'octobre 2026. */
+/** Fiches de méthode MyCadet basées sur le catalogue Pilotest et le débriefing d'octobre 2026. */
 export const EXERCICES_PSY1: ExercicePsy1[] = [
   {
     slug: "psychomoteur-enac", titre: "Psychomoteur ENAC", famille: "Coordination · attention partagée", resume: "Gérer plusieurs tâches en parallèle et vérifier que chaque commande a bien été prise en compte.",

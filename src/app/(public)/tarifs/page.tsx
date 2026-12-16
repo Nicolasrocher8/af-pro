@@ -77,10 +77,10 @@ export default async function Tarifs() {
       <section className="flex flex-col gap-2 text-sm leading-6 text-doux">
         <p>
           Essai gratuit de {ESSAI_JOURS} jours pour un premier abonnement. Le paiement se fait sur la page sécurisée de
-          Stripe : AF Pro ne voit ni ne garde ta carte.
+          Stripe : MyCadet ne voit ni ne garde ta carte.
         </p>
         <p>
-          AF Pro n&apos;augmente pas tes chances par lui-même : il t&apos;aide à organiser ta préparation. Les indices PSY0,
+          MyCadet n&apos;augmente pas tes chances par lui-même : il t&apos;aide à organiser ta préparation. Les indices PSY0,
           PSY1 et PSY2 sont des repères d&apos;entraînement, pas des probabilités de réussite.
         </p>
       </section>

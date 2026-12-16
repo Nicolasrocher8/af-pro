@@ -24,7 +24,7 @@ function TypeVisuel({ type }: { type: string }) {
   return <g><rect x="24" y="50" width="72" height="63" rx="18" fill="#fff" stroke="#e3dccb" /><text x="60" y="87" textAnchor="middle" fill="#1d1d32" fontSize="13" fontWeight="700">{type === "pair" ? "58" : "A B"}</text><path d="M103 81h36m0 0-9-9m9 9-9 9" stroke="#303cda" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" /><rect x="148" y="50" width="72" height="63" rx="18" fill="#ffe16a" /><text x="184" y="87" textAnchor="middle" fill="#1d1d32" fontSize="13" fontWeight="700">{type === "pair" ? "8" : "?"}</text><path d="M226 81h34m0 0-9-9m9 9-9 9" stroke="#303cda" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" /><circle cx="282" cy="81" r="18" fill="#a7e7f6" /></g>;
 }
 
-/** Schémas d'apprentissage faits pour AF Pro; ils ne reprennent aucune capture de test. */
+/** Schémas d'apprentissage faits pour MyCadet; ils ne reprennent aucune capture de test. */
 export function SchemaPsy0({ exercice }: { exercice: ExercicePsy0 }) {
   const type = exercice.slug.includes("grilles") || exercice.slug.includes("matrice-changeante") || exercice.slug.includes("raven") || exercice.slug.includes("efg") ? "grilles" : exercice.slug.includes("memory") || exercice.slug.includes("memoire") || exercice.slug.includes("suite-inversee") ? "memory" : exercice.slug === "airways" ? "airways" : ["billes", "cubes-2d-3d", "formes-glissees-ii", "objets-3d", "patrons-de-cubes-psy1", "piece-3d-rotations", "angles-a-saisir"].includes(exercice.slug) ? "spatial" : exercice.slug.includes("psychomoteur") ? "moteur" : exercice.slug.includes("formes-et-couleurs") ? "formes" : exercice.slug.includes("boites") || exercice.slug.includes("lecture-de-textes") ? "mots" : exercice.slug.includes("pair") ? "pair" : "flow";
   const config = BLOCS[type] ?? BLOCS.flow;
@@ -37,7 +37,7 @@ export function SchemaPsy0({ exercice }: { exercice: ExercicePsy0 }) {
       <ol className="mt-3 grid grid-cols-3 gap-2">
         {config.etapes.map((etape, i) => <li key={etape} className="rounded-lg px-2 py-2 text-center text-xs font-bold sm:text-sm" style={{ backgroundColor: config.couleurs[i] }}>{String(i + 1).padStart(2, "0")} · {etape}</li>)}
       </ol>
-      <p className="mt-3 text-xs leading-5 text-doux">Illustration pédagogique créée pour AF Pro. Elle montre une démarche, pas une question d&apos;examen.</p>
+      <p className="mt-3 text-xs leading-5 text-doux">Illustration pédagogique créée pour MyCadet. Elle montre une démarche, pas une question d&apos;examen.</p>
     </figure>
   );
 }

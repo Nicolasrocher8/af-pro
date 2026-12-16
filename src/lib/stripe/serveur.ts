@@ -52,7 +52,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /**
  * Relit l'abonnement chez Stripe (jamais le contenu d'un événement, qui peut arriver dans le désordre)
- * et enregistre son état dans AF Pro.
+ * et enregistre son état dans MyCadet.
  */
 export async function synchroniserAbonnement(abonnementId: string) {
   const sub = await stripe().subscriptions.retrieve(abonnementId);

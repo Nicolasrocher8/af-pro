@@ -10,7 +10,7 @@ self.addEventListener("push", (event) => {
 
   const target = typeof payload.url === "string" && payload.url.startsWith("/") ? payload.url : "/resultats";
   const tag = payload.tag === "af-pro-recap-hebdo" ? payload.tag : "af-pro-rappel-entrainement";
-  event.waitUntil(self.registration.showNotification(payload.title || "AF Pro", {
+  event.waitUntil(self.registration.showNotification(payload.title || "MyCadet", {
     body: payload.body || "Une petite séance Pilotest t’attend.",
     icon: "/icones/af-pro-light-v3-180.png",
     badge: "/icones/af-pro-light-v3-64.png",

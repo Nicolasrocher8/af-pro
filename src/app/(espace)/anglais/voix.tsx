@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 
 const disponible = () => typeof window !== "undefined" && "speechSynthesis" in window;
 
-/** Lit un texte avec la voix anglaise de l'appareil (gratuite, rien n'est envoyé à AF Pro). */
+/** Lit un texte avec la voix anglaise de l'appareil (gratuite, rien n'est envoyé à MyCadet). */
 export function parler(texte: string, vitesse = 0.95) {
   if (!disponible()) return;
   window.speechSynthesis.cancel();

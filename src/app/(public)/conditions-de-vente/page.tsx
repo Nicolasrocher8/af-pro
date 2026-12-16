@@ -13,7 +13,7 @@ export default function ConditionsDeVente() {
       <div className="flex max-w-prose flex-col gap-4 text-base leading-7">
         <h2 className="font-serif text-xl font-medium">1. Ce qui est vendu</h2>
         <p>
-          Un abonnement à AF Pro Premium, mensuel ou annuel, qui ouvre les contenus marqués Premium. Le détail et les prix
+          Un abonnement à MyCadet Premium, mensuel ou annuel, qui ouvre les contenus marqués Premium. Le détail et les prix
           sont sur la page{" "}
           <Link href="/tarifs" className="text-vert underline underline-offset-2">
             Tarifs
@@ -28,7 +28,7 @@ export default function ConditionsDeVente() {
         </p>
         <h2 className="font-serif text-xl font-medium">3. Paiement et renouvellement</h2>
         <p>
-          Le paiement est traité par Stripe ; AF Pro ne voit ni ne conserve tes données bancaires. L&apos;abonnement se
+          Le paiement est traité par Stripe ; MyCadet ne voit ni ne conserve tes données bancaires. L&apos;abonnement se
           renouvelle automatiquement à chaque période (mois ou année) jusqu&apos;à sa résiliation.
         </p>
         <h2 className="font-serif text-xl font-medium">4. Résiliation</h2>
@@ -44,8 +44,8 @@ export default function ConditionsDeVente() {
         </p>
         <h2 className="font-serif text-xl font-medium">6. Ce que Premium ne promet pas</h2>
         <p>
-          AF Pro est une aide à la préparation. Il ne garantit aucun résultat aux sélections. Les indices PSY0, PSY1 et
-          PSY2 sont des repères d&apos;entraînement, pas des probabilités de réussite. AF Pro ne fournit aucun test
+          MyCadet est une aide à la préparation. Il ne garantit aucun résultat aux sélections. Les indices PSY0, PSY1 et
+          PSY2 sont des repères d&apos;entraînement, pas des probabilités de réussite. MyCadet ne fournit aucun test
           psychotechnique ou psychomoteur.
         </p>
         <h2 className="font-serif text-xl font-medium">7. Réclamations et médiation</h2>

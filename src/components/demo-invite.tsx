@@ -58,18 +58,18 @@ export function DemoInvite() {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-6xl">
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-8 border-r border-filet px-5 py-8 md:flex">
-        <div className="flex items-center gap-2.5 px-2"><Logo taille={28} /><span className="font-serif text-xl font-medium">AF Pro</span></div>
+        <div className="flex items-center gap-2.5 px-2"><Logo taille={28} /><span className="font-serif text-xl font-medium">MyCadet</span></div>
         <Navigation onglet={onglet} choisir={setOnglet} verticale />
         <div className="mt-auto flex flex-col gap-3 px-2 text-xs leading-5 text-doux"><span className="rounded-full bg-surligneur px-3 py-1 text-center font-semibold text-vert">MODE INVITÉ · EXEMPLE</span><p>Les actions de démonstration sont temporaires et ne touchent aucun vrai compte.</p></div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-10 flex min-h-14 items-center justify-between gap-3 border-b border-filet bg-fond/95 px-4 backdrop-blur md:hidden">
-          <div className="flex items-center gap-2"><Logo taille={24} /><span className="font-serif text-lg font-medium">AF Pro</span></div>
+          <div className="flex items-center gap-2"><Logo taille={24} /><span className="font-serif text-lg font-medium">MyCadet</span></div>
           <span className="rounded-full bg-surligneur px-3 py-1 text-[11px] font-semibold text-vert">MODE INVITÉ</span>
         </header>
         <main className="flex flex-1 flex-col gap-6 px-4 pt-5 pb-28 sm:px-7 md:gap-8 md:px-12 md:py-10">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-xs leading-5 text-doux">Tu explores AF Pro avec un compte fictif. Tes essais restent dans cette page.</p>
+            <p className="text-xs leading-5 text-doux">Tu explores MyCadet avec un compte fictif. Tes essais restent dans cette page.</p>
             <Link href="/inscription" className="min-h-10 shrink-0 rounded-full bg-bleu px-4 py-2.5 text-center text-xs font-bold text-white hover:brightness-95 sm:px-5 sm:text-sm">Créer mon compte</Link>
           </div>
           {onglet === "Carnet" ? <Carnet allerA={setOnglet} faites={faites} basculer={basculerSeance} /> : null}

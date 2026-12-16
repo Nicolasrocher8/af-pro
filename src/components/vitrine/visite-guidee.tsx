@@ -24,13 +24,13 @@ const ETAPES: { nom: string; titre: string; texte: string; Ecran: Ecran }[] = [
   {
     nom: "Résultats",
     titre: "Tes résultats Pilotest, en clair",
-    texte: "Tu importes le fichier exporté depuis Pilotest. AF Pro range tout et te montre ta progression.",
+    texte: "Tu importes le fichier exporté depuis Pilotest. MyCadet range tout et te montre ta progression.",
     Ecran: EcranResultats,
   },
   {
     nom: "Programme",
     titre: "Ta semaine, à ton rythme",
-    texte: "Tu choisis tes jours. AF Pro place des séances courtes et compte les jours jusqu'à tes dates.",
+    texte: "Tu choisis tes jours. MyCadet place des séances courtes et compte les jours jusqu'à tes dates.",
     Ecran: EcranProgramme,
   },
   {
@@ -238,7 +238,7 @@ function EnTeteEcran({ titre }: { titre: string }) {
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center gap-1.5">
         <Logo taille={16} />
-        <span className="text-[13px] font-semibold">AF Pro</span>
+        <span className="text-[13px] font-semibold">MyCadet</span>
       </div>
       <p className="text-[22px] leading-tight font-extrabold tracking-tight">{titre}</p>
     </div>
@@ -289,7 +289,7 @@ function EcranAccueil({ t }: { t: number }) {
       <Defile y={t >= 3500 ? 150 : 0}>
         <div className="flex items-center gap-1.5">
           <Logo taille={16} />
-          <span className="text-[13px] font-semibold">AF Pro</span>
+          <span className="text-[13px] font-semibold">MyCadet</span>
         </div>
         <p className="text-[22px] leading-tight font-extrabold tracking-tight">Salut Léa</p>
         <div className={`${CARTE} flex flex-col gap-1.5 ${lancee ? "border-encre bg-encre text-sur-encre" : ""} ${appuiSeance ? "scale-[0.97]" : ""}`}>

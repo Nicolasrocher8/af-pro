@@ -7,14 +7,14 @@ export const maxDuration = 60;
 
 const MESSAGES = [
   "Petit rappel : quelques minutes de Pilotest aujourd’hui, et tu relances la machine.",
-  "Ça fait quelques jours sans entraînement. Tes résultats t’attendent dans AF Pro.",
+  "Ça fait quelques jours sans entraînement. Tes résultats t’attendent dans MyCadet.",
   "Une petite séance aujourd’hui ? Même courte, elle compte.",
   "Envie de retrouver ton rythme ? Jette un œil à tes derniers résultats.",
   "Ton prochain progrès commence peut-être par un test de quelques minutes.",
   "Pas besoin d’y passer longtemps : une séance rapide pour reprendre ?",
   "Tes scores sont toujours là. Prêt à voir où tu en es ?",
   "Un petit entraînement aujourd’hui peut remettre ta routine en route.",
-  "Ça te dit une courte séance Pilotest ? AF Pro garde ta progression au chaud.",
+  "Ça te dit une courte séance Pilotest ? MyCadet garde ta progression au chaud.",
   "Trois jours ont filé. Une séance courte et tu repars du bon pied.",
   "Quand tu as un moment, viens revoir tes résultats et choisir ta prochaine séance.",
   "Quelques minutes de pratique aujourd’hui, c’est déjà une belle reprise.",
@@ -63,7 +63,7 @@ export async function GET(request: Request) {
         try {
           await sendNotification(
             { endpoint: rappel.endpoint, keys: { p256dh: rappel.p256dh, auth: rappel.auth } },
-            JSON.stringify({ title: "AF Pro", body: MESSAGES[index], url: "/resultats" }),
+            JSON.stringify({ title: "MyCadet", body: MESSAGES[index], url: "/resultats" }),
             { TTL: 3600, urgency: "normal" },
           );
           const { error: updateError } = await admin.from("notifications_push").update({

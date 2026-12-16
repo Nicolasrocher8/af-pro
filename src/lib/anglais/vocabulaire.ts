@@ -1,5 +1,5 @@
 // Vocabulaire aéronautique en révisions espacées (système de Leitner, 6 boîtes).
-// Liste écrite pour AF Pro ; les traductions sont celles d'usage courant en français.
+// Liste écrite pour MyCadet ; les traductions sont celles d'usage courant en français.
 
 export type Carte = { id: string; theme: string; en: string; fr: string; exemple: string };
 

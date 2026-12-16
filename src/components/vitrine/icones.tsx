@@ -1,4 +1,4 @@
-// Pictogrammes au trait, dessinés pour AF Pro.
+// Pictogrammes au trait, dessinés pour MyCadet.
 const base = { width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 
 export const IconeImport = () => (

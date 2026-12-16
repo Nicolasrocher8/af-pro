@@ -15,7 +15,7 @@ export type ExercicePsy0 = {
 
 const sourceSelection = "https://www.pilotest.com/fr/selections/preparez-la-preselection-pilotes-cadets-air-france";
 
-/** Contenus d'entraînement AF Pro : le catalogue Pilotest varie selon les sessions. */
+/** Contenus d'entraînement MyCadet : le catalogue Pilotest varie selon les sessions. */
 export const EXERCICES_PSY0: ExercicePsy0[] = [
   {
     slug: "dominos", titre: "Dominos", famille: "Logique · numérique", resume: "Comparer des dominos et tester des règles simples sans s'enfermer dans une hypothèse.",
@@ -129,7 +129,7 @@ export const EXERCICES_PSY0: ExercicePsy0[] = [
   },
   {
     slug: "psychomoteur-psy0", titre: "Psychomoteur PSY0", famille: "Coordination · précision", resume: "Comprendre les commandes, installer une posture stable et corriger sans gestes brusques.",
-    objectif: "La présélection PSY0 comprend, selon les informations de préparation, un exercice psychomoteur. AF Pro ne suppose pas la mécanique exacte : découvre d'abord ce que la version proposée demande, puis entraîne la coordination visuelle et motrice pertinente.",
+    objectif: "La présélection PSY0 comprend, selon les informations de préparation, un exercice psychomoteur. MyCadet ne suppose pas la mécanique exacte : découvre d'abord ce que la version proposée demande, puis entraîne la coordination visuelle et motrice pertinente.",
     format: "Air France annonce officiellement des tests psychotechniques et psychomoteurs pour la PSY1; sa page PSY0 publique mentionne logique, raisonnement, culture aéronautique et anglais. Le détail du psychomoteur PSY0 n'est pas précisé par Air France. Suis en priorité les consignes officielles de la session.",
     methode: ["Pendant une première tentative, apprends les commandes et les objectifs sans chercher un score cible.", "Adopte une position confortable : écran bien placé, épaules relâchées, main posée et commandes accessibles.", "Fais des corrections petites et progressives; regarde la trajectoire ou l'indicateur, puis ajuste.", "Si plusieurs flux sont présents, identifie ce qui est prioritaire selon les consignes et reviens régulièrement vérifier les autres."],
     pieges: ["Surcorriger après un écart et déclencher des oscillations.", "Se crisper sur la souris ou le clavier.", "Tenter d'apprendre une configuration de commandes supposée sans vérifier celle de l'exercice."],

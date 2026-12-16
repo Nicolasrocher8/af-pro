@@ -3,7 +3,7 @@
 import { useState, type PointerEvent, type ReactNode } from "react";
 
 /*
- * « Ce que tu peux faire avec AF Pro » : six tuiles courtes, chacune avec une petite animation qui montre l'idée.
+ * « Ce que tu peux faire avec MyCadet » : six tuiles courtes, chacune avec une petite animation qui montre l'idée.
  * La tuile penche vers le pointeur ; un toucher ouvre une phrase de plus.
  */
 
@@ -11,7 +11,7 @@ const FONCTIONS: { titre: string; texte: string; plus: string; anim: ReactNode }
   {
     titre: "Importer tes résultats",
     texte: "Ton fichier Pilotest devient un tableau clair.",
-    plus: "Tu exportes ton historique depuis Pilotest, tu le déposes dans AF Pro. Ton mot de passe Pilotest ne nous est jamais demandé.",
+    plus: "Tu exportes ton historique depuis Pilotest, tu le déposes dans MyCadet. Ton mot de passe Pilotest ne nous est jamais demandé.",
     anim: <AnimImport />,
   },
   {

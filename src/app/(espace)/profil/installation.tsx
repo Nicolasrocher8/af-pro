@@ -40,7 +40,7 @@ export function InvitationInstallation() {
 
   return (
     <Link href="/installer" className="flex flex-col gap-1 rounded-lg border border-filet bg-carte p-4 hover:border-encre">
-      <span className="font-serif text-lg font-medium">Installer AF Pro sur ton écran d&apos;accueil</span>
+      <span className="font-serif text-lg font-medium">Installer MyCadet sur ton écran d&apos;accueil</span>
       <span className="text-sm text-doux">Le tutoriel pas à pas, pour iPhone, Android et ordinateur</span>
     </Link>
   );

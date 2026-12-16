@@ -48,7 +48,7 @@ export default async function AdminPremium() {
         <h1 className="font-serif text-3xl font-medium sm:text-4xl">Premium</h1>
         <p className="max-w-prose text-base leading-7">
           Offre Premium à un testeur jusqu&apos;à une date (un an au plus). Les abonnements payants, eux, sont gérés par
-          Stripe : AF Pro n&apos;en garde que l&apos;état.
+          Stripe : MyCadet n&apos;en garde que l&apos;état.
         </p>
       </header>
       <FormulaireOffre dansUnMois={dansUnMois} />

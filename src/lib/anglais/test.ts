@@ -1,4 +1,4 @@
-// Test de niveau d'AF Pro : 24 questions de grammaire et de vocabulaire, écrites pour AF Pro.
+// Test de niveau de MyCadet : 24 questions de grammaire et de vocabulaire, écrites pour MyCadet.
 // Ce n'est pas l'épreuve d'Air France (dont le contenu n'est pas publié) ni une certification :
 // le niveau obtenu est une estimation (N4). Il ne mesure ni l'écoute ni l'expression orale.
 

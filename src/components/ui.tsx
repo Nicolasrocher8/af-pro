@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 
-/** Pictogramme AF Pro. */
+/** Pictogramme MyCadet. */
 export function Logo({ taille = 28, titre, className = "" }: { taille?: number; titre?: string; className?: string }) {
   const commun = { width: taille, height: taille, "aria-hidden": titre ? undefined : true } as const;
   return (

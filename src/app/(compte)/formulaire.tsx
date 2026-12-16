@@ -76,7 +76,7 @@ export function Formulaire({ action, bouton, champs, inscription, actionGoogle }
       {inscription ? (
         <fieldset className="flex flex-col gap-2">
           <legend className="text-sm font-semibold">Quel est ton avion de ligne préféré ?</legend>
-          <p className="text-xs leading-5 text-doux">C’est un choix personnel, privé, sans effet sur AF Pro.</p>
+          <p className="text-xs leading-5 text-doux">C’est un choix personnel, privé, sans effet sur MyCadet.</p>
           <SelectAvionPrefere value={etat.avionPrefere} />
         </fieldset>
       ) : null}

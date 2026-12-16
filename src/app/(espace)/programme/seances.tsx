@@ -53,7 +53,7 @@ function ajouterAuCalendrier(semaine: string, seances: Seance[]) {
     const description = [
       `${s.minutes} minutes d’entraînement sur Pilotest.`,
       ...s.epreuves.map((epreuve) => `${epreuve.nom} — ${epreuve.pourquoi}`),
-      "Séance proposée par AF Pro.",
+      "Séance proposée par MyCadet.",
     ].join("\n");
     return [
       "BEGIN:VEVENT",
@@ -72,7 +72,7 @@ function ajouterAuCalendrier(semaine: string, seances: Seance[]) {
   const contenu = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//AF Pro//Programme Pilotest//FR",
+    "PRODID:-//MyCadet//Programme Pilotest//FR",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     ...evenements,

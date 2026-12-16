@@ -27,7 +27,7 @@ function detecter(): string {
 export type Etape = { titre: string; texte: ReactNode };
 
 export const etapesIphone = (adresse: string): Etape[] => [
-  { titre: "Ouvre AF Pro dans Safari", texte: <>Va sur <strong>{adresse}</strong> avec Safari, le navigateur de l&apos;iPhone (l&apos;icône de boussole bleue).</> },
+  { titre: "Ouvre MyCadet dans Safari", texte: <>Va sur <strong>{adresse}</strong> avec Safari, le navigateur de l&apos;iPhone (l&apos;icône de boussole bleue).</> },
   {
     titre: "Touche le bouton Partager",
     texte: (
@@ -40,20 +40,20 @@ export const etapesIphone = (adresse: string): Etape[] => [
   { titre: "Choisis « Sur l'écran d'accueil »", texte: "Fais défiler la liste vers le bas si tu ne le vois pas tout de suite." },
   {
     titre: "Touche « Ajouter »",
-    texte: "En haut à droite. Garde le nom « AF Pro ». Si une option pour l'ouvrir comme une app web apparaît, laisse-la activée.",
+    texte: "En haut à droite. Garde le nom « MyCadet ». Si une option pour l'ouvrir comme une app web apparaît, laisse-la activée.",
   },
-  { titre: "C'est installé", texte: "Ouvre AF Pro depuis sa nouvelle icône : l'appli s'affiche en plein écran, sans barre d'adresse." },
+  { titre: "C'est installé", texte: "Ouvre MyCadet depuis sa nouvelle icône : l'appli s'affiche en plein écran, sans barre d'adresse." },
 ];
 
 export const etapesAndroid = (adresse: string): Etape[] => [
-  { titre: "Ouvre AF Pro dans Chrome", texte: <>Va sur <strong>{adresse}</strong> avec Google Chrome.</> },
+  { titre: "Ouvre MyCadet dans Chrome", texte: <>Va sur <strong>{adresse}</strong> avec Google Chrome.</> },
   { titre: "Touche le menu ⋮", texte: "Les trois points, en haut à droite de l'écran." },
   {
     titre: "Choisis « Ajouter à l'écran d'accueil »",
     texte: "Selon ta version de Chrome, l'option peut s'appeler « Installer l'application ».",
   },
   { titre: "Confirme avec « Installer »", texte: "Ou « Ajouter », selon ton téléphone." },
-  { titre: "C'est installé", texte: "L'icône AF Pro est sur ton écran d'accueil et dans la liste de tes applis." },
+  { titre: "C'est installé", texte: "L'icône MyCadet est sur ton écran d'accueil et dans la liste de tes applis." },
 ];
 
 function Etapes({ etapes, ecran }: { etapes: Etape[]; ecran: (n: number) => ReactNode }) {
@@ -115,10 +115,10 @@ const PROBLEMES = [
     "Je ne trouve pas l'option pour l'ajouter",
     "Tu as peut-être ouvert le lien depuis Instagram, TikTok, Messenger ou une autre appli. Touche ⋯ ou le bouton de partage, puis « Ouvrir dans Safari » (ou « Ouvrir dans le navigateur »), et recommence.",
   ],
-  ["Faut-il passer par l'App Store ?", "Non. AF Pro s'installe depuis le navigateur, ne prend presque pas de place et se met à jour toute seule."],
+  ["Faut-il passer par l'App Store ?", "Non. MyCadet s'installe depuis le navigateur, ne prend presque pas de place et se met à jour toute seule."],
   ["On me demande de me reconnecter", "C'est normal la première fois : l'appli installée peut garder sa propre session. Connecte-toi une fois depuis l'icône."],
-  ["L'icône affiche un ancien logo", "Supprime l'icône (appui long, puis « Supprimer »), puis ajoute AF Pro de nouveau à l'écran d'accueil."],
-  ["Comment la désinstaller ?", "Appuie longuement sur l'icône AF Pro, puis touche « Supprimer ». Ton compte et tes données ne sont pas touchés."],
+  ["L'icône affiche un ancien logo", "Supprime l'icône (appui long, puis « Supprimer »), puis ajoute MyCadet de nouveau à l'écran d'accueil."],
+  ["Comment la désinstaller ?", "Appuie longuement sur l'icône MyCadet, puis touche « Supprimer ». Ton compte et tes données ne sont pas touchés."],
 ] as const;
 
 export function Tutoriel({ adresse }: { adresse: string }) {
@@ -131,7 +131,7 @@ export function Tutoriel({ adresse }: { adresse: string }) {
     <div className="flex flex-col gap-10">
       {installee === "1" ? (
         <p className="rounded-xl border border-vert bg-carte p-4 text-base">
-          AF Pro est déjà installée sur cet appareil : tu l&apos;utilises en ce moment comme une appli.{" "}
+          MyCadet est déjà installée sur cet appareil : tu l&apos;utilises en ce moment comme une appli.{" "}
           <Link href="/" className="font-semibold text-vert underline underline-offset-2">
             Ouvrir mon carnet
           </Link>

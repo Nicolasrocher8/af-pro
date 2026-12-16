@@ -92,7 +92,7 @@ export function FormulaireAvionPrefere({ valeur }: { valeur: string | null }) {
     <form action={envoyer} className="flex max-w-2xl flex-col gap-3 border-t border-filet pt-6">
       <div>
         <h2 className="font-serif text-xl font-medium">Mon avion préféré</h2>
-        <p className="mt-1 text-sm text-doux">C’est un choix personnel, privé, sans effet sur AF Pro.</p>
+        <p className="mt-1 text-sm text-doux">C’est un choix personnel, privé, sans effet sur MyCadet.</p>
       </div>
       <SelectAvionPrefere value={valeur ?? undefined} />
       {etat.erreur ? <Message type="erreur">{etat.erreur}</Message> : null}

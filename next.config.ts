@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// AF Pro lit la session de chaque candidat à chaque requête :
+// MyCadet lit la session de chaque candidat à chaque requête :
 // les pages sont rendues à la demande, sans « Cache Components ».
 const nextConfig: NextConfig = {
   poweredByHeader: false,

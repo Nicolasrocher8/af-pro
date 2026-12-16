@@ -38,7 +38,7 @@ export function ReglagesNotifications({ initialActif }: { initialActif: boolean 
       || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     const appInstallee = window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true;
     if (iPhoneOuIPad && !appInstallee) {
-      setErreur("Sur iPhone ou iPad, ajoute d’abord AF Pro à l’écran d’accueil (Partager → Ajouter à l’écran d’accueil), puis ouvre l’app depuis son icône.");
+      setErreur("Sur iPhone ou iPad, ajoute d’abord MyCadet à l’écran d’accueil (Partager → Ajouter à l’écran d’accueil), puis ouvre l’app depuis son icône.");
       return;
     }
 
@@ -111,7 +111,7 @@ export function ReglagesNotifications({ initialActif }: { initialActif: boolean 
       <div>
         <h2 id="titre-rappels" className="font-serif text-xl font-medium">Rappels d’entraînement</h2>
         <p className="mt-1 text-sm leading-6 text-doux">Reçois de petits messages variés après trois jours sans séance ni import de résultats. Ils s’arrêtent quand tu reprends l’entraînement. Tu peux les désactiver ici à tout moment.</p>
-        <p className="mt-1 text-xs leading-5 text-doux">Sur iPhone ou iPad, AF Pro doit d’abord être ajouté à l’écran d’accueil. L’autorisation des notifications est demandée uniquement quand tu appuies sur le bouton.</p>
+        <p className="mt-1 text-xs leading-5 text-doux">Sur iPhone ou iPad, MyCadet doit d’abord être ajouté à l’écran d’accueil. L’autorisation des notifications est demandée uniquement quand tu appuies sur le bouton.</p>
       </div>
       {actif ? (
         <button type="button" onClick={desactiver} disabled={enCours} className="min-h-11 self-start rounded-full border border-filet px-5 text-sm font-semibold text-encre disabled:opacity-60">

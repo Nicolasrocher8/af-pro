@@ -23,7 +23,7 @@ export default async function Ecoute() {
       <EnteteAnglais titre="Compréhension orale">
         <p>
           Écoute chaque texte (voix anglaise de ton appareil), réponds aux questions, puis lis le texte pour vérifier. Les
-          textes sont fictifs et écrits pour AF Pro.
+          textes sont fictifs et écrits pour MyCadet.
         </p>
       </EnteteAnglais>
       {ECOUTES.map((e) => (

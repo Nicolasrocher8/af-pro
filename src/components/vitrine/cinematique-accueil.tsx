@@ -8,7 +8,7 @@ import type { Ciel } from "@/components/vitrine/ciel-3d";
 /*
  * En-tête cinématique de la vitrine.
  * Première visite : on est assis dans un cockpit modélisé en 3D, on traverse le pare-brise, on monte à travers les nuages
- * jusqu'au soleil, « AF Pro » apparaît, puis le ciel 3D reste vivant derrière le titre. Visites suivantes : le ciel est là
+ * jusqu'au soleil, « MyCadet » apparaît, puis le ciel 3D reste vivant derrière le titre. Visites suivantes : le ciel est là
  * tout de suite. Sans WebGL, un cockpit dessiné en SVG joue la même séquence. Le script de `intro-cockpit-script.ts`,
  * posé par la page juste avant, évite tout clignotement avant React.
  */
@@ -128,7 +128,7 @@ export function CinematiqueAccueil({ children }: { children: ReactNode }) {
           <div aria-hidden className="cinematique-voile__titre">
             <span className="flex items-center gap-3">
               <Logo taille={52} />
-              <span className="text-5xl font-extrabold tracking-tight sm:text-7xl">AF Pro</span>
+              <span className="text-5xl font-extrabold tracking-tight sm:text-7xl">MyCadet</span>
             </span>
             <span className="cinematique-voile__sous-titre">Prépare ton décollage</span>
           </div>

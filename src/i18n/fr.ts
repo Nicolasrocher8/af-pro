@@ -1,7 +1,7 @@
 // Textes de l'interface, en français. Les traductions (anglais, espagnol) reprendront la même forme.
 export const fr = {
   appli: {
-    nom: "AF Pro",
+    nom: "MyCadet",
     accroche: "Préparation aux sélections Cadets Air France",
   },
   nav: {

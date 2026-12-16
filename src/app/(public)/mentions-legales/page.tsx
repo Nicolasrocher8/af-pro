@@ -11,7 +11,7 @@ export default function MentionsLegales() {
       <div className="flex max-w-prose flex-col gap-4 text-base leading-7">
         <h2 className="font-serif text-xl font-medium">Éditeur</h2>
         <p>
-          AF Pro est édité par [nom et prénom de l&apos;éditeur, ou dénomination de l&apos;entreprise], [statut, par exemple
+          MyCadet est édité par [nom et prénom de l&apos;éditeur, ou dénomination de l&apos;entreprise], [statut, par exemple
           entrepreneur individuel], [numéro SIREN ou SIRET], [adresse]. Directeur de la publication : [nom]. Contact :
           [adresse e-mail de contact].
         </p>

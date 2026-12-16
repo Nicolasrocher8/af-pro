@@ -179,7 +179,8 @@ Ordre : 6a vérifications (0 €) · 6b nom de domaine et e-mails · 6c bêta fe
   Vérifié : lint, types, construction, rendus PC et iPhone filmés. Tests automatiques non lancés (demande de Nicolas). Mis en ligne le 16 décembre 2026 (première version) ; la seconde version attend son feu vert.
 - Troisième version (16 décembre 2026, demande de Nicolas) : ciel de matinée clair, cockpit éclairé avec instruments détaillés (écran de vol, navigation, moteurs, cadrans de secours à aiguilles, levier de train) ;
   nouvelle intro au lancement de l'espace connecté (ciel bleu, avion stylisé qui se décompose en « MyCadet », une fois par ouverture) ; page d'accueil allégée : « Comment ça marche » retiré (doublon de la démo), consignes de la démo et du tutoriel d'installation affichées en sous-titres dans le téléphone, textes raccourcis.
-  ⚠️ Nom « MyCadet » : seulement dans l'intro pour l'instant ; le reste de l'appli s'appelle encore AF Pro (renommage complet à décider avec Nicolas).
+  Renommage en « MyCadet » (16 déc., validé par Nicolas) : tous les textes de l'interface, le nom de l'appli (manifest, titre des pages), les notifications, les modèles d'e-mail, le README et la doc.
+  ⚠️ Restent à faire par Nicolas ou plus tard : recoller les modèles d'e-mail dans Supabase ; renommer le produit dans Stripe ; les textes des fiches en base disent encore « AF Pro » (migration à proposer, rien n'a été modifié à distance) ; l'adresse af-pro-three.vercel.app et les noms de fichiers internes (icônes, clés) restent inchangés ; les icônes ne contiennent pas de nom.
 - Prochaine séance : traiter les retours de la bêta ; puis 6d (démarches de Nicolas) et 6e (passage au payant, chaque dépense avec son accord).
 
 ## Phases suivantes
