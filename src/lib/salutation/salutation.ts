@@ -9,7 +9,7 @@ const FORMULES = [
   "À toi les commandes",
   "Bonjour, as du ciel",
   "Petit vol, grand progrès",
-  "Cockpit activé !",
+  "Bienvenue à bord !",
 ] as const;
 const JOUR_MS = 86_400_000;
 const JOUR_ROTATION = Date.UTC(2026, 0, 1) / JOUR_MS;
