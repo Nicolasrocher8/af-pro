@@ -66,6 +66,7 @@ export default async function Carnet() {
         bulle={<p>{bulle}</p>}
         pilote={profil.data?.avatar_pilote === "homme" ? "homme" : "femme"}
         teint={teintValide(profil.data?.avatar_pilote_teint)}
+        pose={duJour ? "pointe" : restantes === 0 ? "bravo" : "coucou"}
       />
 
       <section className="flex flex-col gap-4 rounded-lg border-0 bg-jaune p-5 sm:p-6" aria-labelledby="titre-compte-rebours">

@@ -1,20 +1,30 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { PersonnagePilote, type Teint } from "@/components/personnage-pilote";
+import { PersonnagePilote, type Pose, type Teint } from "@/components/personnage-pilote";
 
-/** En-tête du Carnet : la salutation, le personnage pilote qui fait coucou et sa bulle du jour. */
+const DESCRIPTIONS: Record<Pose, string> = {
+  coucou: "Ton personnage pilote fait coucou",
+  pointe: "Ton personnage pilote montre la séance du jour",
+  bravo: "Ton personnage pilote lève le pouce et fait un clin d'œil",
+  repos: "Ton personnage pilote",
+};
+
+/** En-tête du Carnet : la salutation, le personnage pilote, son geste du jour et sa bulle. */
 export function CarnetHero({
   titre,
   bulle,
   pilote,
   teint,
   lienCopilote = "/copilote",
+  pose = "coucou",
 }: {
   titre: ReactNode;
   bulle: ReactNode;
   pilote: "femme" | "homme";
   teint: Teint;
   lienCopilote?: string | null;
+  /** Geste du personnage, selon la journée. */
+  pose?: Pose;
 }) {
   return (
     <header className="carnet-hero flex items-end gap-2 rounded-3xl px-5 pt-6 sm:gap-6 sm:px-8 sm:pt-8">
@@ -32,7 +42,7 @@ export function CarnetHero({
           ) : null}
         </div>
       </div>
-      <PersonnagePilote pilote={pilote} teint={teint} salue className="carnet-hero__personnage relative" titre="Ton personnage pilote fait coucou" />
+      <PersonnagePilote pilote={pilote} teint={teint} pose={pose} className="carnet-hero__personnage relative" titre={DESCRIPTIONS[pose]} />
     </header>
   );
 }

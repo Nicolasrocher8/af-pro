@@ -24,11 +24,15 @@ const PEAUX: Record<Teint, { lumiere: string; peau: string; ombre: string; levre
 const TRAIT = "#2b1a12";
 const OR = "#e9b54a";
 
+export type Pose = "coucou" | "pointe" | "bravo" | "repos";
+
 type Props = {
   pilote?: "femme" | "homme";
   teint?: Teint;
-  /** Le bras droit fait coucou. */
+  /** Le bras droit fait coucou (ancien réglage, équivaut à pose="coucou"). */
   salue?: boolean;
+  /** coucou : salue de la main ; pointe : montre la bulle du doigt ; bravo : pouce levé et clin d'œil ; repos : bras le long du corps. */
+  pose?: Pose;
   /** Casque radio avec micro (utilisé pour le copilote). */
   casque?: boolean;
   /** N'affiche que le buste (tête et épaules), pour les petites pastilles. */
@@ -70,6 +74,7 @@ export function PersonnagePilote({
   pilote = "femme",
   teint = "defaut",
   salue = false,
+  pose: poseDemandee,
   casque = false,
   buste = false,
   className,
@@ -115,9 +120,14 @@ export function PersonnagePilote({
     ? "M100 125 C109 112 129 109 143 117 C141 119 139 119 137 118 C126 114 112 116 103 127 Z"
     : "M98 124 C108 111 130 108 144 115 C143 120 140 121 137 120 C126 116 112 118 102 129 Z";
 
-  // Bras droit : coucou ou le long du corps.
-  const brasDroit = salue ? "M206 280 L243 324 L254 264" : "M202 280 C216 304 222 340 222 388";
-  const brasGauche = "M98 280 C84 304 78 340 78 388";
+  const pose: Pose = poseDemandee ?? (salue ? "coucou" : "repos");
+  const coucou = pose === "coucou";
+  const pointe = pose === "pointe";
+  const bravo = pose === "bravo";
+
+  // Bras droit : coucou, pouce levé ou le long du corps. Bras gauche : montre la bulle ou le long du corps.
+  const brasDroit = coucou ? "M206 280 L243 324 L254 264" : bravo ? "M204 280 L240 326 L246 284" : "M202 280 C216 304 222 340 222 388";
+  const brasGauche = pointe ? "M96 280 L68 326 L50 292" : "M98 280 C84 304 78 340 78 388";
 
   const manchettes = (x: number, y: number, angle: number) => (
     <g transform={`translate(${x} ${y}) rotate(${angle})`}>
@@ -129,8 +139,8 @@ export function PersonnagePilote({
 
   return (
     <svg
-      viewBox={buste ? "52 14 196 270" : "28 8 264 548"}
-      className={["personnage", salue ? "personnage--salue" : "", className].filter(Boolean).join(" ")}
+      viewBox={buste ? "52 14 196 270" : "14 8 278 548"}
+      className={["personnage", `personnage--${pose}`, className].filter(Boolean).join(" ")}
       role={titre ? "img" : undefined}
       aria-hidden={titre ? undefined : true}
       aria-label={titre}
@@ -227,17 +237,40 @@ export function PersonnagePilote({
         <Insigne x={186} y={300} echelle={0.48} />
         <rect x="176" y="310" width="20" height="5" rx="1.5" fill={OR} stroke="#8a5d14" strokeWidth=".8" />
 
-        {/* Bras gauche, le long du corps. */}
-        <Tube d={brasGauche} largeur={27} couleur="#26326e" />
-        <path d="M86 300 C80 320 76 346 76 372" stroke="#3e4e98" strokeWidth="4" strokeLinecap="round" opacity=".5" fill="none" />
-        {manchettes(78, 368, 0)}
-        <ellipse cx="79" cy="404" rx="12.5" ry="14" fill={u("main")} stroke={TRAIT} strokeWidth="2.2" />
-        <path d="M88 396 C93 400 93 408 88 412" fill="none" stroke={TRAIT} strokeWidth="1.6" strokeLinecap="round" />
+        {/* Bras gauche : le long du corps, ou il montre la bulle. */}
+        <g className={pointe ? "personnage__pointe" : undefined}>
+          <Tube d={brasGauche} largeur={27} couleur="#26326e" />
+          {pointe ? (
+            <>
+              {manchettes(53, 297, -31)}
+              <path d="M40 274 L27 253 M49 276 L51 271" stroke={TRAIT} strokeWidth="11" strokeLinecap="round" />
+              <ellipse cx="45" cy="281" rx="15" ry="13" transform="rotate(-31 45 281)" fill={TRAIT} />
+              <ellipse cx="45" cy="281" rx="13" ry="11" transform="rotate(-31 45 281)" fill={u("main")} />
+              <path d="M40 274 L27 253 M49 276 L51 271" stroke={lumiere} strokeWidth="7.4" strokeLinecap="round" />
+              <path d="M38 286 C42 290 48 290 52 286 M40 281 C44 284 49 284 53 281" stroke={ombre} strokeWidth="1.4" fill="none" strokeLinecap="round" />
+            </>
+          ) : (
+            <>
+              <path d="M86 300 C80 320 76 346 76 372" stroke="#3e4e98" strokeWidth="4" strokeLinecap="round" opacity=".5" fill="none" />
+              {manchettes(78, 368, 0)}
+              <ellipse cx="79" cy="404" rx="12.5" ry="14" fill={u("main")} stroke={TRAIT} strokeWidth="2.2" />
+              <path d="M88 396 C93 400 93 408 88 412" fill="none" stroke={TRAIT} strokeWidth="1.6" strokeLinecap="round" />
+            </>
+          )}
+        </g>
 
         {/* Bras droit. */}
-        <g className={salue ? "personnage__bras" : undefined}>
+        <g className={coucou ? "personnage__bras" : bravo ? "personnage__pouce" : undefined}>
           <Tube d={brasDroit} largeur={27} couleur="#26326e" />
-          {salue ? (
+          {bravo ? (
+            <>
+              {manchettes(245, 287, 7)}
+              <path d="M238 258 L236 236" stroke={TRAIT} strokeWidth="12" strokeLinecap="round" />
+              <rect x="232" y="252" width="31" height="27" rx="10" fill={u("main")} stroke={TRAIT} strokeWidth="2.2" />
+              <path d="M238 258 L236 236" stroke={lumiere} strokeWidth="8" strokeLinecap="round" />
+              <path d="M248 259 L262 259 M248 266 L262 266 M248 273 L261 273" stroke={TRAIT} strokeWidth="1.5" strokeLinecap="round" opacity=".7" />
+            </>
+          ) : coucou ? (
             <>
               {manchettes(251, 270, 11)}
               {DOIGTS.map((d) => (
@@ -295,7 +328,16 @@ export function PersonnagePilote({
           {/* Yeux. */}
           <g className="personnage__yeux">
             {oeil}
-            <g transform="translate(300 0) scale(-1 1)">{oeil}</g>
+            <g transform="translate(300 0) scale(-1 1)">
+              {bravo ? (
+                <>
+                  <path d="M101 147 C110 137 134 137 143 147" fill="none" stroke={TRAIT} strokeWidth="3.4" strokeLinecap="round" />
+                  <path d="M101 147 L95 143 M106 141 L101 136" stroke={TRAIT} strokeWidth="2" strokeLinecap="round" />
+                </>
+              ) : (
+                oeil
+              )}
+            </g>
           </g>
 
           {/* Nez. */}

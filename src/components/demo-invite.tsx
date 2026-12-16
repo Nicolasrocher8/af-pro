@@ -157,6 +157,7 @@ function Carnet({ allerA, faites, basculer, avatar }: { allerA: (x: Onglet) => v
       bulle={<p>{faites.includes(0) ? "Séance du jour cochée, bravo ! Tu peux souffler ou lire une fiche de cours." : "Aujourd'hui, 15 minutes de Matrices sur Pilotest. On décolle ?"}</p>}
       {...avatarVersPersonnage(avatar)}
       lienCopilote={null}
+      pose={faites.includes(0) ? "bravo" : "pointe"}
     />
     <Carte className="flex flex-col gap-3 border-0 bg-jaune sm:flex-row sm:items-center sm:justify-between"><div><p className="text-xs font-bold tracking-wide uppercase">Prochaine étape · PSY0</p><p className="mt-1 font-serif text-3xl font-semibold">Dans 42 jours</p><p className="mt-1 text-sm text-encre/70">Session visée : 26 janvier 2027</p></div><div className="flex size-16 items-center justify-center rounded-full border-4 border-encre/15 text-xl font-bold">42</div></Carte>
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4"><Metric label="Tentatives Pilotest" value="68" sub="12 ce mois-ci" /><Metric label="Temps entraîné" value="8 h 25" sub="estimation Pilotest" /><Metric label="Niveau moyen" value="6,2 / 9" sub="sur 5 aptitudes" /><Metric label="Cette semaine" value={`${faites.length}/4`} sub="séances effectuées" /></div>

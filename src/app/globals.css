@@ -645,6 +645,11 @@ html, body { overflow-x: clip; }
   46% { transform: rotate(3deg); }
 }
 
+.personnage__pointe { transform-box: view-box; transform-origin: 96px 280px; animation: personnage-pointe 2.2s ease-in-out infinite; }
+.personnage__pouce { transform-box: view-box; transform-origin: 204px 280px; animation: personnage-pouce 2.4s ease-in-out infinite; }
+@keyframes personnage-pointe { 0%, 60%, 100% { transform: rotate(0); } 20% { transform: rotate(5deg); } 40% { transform: rotate(-2deg); } }
+@keyframes personnage-pouce { 0%, 55%, 100% { transform: translateY(0) rotate(0); } 18% { transform: translateY(-5px) rotate(-4deg); } 34% { transform: translateY(0) rotate(2deg); } }
+
 .carnet-hero { position: relative; overflow: hidden; background: linear-gradient(160deg, #cfeefa 0%, #a7e7f6 55%, #fbf6e9 100%); }
 .carnet-hero__nuage { position: absolute; border-radius: 999px; background: rgb(255 255 255 / 85%); }
 .carnet-hero__personnage { width: 6.5rem; flex-shrink: 0; align-self: flex-end; margin-bottom: -.4rem; filter: drop-shadow(0 10px 14px rgb(29 29 50 / 16%)); }
@@ -678,7 +683,7 @@ html, body { overflow-x: clip; }
 @keyframes copilote-point { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .personnage__corps, .personnage__yeux, .personnage__bras, .carnet-hero__bulle,
+  .personnage__corps, .personnage__yeux, .personnage__bras, .personnage__pointe, .personnage__pouce, .carnet-hero__bulle,
   .copilote-bouton__signal, .copilote-panneau, .copilote-bulle, .copilote-points span { animation: none; }
 }
 
