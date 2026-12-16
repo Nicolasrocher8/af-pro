@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { PersonnagePilote, type Pose, type Teint } from "@/components/personnage-pilote";
+import type { Pose, Teint } from "@/components/personnage-pilote";
+import { PersonnageCarnet } from "@/components/personnage-carnet";
 
 const DESCRIPTIONS: Record<Pose, string> = {
   coucou: "Ton personnage pilote fait coucou",
@@ -42,7 +43,7 @@ export function CarnetHero({
           ) : null}
         </div>
       </div>
-      <PersonnagePilote pilote={pilote} teint={teint} pose={pose} className="carnet-hero__personnage relative" titre={DESCRIPTIONS[pose]} />
+      <PersonnageCarnet pilote={pilote} teint={teint} pose={pose} titre={DESCRIPTIONS[pose]} />
     </header>
   );
 }

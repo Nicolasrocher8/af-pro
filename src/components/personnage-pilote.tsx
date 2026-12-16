@@ -26,6 +26,23 @@ const OR = "#e9b54a";
 
 export type Pose = "coucou" | "pointe" | "bravo" | "repos";
 
+export const TENUES = ["uniforme", "ete", "combinaison", "decontracte"] as const;
+export type Tenue = (typeof TENUES)[number];
+export const NOMS_TENUES: Record<Tenue, string> = {
+  uniforme: "Uniforme",
+  ete: "Tenue d’été",
+  combinaison: "Combinaison de vol",
+  decontracte: "Décontractée",
+};
+
+/** Couleurs du bas (pantalon) selon la tenue : clair, moyen, sombre. */
+const BAS: Record<Tenue, [string, string, string]> = {
+  uniforme: ["#2e3b7a", "#212b62", "#141a42"],
+  ete: ["#2e3b7a", "#212b62", "#141a42"],
+  combinaison: ["#7385a0", "#5a6a84", "#3d495d"],
+  decontracte: ["#c3c8cf", "#9fa6b0", "#7a818c"],
+};
+
 type Props = {
   pilote?: "femme" | "homme";
   teint?: Teint;
@@ -35,6 +52,8 @@ type Props = {
   pose?: Pose;
   /** Casque radio avec micro (utilisé pour le copilote). */
   casque?: boolean;
+  /** Tenue portée (uniforme par défaut). */
+  tenue?: Tenue;
   /** N'affiche que le buste (tête et épaules), pour les petites pastilles. */
   buste?: boolean;
   className?: string;
@@ -75,6 +94,7 @@ export function PersonnagePilote({
   teint = "defaut",
   salue = false,
   pose: poseDemandee,
+  tenue = "uniforme",
   casque = false,
   buste = false,
   className,
@@ -129,7 +149,16 @@ export function PersonnagePilote({
   const brasDroit = coucou ? "M206 280 L243 324 L254 264" : bravo ? "M204 280 L240 326 L246 284" : "M202 280 C216 304 222 340 222 388";
   const brasGauche = pointe ? "M96 280 L68 326 L50 292" : "M98 280 C84 304 78 340 78 388";
 
-  const manchettes = (x: number, y: number, angle: number) => (
+  const galons = tenue === "uniforme";
+  const casquette = tenue !== "decontracte";
+  const manche = tenue === "ete" ? peau : tenue === "combinaison" ? "#5a6a84" : tenue === "decontracte" ? "#1d1d24" : "#26326e";
+  const refletManche = tenue === "combinaison" ? "#8a9bb4" : tenue === "decontracte" ? "#5a5a66" : "#3e4e98";
+  const pli = tenue === "combinaison" ? "#2f3a4b" : tenue === "decontracte" ? "#5d636d" : "#0f1435";
+  // Manches courtes de la tenue d'été : le haut de chaque bras.
+  const mancheCourteGauche = pointe ? "M96 280 L82 303" : "M98 280 C91 293 87 305 86 316";
+  const mancheCourteDroite = coucou ? "M206 280 L225 303" : bravo ? "M204 280 L222 303" : "M202 280 C209 293 213 305 214 316";
+
+  const manchettes = (x: number, y: number, angle: number) => !galons ? null : (
     <g transform={`translate(${x} ${y}) rotate(${angle})`}>
       {[0, 6, 12].map((dy) => (
         <path key={dy} d={`M-12.5 ${dy} L12.5 ${dy}`} stroke={OR} strokeWidth="2.6" strokeLinecap="round" />
@@ -166,9 +195,24 @@ export function PersonnagePilote({
           <stop offset="1" stopColor="#161d48" />
         </linearGradient>
         <linearGradient id={`${id}pantalon`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#2e3b7a" />
-          <stop offset=".5" stopColor="#212b62" />
-          <stop offset="1" stopColor="#141a42" />
+          <stop offset="0" stopColor={BAS[tenue][0]} />
+          <stop offset=".5" stopColor={BAS[tenue][1]} />
+          <stop offset="1" stopColor={BAS[tenue][2]} />
+        </linearGradient>
+        <linearGradient id={`${id}chemise`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset=".6" stopColor="#f1f3f8" />
+          <stop offset="1" stopColor="#d5dbe7" />
+        </linearGradient>
+        <linearGradient id={`${id}combi`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#7d8fa9" />
+          <stop offset=".5" stopColor="#5a6a84" />
+          <stop offset="1" stopColor="#3d495d" />
+        </linearGradient>
+        <linearGradient id={`${id}cuir`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#3a3a44" />
+          <stop offset=".45" stopColor="#1d1d24" />
+          <stop offset="1" stopColor="#0c0c10" />
         </linearGradient>
         <linearGradient id={`${id}calot`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#3a4994" />
@@ -202,12 +246,39 @@ export function PersonnagePilote({
         {/* Pantalon et chaussures. */}
         {!buste ? (
           <g>
-            <path d="M100 398 L95 520 C112 527 128 527 142 521 L148 424 L152 424 L158 521 C172 527 188 527 205 520 L200 398 Z" fill={u("pantalon")} stroke={TRAIT} strokeWidth="2.4" />
-            <path d="M120 430 L119 516 M181 430 L182 516" stroke="#0f1435" strokeWidth="1.4" opacity=".55" fill="none" />
-            <path d="M104 452 C112 458 122 458 132 452 M103 478 C112 483 124 483 134 477 M166 454 C176 460 188 460 196 452 M168 480 C178 484 188 483 197 478" stroke="#0f1435" strokeWidth="1.3" opacity=".45" fill="none" strokeLinecap="round" />
-            <path d="M92 516 C88 532 91 546 109 547 L140 547 C150 547 152 539 145 526 C130 530 110 530 92 516 Z" fill="#17171c" stroke={TRAIT} strokeWidth="2.4" />
-            <path d="M208 516 C212 532 209 546 191 547 L160 547 C150 547 148 539 155 526 C170 530 190 530 208 516 Z" fill="#17171c" stroke={TRAIT} strokeWidth="2.4" />
-            <path d="M100 534 C108 538 120 539 130 537 M200 534 C192 538 180 539 170 537" stroke="#6b6b78" strokeWidth="2" strokeLinecap="round" fill="none" />
+            {tenue === "decontracte" ? (
+              <>
+                <path d="M100 398 L89 518 C110 527 130 527 144 520 L148 424 L152 424 L156 520 C170 527 190 527 211 518 L200 398 Z" fill={u("pantalon")} stroke={TRAIT} strokeWidth="2.4" />
+                <path d="M118 428 L114 514 M182 428 L186 514" stroke="#eef1f5" strokeWidth="1.4" opacity=".6" fill="none" strokeDasharray="3 3" />
+                <path d="M97 452 C108 460 122 460 134 452 M94 480 C106 487 124 487 138 478 M166 452 C178 460 192 460 203 452 M162 480 C176 487 194 487 206 480" stroke={pli} strokeWidth="1.5" opacity=".55" fill="none" strokeLinecap="round" />
+                <path d="M88 512 C84 528 88 546 108 547 L142 547 C152 547 153 538 146 523 C130 528 108 528 88 512 Z" fill="#f8f8f6" stroke={TRAIT} strokeWidth="2.4" />
+                <path d="M212 512 C216 528 212 546 192 547 L158 547 C148 547 147 538 154 523 C170 528 192 528 212 512 Z" fill="#f8f8f6" stroke={TRAIT} strokeWidth="2.4" />
+                <path d="M88 538 C100 544 130 545 149 541 M212 538 C200 544 170 545 151 541" stroke="#b9b6ae" strokeWidth="3" strokeLinecap="round" fill="none" />
+              </>
+            ) : (
+              <>
+                <path d="M100 398 L95 520 C112 527 128 527 142 521 L148 424 L152 424 L158 521 C172 527 188 527 205 520 L200 398 Z" fill={u("pantalon")} stroke={TRAIT} strokeWidth="2.4" />
+                {tenue === "combinaison" ? (
+                  <path d="M104 440 L128 440 L128 468 L104 468 Z M172 440 L196 440 L196 468 L172 468 Z" fill="none" stroke={pli} strokeWidth="1.6" opacity=".8" />
+                ) : (
+                  <path d="M120 430 L119 516 M181 430 L182 516" stroke={pli} strokeWidth="1.4" opacity=".55" fill="none" />
+                )}
+                <path d="M104 482 C112 487 124 487 134 481 M168 484 C178 488 188 487 197 482" stroke={pli} strokeWidth="1.3" opacity=".45" fill="none" strokeLinecap="round" />
+                {tenue === "combinaison" ? (
+                  <>
+                    <path d="M95 494 L95 518 C88 532 91 546 109 547 L140 547 C150 547 152 539 145 526 L144 494 Z" fill="#1b1714" stroke={TRAIT} strokeWidth="2.4" />
+                    <path d="M205 494 L205 518 C212 532 209 546 191 547 L160 547 C150 547 148 539 155 526 L156 494 Z" fill="#1b1714" stroke={TRAIT} strokeWidth="2.4" />
+                    <path d="M98 504 L141 504 M202 504 L159 504" stroke="#4a4038" strokeWidth="2" strokeLinecap="round" />
+                  </>
+                ) : (
+                  <>
+                    <path d="M92 516 C88 532 91 546 109 547 L140 547 C150 547 152 539 145 526 C130 530 110 530 92 516 Z" fill="#17171c" stroke={TRAIT} strokeWidth="2.4" />
+                    <path d="M208 516 C212 532 209 546 191 547 L160 547 C150 547 148 539 155 526 C170 530 190 530 208 516 Z" fill="#17171c" stroke={TRAIT} strokeWidth="2.4" />
+                  </>
+                )}
+                <path d="M100 534 C108 538 120 539 130 537 M200 534 C192 538 180 539 170 537" stroke="#6b6b78" strokeWidth="2" strokeLinecap="round" fill="none" />
+              </>
+            )}
           </g>
         ) : null}
 
@@ -215,31 +286,86 @@ export function PersonnagePilote({
         <path d="M132 206 L132 262 C140 270 160 270 168 262 L168 206 Z" fill={peau} stroke={TRAIT} strokeWidth="2.4" />
         <path d="M132 220 C140 238 160 238 168 220 L168 240 C160 252 140 252 132 240 Z" fill={ombre} opacity=".55" />
 
-        {/* Veste, chemise, cravate. */}
-        <path d="M128 252 L150 312 L172 252 Z" fill="#f6f7fb" stroke={TRAIT} strokeWidth="2.2" />
-        <path d="M144 268 L156 268 L158 280 L150 286 L142 280 Z" fill="#1b2250" stroke={TRAIT} strokeWidth="1.8" />
-        <path d="M143 285 L157 285 L162 330 L150 342 L138 330 Z" fill="#1f2858" stroke={TRAIT} strokeWidth="1.8" />
-        <path d="M144 298 L156 294 M143 310 L158 305" stroke={OR} strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M150 262 L127 250 L131 276 Z M150 262 L173 250 L169 276 Z" fill="#ffffff" stroke={TRAIT} strokeWidth="2" />
-        <path
-          d="M94 270 C110 260 124 255 130 254 L150 318 L170 254 C176 255 190 260 206 270 C219 277 222 294 220 312 L212 410 C184 418 116 418 88 410 L80 312 C78 294 81 277 94 270 Z"
-          fill={u("veste")}
-          stroke={TRAIT}
-          strokeWidth="2.4"
-        />
-        <path d="M130 254 L150 318 L139 332 L120 300 L127 280 Z M170 254 L150 318 L161 332 L180 300 L173 280 Z" fill="#1a2254" stroke={TRAIT} strokeWidth="2" />
-        <path d="M150 320 L150 412" stroke="#0f1435" strokeWidth="1.6" opacity=".7" />
-        <circle cx="157" cy="346" r="4" fill={OR} stroke="#8a5d14" strokeWidth="1" />
-        <circle cx="157" cy="378" r="4" fill={OR} stroke="#8a5d14" strokeWidth="1" />
-        <path d="M100 386 L128 384 M172 384 L200 386" stroke="#0f1435" strokeWidth="2" strokeLinecap="round" opacity=".7" />
-        <path d="M104 300 C108 320 108 344 104 364 M196 300 C192 320 192 344 196 364" stroke="#0f1435" strokeWidth="1.4" opacity=".45" fill="none" strokeLinecap="round" />
-        <path d="M96 276 C104 272 112 268 120 266" stroke="#6474c4" strokeWidth="2" opacity=".55" fill="none" strokeLinecap="round" />
-        <Insigne x={186} y={300} echelle={0.48} />
-        <rect x="176" y="310" width="20" height="5" rx="1.5" fill={OR} stroke="#8a5d14" strokeWidth=".8" />
+        {/* Haut du corps, selon la tenue. */}
+        {tenue === "ete" ? (
+          <>
+            <path d="M94 270 C112 259 130 254 150 254 C170 254 188 259 206 270 C219 277 222 294 220 312 L212 410 C184 418 116 418 88 410 L80 312 C78 294 81 277 94 270 Z" fill={u("chemise")} stroke={TRAIT} strokeWidth="2.4" />
+            <path d="M100 296 L130 296 L130 324 L115 329 L100 324 Z M170 296 L200 296 L200 324 L185 329 L170 324 Z" fill="none" stroke="#9aa3b8" strokeWidth="1.6" />
+            <path d="M104 300 C108 320 108 344 104 364 M196 300 C192 320 192 344 196 364 M110 380 C120 386 134 388 142 386 M158 386 C166 388 180 386 190 380" stroke="#9aa3b8" strokeWidth="1.4" opacity=".7" fill="none" strokeLinecap="round" />
+            <path d="M144 262 L156 262 L158 274 L150 280 L142 274 Z" fill="#1b2250" stroke={TRAIT} strokeWidth="1.8" />
+            <path d="M143 279 L157 279 L163 380 L150 394 L137 380 Z" fill="#1f2858" stroke={TRAIT} strokeWidth="1.8" />
+            <path d="M144 300 L156 296 M143 314 L158 309" stroke={OR} strokeWidth="2.2" strokeLinecap="round" />
+            <path d="M150 262 L127 250 L131 276 Z M150 262 L173 250 L169 276 Z" fill="#ffffff" stroke={TRAIT} strokeWidth="2" />
+            <Insigne x={185} y={287} echelle={0.44} />
+            {[1, -1].map((c) => (
+              <g key={c} transform={c === 1 ? undefined : "translate(300 0) scale(-1 1)"}>
+                <path d="M93 270 L124 258 L127 268 L97 281 Z" fill="#1b2250" stroke={TRAIT} strokeWidth="1.8" />
+                {[0.16, 0.29, 0.42].map((k) => {
+                  const x = 95 + 31 * k, y = 275.5 - 11 * k;
+                  return <path key={k} d={`M${x - 1.6} ${y - 4.6} L${x + 1.6} ${y + 4.6}`} stroke={OR} strokeWidth="2" strokeLinecap="round" />;
+                })}
+              </g>
+            ))}
+            <path d="M88 398 C120 406 180 406 212 398 L212 411 C180 419 120 419 88 411 Z" fill="#141418" stroke={TRAIT} strokeWidth="2" />
+            <rect x="143" y="401" width="14" height="11" rx="2" fill={OR} stroke="#8a5d14" strokeWidth="1" />
+          </>
+        ) : tenue === "combinaison" ? (
+          <>
+            <path d="M94 270 C112 259 130 254 150 254 C170 254 188 259 206 270 C219 277 222 294 220 312 L212 410 C184 418 116 418 88 410 L80 312 C78 294 81 277 94 270 Z" fill={u("combi")} stroke={TRAIT} strokeWidth="2.4" />
+            <path d="M136 255 L150 284 L164 255 Z" fill={peau} stroke={TRAIT} strokeWidth="1.8" />
+            <path d="M150 262 L124 250 L118 278 L141 272 Z M150 262 L176 250 L182 278 L159 272 Z" fill="#4a5870" stroke={TRAIT} strokeWidth="2" />
+            <path d="M150 284 L150 410" stroke="#cfd4dc" strokeWidth="2.6" />
+            <rect x="146.5" y="290" width="7" height="12" rx="2" fill="#dfe3ea" stroke={TRAIT} strokeWidth="1.2" />
+            <path d="M98 300 L132 300 L132 334 L98 334 Z" fill="#4e5d76" stroke={TRAIT} strokeWidth="1.6" />
+            <path d="M102 306 L128 306" stroke="#cfd4dc" strokeWidth="2" strokeLinecap="round" />
+            <rect x="168" y="298" width="34" height="18" rx="3" fill="#232c48" stroke={TRAIT} strokeWidth="1.6" />
+            <Insigne x={185} y={307} echelle={0.38} />
+            <path d="M104 344 C108 360 108 376 104 388 M196 344 C192 360 192 376 196 388" stroke={pli} strokeWidth="1.4" opacity=".6" fill="none" strokeLinecap="round" />
+            <path d="M86 392 C120 400 180 400 214 392 L213 405 C180 413 120 413 87 405 Z" fill="#3d495d" stroke={TRAIT} strokeWidth="2" />
+            <rect x="142" y="394" width="16" height="12" rx="2" fill="#c7ccd4" stroke={TRAIT} strokeWidth="1.2" />
+          </>
+        ) : tenue === "decontracte" ? (
+          <>
+            <path d="M94 270 C112 259 130 254 150 254 C170 254 188 259 206 270 C219 277 222 294 220 312 L212 410 C184 418 116 418 88 410 L80 312 C78 294 81 277 94 270 Z" fill="#fbfbfa" stroke={TRAIT} strokeWidth="2.4" />
+            <path d="M132 255 C140 266 160 266 168 255" fill="none" stroke={TRAIT} strokeWidth="2" strokeLinecap="round" />
+            <path d="M140 300 C146 320 146 350 142 372 M160 300 C155 320 156 350 159 372" stroke="#d2d2d6" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+            <path d="M94 270 C108 261 122 256 130 255 L138 292 L133 412 C116 414 100 413 88 410 L80 312 C78 294 81 277 94 270 Z" fill={u("cuir")} stroke={TRAIT} strokeWidth="2.4" />
+            <path d="M206 270 C192 261 178 256 170 255 L162 292 L167 412 C184 414 200 413 212 410 L220 312 C222 294 219 277 206 270 Z" fill={u("cuir")} stroke={TRAIT} strokeWidth="2.4" />
+            <path d="M130 255 L110 262 L117 304 L138 292 Z M170 255 L190 262 L183 304 L162 292 Z" fill="#26262e" stroke={TRAIT} strokeWidth="2" />
+            <path d="M136 296 L132 404" stroke="#b9bec7" strokeWidth="2" strokeDasharray="2.5 2" />
+            <path d="M100 330 L124 322 M176 322 L200 330" stroke="#b9bec7" strokeWidth="2" strokeLinecap="round" />
+            <path d="M92 290 C88 320 88 350 90 380 M114 266 C108 272 104 280 102 288" stroke="#5f5f6b" strokeWidth="2.2" opacity=".7" fill="none" strokeLinecap="round" />
+            <path d="M88 396 L133 398 M212 396 L167 398" stroke="#3c3c46" strokeWidth="2" />
+          </>
+        ) : (
+          <>
+          <path d="M128 252 L150 312 L172 252 Z" fill="#f6f7fb" stroke={TRAIT} strokeWidth="2.2" />
+          <path d="M144 268 L156 268 L158 280 L150 286 L142 280 Z" fill="#1b2250" stroke={TRAIT} strokeWidth="1.8" />
+          <path d="M143 285 L157 285 L162 330 L150 342 L138 330 Z" fill="#1f2858" stroke={TRAIT} strokeWidth="1.8" />
+          <path d="M144 298 L156 294 M143 310 L158 305" stroke={OR} strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M150 262 L127 250 L131 276 Z M150 262 L173 250 L169 276 Z" fill="#ffffff" stroke={TRAIT} strokeWidth="2" />
+          <path
+            d="M94 270 C110 260 124 255 130 254 L150 318 L170 254 C176 255 190 260 206 270 C219 277 222 294 220 312 L212 410 C184 418 116 418 88 410 L80 312 C78 294 81 277 94 270 Z"
+            fill={u("veste")}
+            stroke={TRAIT}
+            strokeWidth="2.4"
+          />
+          <path d="M130 254 L150 318 L139 332 L120 300 L127 280 Z M170 254 L150 318 L161 332 L180 300 L173 280 Z" fill="#1a2254" stroke={TRAIT} strokeWidth="2" />
+          <path d="M150 320 L150 412" stroke="#0f1435" strokeWidth="1.6" opacity=".7" />
+          <circle cx="157" cy="346" r="4" fill={OR} stroke="#8a5d14" strokeWidth="1" />
+          <circle cx="157" cy="378" r="4" fill={OR} stroke="#8a5d14" strokeWidth="1" />
+          <path d="M100 386 L128 384 M172 384 L200 386" stroke="#0f1435" strokeWidth="2" strokeLinecap="round" opacity=".7" />
+          <path d="M104 300 C108 320 108 344 104 364 M196 300 C192 320 192 344 196 364" stroke="#0f1435" strokeWidth="1.4" opacity=".45" fill="none" strokeLinecap="round" />
+          <path d="M96 276 C104 272 112 268 120 266" stroke="#6474c4" strokeWidth="2" opacity=".55" fill="none" strokeLinecap="round" />
+          <Insigne x={186} y={300} echelle={0.48} />
+          <rect x="176" y="310" width="20" height="5" rx="1.5" fill={OR} stroke="#8a5d14" strokeWidth=".8" />
+          </>
+        )}
 
         {/* Bras gauche : le long du corps, ou il montre la bulle. */}
         <g className={pointe ? "personnage__pointe" : undefined}>
-          <Tube d={brasGauche} largeur={27} couleur="#26326e" />
+          <Tube d={brasGauche} largeur={27} couleur={manche} />
+          {tenue === "ete" ? <Tube d={mancheCourteGauche} largeur={31} couleur="#f4f6fb" /> : null}
           {pointe ? (
             <>
               {manchettes(53, 297, -31)}
@@ -251,7 +377,7 @@ export function PersonnagePilote({
             </>
           ) : (
             <>
-              <path d="M86 300 C80 320 76 346 76 372" stroke="#3e4e98" strokeWidth="4" strokeLinecap="round" opacity=".5" fill="none" />
+              {tenue !== "ete" ? <path d="M86 300 C80 320 76 346 76 372" stroke={refletManche} strokeWidth="4" strokeLinecap="round" opacity=".5" fill="none" /> : null}
               {manchettes(78, 368, 0)}
               <ellipse cx="79" cy="404" rx="12.5" ry="14" fill={u("main")} stroke={TRAIT} strokeWidth="2.2" />
               <path d="M88 396 C93 400 93 408 88 412" fill="none" stroke={TRAIT} strokeWidth="1.6" strokeLinecap="round" />
@@ -261,7 +387,8 @@ export function PersonnagePilote({
 
         {/* Bras droit. */}
         <g className={coucou ? "personnage__bras" : bravo ? "personnage__pouce" : undefined}>
-          <Tube d={brasDroit} largeur={27} couleur="#26326e" />
+          <Tube d={brasDroit} largeur={27} couleur={manche} />
+          {tenue === "ete" ? <Tube d={mancheCourteDroite} largeur={31} couleur="#f4f6fb" /> : null}
           {bravo ? (
             <>
               {manchettes(245, 287, 7)}
@@ -369,7 +496,23 @@ export function PersonnagePilote({
             </>
           ) : null}
 
+          {/* Cheveux sur le dessus quand il n'y a pas de casquette. */}
+          {!casquette ? (
+            femme ? (
+              <g>
+                <path d="M84 132 C72 70 108 34 150 34 C192 34 228 70 216 132 C210 108 200 92 186 82 C172 74 158 70 150 64 C142 70 128 74 114 82 C100 92 90 108 84 132 Z" fill={cheveux} stroke={TRAIT} strokeWidth="2.4" />
+                <path d="M150 40 L150 64 M112 52 C100 66 94 84 92 104 M188 52 C200 66 206 84 208 104" stroke={mecheClaire} strokeWidth="1.8" fill="none" strokeLinecap="round" opacity=".8" />
+              </g>
+            ) : (
+              <g>
+                <path d="M84 124 C74 70 108 36 150 36 C194 36 228 70 216 124 C212 104 204 92 192 84 C176 96 128 98 104 84 C96 94 88 106 84 124 Z" fill={cheveux} stroke={TRAIT} strokeWidth="2.4" />
+                <path d="M110 56 C124 48 140 46 156 48 M174 52 C188 58 198 68 204 80" stroke={mecheClaire} strokeWidth="2" fill="none" strokeLinecap="round" opacity=".8" />
+              </g>
+            )
+          ) : null}
+
           {/* Casquette de pilote. */}
+          {casquette ? (
           <g transform="rotate(-3 150 70)">
             <path d="M72 66 C64 36 108 22 150 22 C192 22 236 36 228 66 C200 74 100 74 72 66 Z" fill={u("calot")} stroke={TRAIT} strokeWidth="2.4" />
             <path d="M84 50 C104 40 128 36 150 36" stroke="#6576c8" strokeWidth="3" fill="none" strokeLinecap="round" opacity=".5" />
@@ -380,6 +523,7 @@ export function PersonnagePilote({
             <path d="M108 98 C128 104 150 105 172 102" stroke="#5f6378" strokeWidth="2.2" fill="none" strokeLinecap="round" opacity=".7" />
             <Insigne x={150} y={52} echelle={0.82} />
           </g>
+          ) : null}
 
           {/* Casque radio. */}
           {casque ? (
