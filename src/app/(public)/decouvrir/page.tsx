@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { IconeBarres, IconeBoussole, IconeBulle, IconeCalendrier, IconeImport, IconeLivre, IconeSource } from "@/components/vitrine/icones";
 import { Apparition } from "@/components/vitrine/apparition";
 import { CinematiqueAccueil } from "@/components/vitrine/cinematique-accueil";
+import { Fiabilite } from "@/components/vitrine/fiabilite";
+import { Fonctions } from "@/components/vitrine/fonctions";
 import { SCRIPT_INTRO } from "@/components/vitrine/intro-cockpit-script";
+import { PrixPremium } from "@/components/vitrine/prix-premium";
 import { RecitDefilement } from "@/components/vitrine/recit-defilement";
 import { TutoInstallation } from "@/components/vitrine/tuto-installation";
 import { VisiteGuidee } from "@/components/vitrine/visite-guidee";
@@ -17,51 +19,12 @@ export const metadata: Metadata = {
     "AF Pro analyse tes résultats Pilotest, te donne tes priorités de la semaine et des cours sourcés.",
 };
 
-const FONCTIONS: { icone: ReactNode; titre: string; texte: string }[] = [
-  {
-    icone: <IconeImport />,
-    titre: "Tes résultats Pilotest, enfin lisibles",
-    texte: "Importe le fichier que Pilotest te laisse exporter. AF Pro classe tes tentatives par épreuve et par aptitude. Il ne demande jamais ton mot de passe Pilotest.",
-  },
-  {
-    icone: <IconeBarres />,
-    titre: "Ta progression, aptitude par aptitude",
-    texte: "Médiane de tes dernières Stanines, tendance, épreuves pas encore travaillées : tu vois d'un coup d'œil où tu en es.",
-  },
-  {
-    icone: <IconeCalendrier />,
-    titre: "Tes priorités de la semaine",
-    texte: "Des séances de 10 à 25 minutes, au rythme que tu choisis. Pas d'horaire imposé, pas de reproche si tu sautes une semaine.",
-  },
-  {
-    icone: <IconeLivre />,
-    titre: "Des cours sur PSY0, PSY1 et PSY2",
-    texte: "Le déroulé des étapes, des méthodes par aptitude, l'entretien et la gestion du stress.",
-  },
-  {
-    icone: <IconeBulle />,
-    titre: "L'anglais de l'aviation",
-    texte: "Test de niveau, vocabulaire en révisions espacées, écoute et expression orale.",
-  },
-  {
-    icone: <IconeBoussole />,
-    titre: "La culture aéronautique",
-    texte: "Instruments, météo, espaces aériens, histoire : des fiches courtes et un quiz corrigé.",
-  },
-];
-
 const GARANTIES = [
-  "Jamais ton mot de passe Pilotest",
-  "Sources affichées, de N1 à N4",
-  "Données hébergées dans l'UE",
-  "Sans engagement",
-] as const;
-
-const NIVEAUX = [
-  ["N1", "Fait officiel ou documenté", "border-vert"],
-  ["N2", "Témoignage direct de candidat", "border-ocre"],
-  ["N3", "Consensus des communautés", "border-ocre"],
-  ["N4", "Hypothèse ou interprétation", "border-filet"],
+  ["Ton mot de passe Pilotest", "AF Pro ne te le demande jamais. Tu importes toi-même ton fichier."],
+  ["Des sources affichées", "Chaque fiche dit d'où vient l'information, de N1 à N4."],
+  ["Tes données dans l'UE", "Elles sont hébergées en Europe. Le paiement passe par Stripe."],
+  ["Sans engagement", "Le suivi reste gratuit. Premium se résilie en quelques clics."],
+  ["Appli indépendante", "AF Pro n'est pas lié à Air France ni à Pilotest."],
 ] as const;
 
 const FAQ = [
@@ -103,8 +66,8 @@ export default async function Decouvrir() {
             Prépare les sélections Cadets <span className="text-jaune">avec méthode.</span>
           </h1>
           <p {...entree(260)} className="entree-hero max-w-xl text-lg leading-8 text-white/80">
-            AF Pro transforme tes résultats Pilotest en priorités claires, et t&apos;accompagne sur les cours, l&apos;anglais
-            et la culture aéronautique. Sans promesse de réussite : avec des sources.
+            Importe tes résultats Pilotest : AF Pro te dit quoi travailler. Des cours, de l&apos;anglais et de la culture
+            aéro, avec leurs sources.
           </p>
           <div {...entree(380)} className="entree-hero flex flex-wrap gap-3">
             <Link href="/inscription" className="rounded-full bg-jaune px-6 py-3 text-base font-semibold text-encre shadow-[0_10px_30px_-10px_rgba(255,225,106,0.7)] hover:!text-encre hover:brightness-105">
@@ -123,24 +86,12 @@ export default async function Decouvrir() {
         </div>
       </CinematiqueAccueil>
 
-      {/* Garanties */}
-      <ul {...entree(600)} className="entree-hero grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {GARANTIES.map((g) => (
-          <li key={g} className="flex items-center gap-2.5 rounded-[1.2rem] border border-filet bg-carte/70 px-4 py-3 text-sm leading-5 font-semibold">
-            <span aria-hidden className="shrink-0 text-bleu">
-              <IconeSource />
-            </span>
-            {g}
-          </li>
-        ))}
-      </ul>
-
       {/* Visite guidée */}
       <Section
         id="visite"
         surTitre="Visite guidée"
         titre="Fais le tour de l'appli en 30 secondes"
-        sousTitre="Touche un écran pour voir ce qu'il contient. Tout ce que tu vois ici est un exemple, avec un candidat fictif."
+        sousTitre="Regarde la démo comme une vidéo. Touche le téléphone pour mettre en pause, ou choisis un chapitre."
       >
         <VisiteGuidee />
       </Section>
@@ -159,36 +110,17 @@ export default async function Decouvrir() {
       <RecitDefilement />
 
       {/* Fonctions */}
-      <Section surTitre="Fonctions" titre="Toute ta préparation, au même endroit" sousTitre="Ce qu'AF Pro fait pour toi, de l'import de tes résultats aux cours.">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FONCTIONS.map((f) => (
-            <div key={f.titre} className="flex flex-col gap-3 rounded-xl border border-filet bg-carte p-5 transition duration-300 hover:-translate-y-1 hover:border-encre/40 hover:shadow-[0_18px_40px_-28px_rgba(29,29,50,0.5)]">
-              <span className="flex size-10 items-center justify-center rounded-lg bg-surligneur text-vert">{f.icone}</span>
-              <h3 className="font-serif text-xl font-medium leading-snug">{f.titre}</h3>
-              <p className="text-sm leading-6 text-doux">{f.texte}</p>
-            </div>
-          ))}
-        </div>
+      <Section surTitre="En bref" titre="Ce que tu peux faire avec AF Pro" sousTitre="Six choses, en une phrase chacune. Touche une carte pour en savoir plus.">
+        <Fonctions />
       </Section>
 
       {/* Fiabilité */}
       <Section
-        titre="Des informations dont tu connais la source"
-        sousTitre="Sur les sélections, on lit de tout. Dans AF Pro, chaque fiche affiche sa source, sa date et son niveau de fiabilité. Un témoignage n'est jamais présenté comme officiel."
+        surTitre="Fiabilité"
+        titre="Tu sais toujours d'où vient l'info"
+        sousTitre="Sur les sélections, on lit de tout. Dans AF Pro, chaque fiche a un niveau de N1 à N4. Choisis-en un pour voir ce qu'il veut dire."
       >
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {NIVEAUX.map(([n, nom, bord]) => (
-            <div key={n} className={`flex items-center gap-3 rounded-xl border-l-4 bg-carte p-4 ${bord}`}>
-              <span className="text-vert">
-                <IconeSource />
-              </span>
-              <span className="flex flex-col">
-                <span className="font-mono text-sm font-semibold">{n}</span>
-                <span className="text-sm text-doux">{nom}</span>
-              </span>
-            </div>
-          ))}
-        </div>
+        <Fiabilite />
       </Section>
 
       {/* Formules */}
@@ -211,12 +143,7 @@ export default async function Decouvrir() {
           <div className="flex flex-col gap-4 rounded-xl border-2 border-encre bg-carte p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="font-serif text-2xl font-medium">Premium</h3>
-              {prix ? (
-                <span className="flex flex-col items-end">
-                  <span className="font-serif text-3xl">{formaterPrix(prix.mensuel)}</span>
-                  <span className="text-xs text-doux">par mois, ou {formaterPrix(prix.annuel)} par an</span>
-                </span>
-              ) : null}
+              {prix ? <PrixPremium mensuel={formaterPrix(prix.mensuel)} annuel={formaterPrix(prix.annuel)} /> : null}
             </div>
             <ul className="flex flex-col gap-2 text-sm leading-6">
               {PREMIUM.map((x) => (
@@ -267,6 +194,21 @@ export default async function Decouvrir() {
         </div>
       </section>
       </Apparition>
+
+      {/* Bon à savoir */}
+      <section aria-labelledby="bon-a-savoir" className="flex flex-col gap-4 border-t border-filet pt-8">
+        <h2 id="bon-a-savoir" className="text-xs font-semibold tracking-wider text-doux uppercase">
+          Bon à savoir
+        </h2>
+        <dl className="grid gap-x-8 gap-y-4 text-sm leading-6 sm:grid-cols-2 lg:grid-cols-3">
+          {GARANTIES.map(([titre, texte]) => (
+            <div key={titre} className="flex flex-col">
+              <dt className="font-semibold">{titre}</dt>
+              <dd className="text-doux">{texte}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     </div>
   );
 }

@@ -7,22 +7,22 @@ import type { Ciel } from "@/components/vitrine/ciel-3d";
 
 /*
  * En-tête cinématique de la vitrine.
- * Première visite : on est dans le cockpit, on en sort, on monte à travers les nuages jusqu'au soleil, « AF Pro » apparaît,
- * puis le ciel 3D reste vivant derrière le titre. Visites suivantes : le ciel est là tout de suite, sans cinématique.
- * Le script de `intro-cockpit-script.ts`, posé par la page juste avant, évite tout clignotement avant React.
+ * Première visite : on est assis dans un cockpit modélisé en 3D, on traverse le pare-brise, on monte à travers les nuages
+ * jusqu'au soleil, « AF Pro » apparaît, puis le ciel 3D reste vivant derrière le titre. Visites suivantes : le ciel est là
+ * tout de suite. Sans WebGL, un cockpit dessiné en SVG joue la même séquence. Le script de `intro-cockpit-script.ts`,
+ * posé par la page juste avant, évite tout clignotement avant React.
  */
-const SORTIE_COCKPIT = 1300;
-const TITRE = 2300;
-const FIN = 4600;
+const REPERES_3D = { titre: 4500, fin: 6500 };
+const REPERES_SECOURS = { sortie: 1300, titre: 2300, fin: 4600 };
 
-type Phase = "cockpit" | "montee" | "titre" | "fin";
+type Phase = "chargement" | "cockpit" | "montee" | "titre" | "fin";
 
 export function CinematiqueAccueil({ children }: { children: ReactNode }) {
   const toileRef = useRef<HTMLCanvasElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const cielRef = useRef<Ciel | null>(null);
   const minuteurs = useRef<number[]>([]);
-  const [phase, setPhase] = useState<Phase>("cockpit");
+  const [phase, setPhase] = useState<Phase>("chargement");
   const [pret3d, setPret3d] = useState(false);
 
   const liberer = () => {
@@ -49,15 +49,22 @@ export function CinematiqueAccueil({ children }: { children: ReactNode }) {
     if (vue) programmer(0, liberer);
     else document.documentElement.style.overflow = "hidden";
 
-    const lancerSequence = () => {
+    const sequence3d = () => {
       if (vue || annule) return;
       cielRef.current?.cinematique();
-      programmer(SORTIE_COCKPIT, () => setPhase("montee"));
-      programmer(TITRE, () => setPhase("titre"));
-      programmer(FIN, liberer);
+      setPhase("cockpit");
+      programmer(REPERES_3D.titre, () => setPhase("titre"));
+      programmer(REPERES_3D.fin, liberer);
+    };
+    const sequenceSecours = () => {
+      if (vue || annule) return;
+      setPhase("cockpit");
+      programmer(REPERES_SECOURS.sortie, () => setPhase("montee"));
+      programmer(REPERES_SECOURS.titre, () => setPhase("titre"));
+      programmer(REPERES_SECOURS.fin, liberer);
     };
 
-    // La 3D se charge à part ; sans WebGL, le ciel dessiné en CSS reste affiché et la séquence se joue quand même.
+    // La 3D se charge à part ; sans WebGL, le ciel dessiné en CSS et le cockpit SVG prennent le relais.
     import("@/components/vitrine/ciel-3d")
       .then(({ creerCiel }) => {
         if (annule || !toileRef.current) return;
@@ -67,9 +74,10 @@ export function CinematiqueAccueil({ children }: { children: ReactNode }) {
         if (vue) ciel.finir();
         if (reduit) window.setTimeout(() => ciel.actif(false), 300);
         setPret3d(true);
-        lancerSequence();
+        // Une image pour laisser le cockpit se dessiner avant de lever le rideau.
+        requestAnimationFrame(() => requestAnimationFrame(sequence3d));
       })
-      .catch(() => lancerSequence());
+      .catch(sequenceSecours);
 
     return () => {
       annule = true;
@@ -117,8 +125,8 @@ export function CinematiqueAccueil({ children }: { children: ReactNode }) {
       </div>
 
       {phase !== "fin" ? (
-        <div className={`cinematique-voile cinematique-voile--${phase}`}>
-          <Cockpit />
+        <div className={`cinematique-voile cinematique-voile--${phase} ${pret3d ? "cinematique-voile--3d" : ""}`}>
+          {pret3d ? null : <Cockpit />}
           <div aria-hidden className="cinematique-voile__titre">
             <span className="flex items-center gap-3">
               <Logo taille={52} />
@@ -135,7 +143,7 @@ export function CinematiqueAccueil({ children }: { children: ReactNode }) {
   );
 }
 
-/** Silhouette du cockpit au premier plan : pare-brise, montant central, auvent et écrans allumés. */
+/** Cockpit de secours (sans WebGL) : silhouette au premier plan : pare-brise, montant central, auvent et écrans allumés. */
 function Cockpit() {
   const ecran = (x: number, y: number, l: number, h: number, type: "pfd" | "nd" | "moteur") => (
     <g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
