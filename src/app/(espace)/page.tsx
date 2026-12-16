@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CarnetHero } from "@/components/carnet-hero";
 import { CompteARebours } from "@/components/compte-a-rebours";
-import { teintValide } from "@/components/personnage-pilote";
+import { teintValide } from "@/lib/avatar/teint";
 import { Salutation } from "@/components/salutation";
 import { CarteIndice } from "@/components/indice";
 import { CarteTempsPilotest } from "@/components/temps-pilotest";

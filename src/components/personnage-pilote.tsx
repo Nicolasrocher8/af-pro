@@ -8,7 +8,9 @@ import { useId } from "react";
  * Suit l'avatar choisi dans le profil (pilote femme ou homme, teint de peau).
  */
 
-export type Teint = "defaut" | "clair" | "clair_moyen" | "moyen" | "fonce_moyen" | "fonce";
+import type { Teint } from "@/lib/avatar/teint";
+
+export type { Teint };
 
 const PEAUX: Record<Teint, { lumiere: string; peau: string; ombre: string; levre: string }> = {
   defaut: { lumiere: "#fbe0c8", peau: "#f1c39d", ombre: "#d99c74", levre: "#d9787a" },
@@ -21,9 +23,6 @@ const PEAUX: Record<Teint, { lumiere: string; peau: string; ombre: string; levre
 
 const CONTOUR = "#2a1b12";
 
-export function teintValide(x: string | null | undefined): Teint {
-  return x && x in PEAUX ? (x as Teint) : "defaut";
-}
 
 type Props = {
   pilote?: "femme" | "homme";
