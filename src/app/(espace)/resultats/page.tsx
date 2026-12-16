@@ -26,27 +26,56 @@ function cleMoisParis(date: Date) {
 type Rejet = { ligne: number; raison: string };
 
 const EMOJI_APTITUDE: Record<string, string> = {
-  "vision-spatiale": "🧊",
+  "vision-spatiale": "📐",
   "memoire-travail": "🧠",
-  attention: "🎯",
-  "raisonnement-numerique": "🔢",
-  verbal: "🔤",
+  attention: "👁️",
+  "raisonnement-numerique": "🧮",
+  verbal: "💬",
   psychomotricite: "🎮",
   "culture-aero": "✈️",
   anglais: "🇬🇧",
-  "non-classee": "📌",
+  "non-classee": "🧩",
+};
+
+const EMOJI_EPREUVE: Record<string, string> = {
+  "objets 3d": "📦",
+  "cubes 2d 3d psy0 air france": "🧊",
+  "memory 2 back couleurs": "🧠",
+  "m2 back numerique": "🔢",
+  "memoire de travail i": "💭",
+  "pair ou impair": "⚖️",
+  "formes et couleurs": "🎨",
+  billes: "🟠",
+  "grilles de calculs": "📊",
+  "calcul mental 1": "➗",
+  "boites a mots": "🗃️",
+  "mots en etoile": "⭐",
+  "lecture de textes": "📖",
+  "psychomoteur psy0 af cadet": "🕹️",
+  "pilapt suivi ils": "🛬",
+  airways: "🛫",
+  "culture aeronautique psy0 cadets air france": "🛩️",
+  "anglais preselection cadets air france": "🗣️",
+  "formes glissees ii": "🔀",
 };
 
 function emojiEpreuve(nom: string) {
-  const n = nom.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  if (n.includes("anglais")) return "🇬🇧";
-  if (n.includes("culture") || n.includes("aero") || n.includes("aviat")) return "✈️";
-  if (n.includes("memoire") || n.includes("memory")) return "🧠";
-  if (n.includes("spatial") || n.includes("cube") || n.includes("3d") || n.includes("rotation")) return "🧊";
-  if (n.includes("calcul") || n.includes("numerique") || n.includes("domino")) return "🔢";
-  if (n.includes("verbal") || n.includes("mot") || n.includes("texte")) return "🔤";
-  if (n.includes("psychomoteur") || n.includes("coordination")) return "🎮";
-  if (n.includes("attention") || n.includes("vitesse") || n.includes("pair")) return "🎯";
+  const n = nom
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+  const emoji = EMOJI_EPREUVE[n];
+  if (emoji) return emoji;
+  if (n.includes("anglais")) return "🗣️";
+  if (n.includes("culture") || n.includes("aero") || n.includes("aviat")) return "🛩️";
+  if (n.includes("memoire") || n.includes("memory")) return "💭";
+  if (n.includes("spatial") || n.includes("cube") || n.includes("3d") || n.includes("rotation")) return "📐";
+  if (n.includes("calcul") || n.includes("numerique") || n.includes("domino")) return "➗";
+  if (n.includes("verbal") || n.includes("mot") || n.includes("texte")) return "📖";
+  if (n.includes("psychomoteur") || n.includes("coordination")) return "🕹️";
+  if (n.includes("attention") || n.includes("vitesse") || n.includes("pair")) return "👁️";
   return "🧩";
 }
 
