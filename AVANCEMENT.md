@@ -180,7 +180,8 @@ Ordre : 6a vérifications (0 €) · 6b nom de domaine et e-mails · 6c bêta fe
 - Troisième version (16 décembre 2026, demande de Nicolas) : ciel de matinée clair, cockpit éclairé avec instruments détaillés (écran de vol, navigation, moteurs, cadrans de secours à aiguilles, levier de train) ;
   nouvelle intro au lancement de l'espace connecté (ciel bleu, avion stylisé qui se décompose en « MyCadet », une fois par ouverture) ; page d'accueil allégée : « Comment ça marche » retiré (doublon de la démo), consignes de la démo et du tutoriel d'installation affichées en sous-titres dans le téléphone, textes raccourcis.
   Renommage en « MyCadet » (16 déc., validé par Nicolas) : tous les textes de l'interface, le nom de l'appli (manifest, titre des pages), les notifications, les modèles d'e-mail, le README et la doc.
-  ⚠️ Restent à faire par Nicolas ou plus tard : recoller les modèles d'e-mail dans Supabase ; renommer le produit dans Stripe ; les textes des fiches en base disent encore « AF Pro » (migration à proposer, rien n'a été modifié à distance) ; l'adresse af-pro-three.vercel.app et les noms de fichiers internes (icônes, clés) restent inchangés ; les icônes ne contiennent pas de nom.
+  ⚠️ Restent à faire par Nicolas ou plus tard : recoller les modèles d'e-mail dans Supabase ; renommer le produit dans Stripe ; l'adresse af-pro-three.vercel.app et les noms de fichiers internes (icônes, clés) restent inchangés ; les icônes ne contiennent pas de nom.
+  Base Supabase : migration `20261216145818_renommage_mycadet` appliquée le 16 déc. avec l'accord de Nicolas (14 fiches sur 25 renommées, rien supprimé, chaque modification au journal ; plus aucun « AF Pro » en base).
 - Prochaine séance : traiter les retours de la bêta ; puis 6d (démarches de Nicolas) et 6e (passage au payant, chaque dépense avec son accord).
 
 ## Phases suivantes
