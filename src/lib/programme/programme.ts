@@ -7,6 +7,7 @@ import type { StatsEpreuve } from "../stats/calculs";
 
 /** Épreuve du référentiel jamais tentée, rattachée à une aptitude pas encore travaillée. */
 export type ADecouvrir = { epreuve: string; aptitudeId: string; aptitude: string };
+export type EpreuveProgramme = Pick<StatsEpreuve, "epreuve" | "aptitudeId" | "tentatives" | "mediane5" | "tendance">;
 
 export type Reglages = { seancesParSemaine: number; minutesParSeance: number };
 export const DUREES_SEANCE = [10, 15, 20, 25, 30, 35, 40, 45, 50] as const;
@@ -47,7 +48,7 @@ function etaler(n: number, jours: string[]) {
 }
 
 /** Besoin d'entraînement d'une épreuve : plus il est grand, plus elle revient souvent. */
-function besoin(e: StatsEpreuve): { score: number; pourquoi: string } {
+function besoin(e: EpreuveProgramme): { score: number; pourquoi: string } {
   if (e.mediane5 === null) {
     return { score: 5, pourquoi: `${e.tentatives} tentative${e.tentatives > 1 ? "s" : ""} : encore trop peu pour mesurer ton niveau` };
   }
@@ -57,7 +58,7 @@ function besoin(e: StatsEpreuve): { score: number; pourquoi: string } {
 }
 
 export function construireProgramme(
-  epreuves: StatsEpreuve[],
+  epreuves: EpreuveProgramme[],
   aDecouvrir: ADecouvrir[],
   reglages: Reglages,
   faites: Set<number>,

@@ -2,6 +2,7 @@
 
 import { useEffect, useOptimistic, useRef, useState, useTransition, type PointerEvent as ReactPointerEvent } from "react";
 import type { Seance } from "@/lib/programme/programme";
+import { lienPilotest } from "@/lib/programme/liens-pilotest";
 import { cocherSeance, deplacerSeance } from "./actions";
 
 const jourLong = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
@@ -140,12 +141,26 @@ function CarteSeance({
       </div>
       {seance.epreuves.length ? (
         <ul className={`flex flex-col gap-1 ${compacte ? "" : "border-t border-filet/70 pt-2"}`}>
-          {seance.epreuves.map((epreuve) => (
-            <li key={epreuve.nom} className="flex flex-col">
-              <span className={`text-xs leading-5 ${affichee ? "text-doux" : "font-medium text-encre"}`}>{epreuve.nom}</span>
-              {!compacte ? <span className="text-[11px] leading-4 text-doux">{epreuve.pourquoi}</span> : null}
-            </li>
-          ))}
+          {seance.epreuves.map((epreuve) => {
+            const lien = lienPilotest(epreuve.nom);
+            return (
+              <li key={epreuve.nom} className="flex flex-col gap-0.5">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+                  <span className={`text-xs leading-5 ${affichee ? "text-doux" : "font-medium text-encre"}`}>{epreuve.nom}</span>
+                  <a
+                    href={lien.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-no-drag
+                    className="min-h-8 rounded-full px-2 py-1 text-[10px] font-semibold text-bleu hover:bg-bleu/5 hover:underline"
+                  >
+                    {lien.action === "Ouvrir l’exercice" ? "Ouvrir ↗" : `${lien.action} ↗`}
+                  </a>
+                </div>
+                {!compacte ? <span className="text-[11px] leading-4 text-doux">{epreuve.pourquoi}</span> : null}
+              </li>
+            );
+          })}
         </ul>
       ) : <p className="text-xs text-doux">Choisis librement tes épreuves.</p>}
       {!affichee ? (
@@ -330,6 +345,9 @@ export function Seances({ semaine, seances, aujourdhui }: { semaine: string; sea
                   </header>
                   <div className="flex min-h-36 flex-col gap-2 p-2">
                     {seancesParJour(date).map((seance) => <CarteSeance key={seance.numero} seance={seance} semaine={semaine} jours={jours} aujourdhui={aujourdhui} compacte glissee={numeroGlisse === seance.numero} onPointerDown={commencerGlisser} onDeplacer={deplacer} />)}
+                    {!seancesParJour(date).length && date >= aujourdhui ? (
+                      <p className="py-3 text-center text-[11px] text-doux">{aPlacer.length ? "Aucune séance placée" : "Repos proposé"}</p>
+                    ) : null}
                   </div>
                 </section>
               );
