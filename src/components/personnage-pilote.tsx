@@ -1,28 +1,28 @@
 "use client";
 
 import { useId } from "react";
+import type { Teint } from "@/lib/avatar/teint";
 
 /**
- * Personnage pilote dessiné à la main (style avatar de dessin animé), avec volumes et ombres.
+ * Personnage pilote façon avatar de dessin animé : grosse tête, grands yeux, sourire,
+ * contour fin et ombres douces, corps entier.
  * Uniforme générique : aucun logo, aucune couleur ni insigne de compagnie réelle.
  * Suit l'avatar choisi dans le profil (pilote femme ou homme, teint de peau).
  */
 
-import type { Teint } from "@/lib/avatar/teint";
-
 export type { Teint };
 
 const PEAUX: Record<Teint, { lumiere: string; peau: string; ombre: string; levre: string }> = {
-  defaut: { lumiere: "#fbe0c8", peau: "#f1c39d", ombre: "#d99c74", levre: "#d9787a" },
-  clair: { lumiere: "#fff0e4", peau: "#f7d9c2", ombre: "#e2b394", levre: "#e08a8a" },
-  clair_moyen: { lumiere: "#f5d0ae", peau: "#e6b48a", ombre: "#c98d63", levre: "#c9706c" },
-  moyen: { lumiere: "#dcaa7f", peau: "#c58b5e", ombre: "#a26a40", levre: "#a85a50" },
-  fonce_moyen: { lumiere: "#b07a52", peau: "#94603c", ombre: "#74472a", levre: "#7d4036" },
-  fonce: { lumiere: "#7a5136", peau: "#5e3c27", ombre: "#432a1a", levre: "#5a2e26" },
+  defaut: { lumiere: "#fbe0c8", peau: "#efbf98", ombre: "#cf9068", levre: "#c4475a" },
+  clair: { lumiere: "#fff1e6", peau: "#f6d6bd", ombre: "#dcaa8a", levre: "#d0586a" },
+  clair_moyen: { lumiere: "#f4cfaa", peau: "#e0aa7e", ombre: "#bd8057", levre: "#b8424f" },
+  moyen: { lumiere: "#deaa7c", peau: "#c08456", ombre: "#9a6038", levre: "#9e3445" },
+  fonce_moyen: { lumiere: "#b88358", peau: "#93603c", ombre: "#6f4427", levre: "#7e2a37" },
+  fonce: { lumiere: "#8a5c3c", peau: "#62402a", ombre: "#43291a", levre: "#6a2230" },
 };
 
-const CONTOUR = "#2a1b12";
-
+const TRAIT = "#2b1a12";
+const OR = "#e9b54a";
 
 type Props = {
   pilote?: "femme" | "homme";
@@ -37,24 +37,34 @@ type Props = {
   titre?: string;
 };
 
-/** Ailes dorées génériques avec couronne de feuilles, sans logo. */
-function Insigne({ x, y, echelle = 1, or }: { x: number; y: number; echelle?: number; or: string }) {
+/** Ailes dorées génériques, sans logo. */
+function Insigne({ x, y, echelle = 1 }: { x: number; y: number; echelle?: number }) {
   const plume = (sens: 1 | -1) => (
     <g transform={`scale(${sens} 1)`}>
-      <path d="M5 -1 C12 -7 24 -9 34 -5 C27 -4 21 -2 17 0 C23 0 28 1 31 3 C24 4 18 4 13 3 C17 5 20 7 21 9 C14 8 9 6 5 3 Z" fill={or} />
-      <path d="M9 -2 C16 -5 23 -6 29 -5 M11 1 C17 0 22 1 27 2 M10 4 C14 4.5 17 6 19 7.5" stroke="#9a6a1c" strokeWidth=".7" fill="none" opacity=".7" />
+      <path d="M5 -1 C12 -7 24 -9 34 -5 C27 -4 21 -2 17 0 C23 0 28 1 31 3 C24 4 18 4 13 3 C17 5 20 7 21 9 C14 8 9 6 5 3 Z" fill={OR} stroke="#8a5d14" strokeWidth=".8" strokeLinejoin="round" />
     </g>
   );
   return (
     <g transform={`translate(${x} ${y}) scale(${echelle})`}>
       {plume(1)}
       {plume(-1)}
-      <circle r="6" fill={or} />
-      <circle r="4" fill="#1d2550" />
-      <path d="M0 -2.6 L.8 -.8 L2.6 -.6 L1.2 .6 L1.6 2.5 L0 1.5 L-1.6 2.5 L-1.2 .6 L-2.6 -.6 L-.8 -.8 Z" fill={or} />
+      <circle r="6" fill={OR} stroke="#8a5d14" strokeWidth=".8" />
+      <circle r="3.6" fill="#1d2550" />
     </g>
   );
 }
+
+/** Tube avec contour : un trait épais sombre, puis le même trait un peu plus fin par-dessus. */
+function Tube({ d, largeur, couleur }: { d: string; largeur: number; couleur: string }) {
+  return (
+    <>
+      <path d={d} fill="none" stroke={TRAIT} strokeWidth={largeur + 4} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={d} fill="none" stroke={couleur} strokeWidth={largeur} strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  );
+}
+
+const DOIGTS = ["M248 230 L245 205", "M256 228 L256 200", "M263 229 L266 204", "M269 234 L275 214", "M245 248 L232 232"];
 
 export function PersonnagePilote({
   pilote = "femme",
@@ -69,269 +79,278 @@ export function PersonnagePilote({
   const u = (nom: string) => `url(#${id}${nom})`;
   const { lumiere, peau, ombre, levre } = PEAUX[teint] ?? PEAUX.defaut;
   const femme = pilote === "femme";
-  const sombre = teint === "fonce" || teint === "fonce_moyen";
-  const cheveux = sombre ? ["#2e231d", "#0c0806"] : ["#5a3e2c", "#24170f"];
-  const reflet = sombre ? "#5b4a40" : "#8a6448";
+  const sombre = teint === "fonce" || teint === "fonce_moyen" || teint === "moyen";
+  const cheveux = sombre ? "#1d130e" : "#3b2519";
+  const mecheClaire = sombre ? "#4a382e" : "#7a5238";
+
+  // Visage : un peu plus anguleux pour l'homme.
+  const visage = femme
+    ? "M150 50 C107 50 83 84 84 128 C85 162 98 190 117 209 C129 221 140 228 150 228 C160 228 171 221 183 209 C202 190 215 162 216 128 C217 84 193 50 150 50 Z"
+    : "M150 50 C106 50 82 84 83 128 C84 166 96 196 116 214 C128 224 140 229 150 229 C160 229 172 224 184 214 C204 196 216 166 217 128 C218 84 194 50 150 50 Z";
+
+  // Œil gauche (à l'écran), l'autre est son reflet.
+  const oeil = (
+    <g>
+      <path d="M101 148 C107 135 133 131 143 145 C135 155 109 158 101 148 Z" fill="#fff" />
+      <g clipPath={u("oeil")}>
+        <circle cx="123" cy="145" r="11" fill={u("iris")} />
+        <circle cx="123" cy="145" r="5.2" fill="#140a06" />
+        <circle cx="127.5" cy="140.5" r="3.2" fill="#fff" />
+        <circle cx="119" cy="149.5" r="1.4" fill="#fff" opacity=".85" />
+        <path d="M100 140 C110 134 134 132 146 142 L146 136 L100 134 Z" fill={ombre} opacity=".35" />
+      </g>
+      <path d="M103 136 C112 127 132 127 142 135" fill="none" stroke={ombre} strokeWidth="1.6" strokeLinecap="round" opacity=".8" />
+      <path d="M105 152 C113 157 131 156 139 149" fill="none" stroke={TRAIT} strokeWidth="1.1" strokeLinecap="round" opacity=".45" />
+      <path
+        d={femme ? "M92 140 C95 143 98 146 100 148 C105 134 133 129 144 145 C134 133 110 132 101 143 C98 141 95 140 92 140 Z" : "M100 148 C105 135 133 130 144 145 C134 134 110 133 100 148 Z"}
+        fill={TRAIT}
+        stroke={TRAIT}
+        strokeWidth={femme ? 2.6 : 2}
+        strokeLinejoin="round"
+      />
+    </g>
+  );
+
+  const sourcil = femme
+    ? "M100 125 C109 112 129 109 143 117 C141 119 139 119 137 118 C126 114 112 116 103 127 Z"
+    : "M98 124 C108 111 130 108 144 115 C143 120 140 121 137 120 C126 116 112 118 102 129 Z";
+
+  // Bras droit : coucou ou le long du corps.
+  const brasDroit = salue ? "M206 280 L243 324 L254 264" : "M202 280 C216 304 222 340 222 388";
+  const brasGauche = "M98 280 C84 304 78 340 78 388";
+
+  const manchettes = (x: number, y: number, angle: number) => (
+    <g transform={`translate(${x} ${y}) rotate(${angle})`}>
+      {[0, 6, 12].map((dy) => (
+        <path key={dy} d={`M-12.5 ${dy} L12.5 ${dy}`} stroke={OR} strokeWidth="2.6" strokeLinecap="round" />
+      ))}
+    </g>
+  );
 
   return (
     <svg
-      viewBox={buste ? "46 12 148 196" : "0 0 240 280"}
+      viewBox={buste ? "52 14 196 270" : "28 8 264 548"}
       className={["personnage", salue ? "personnage--salue" : "", className].filter(Boolean).join(" ")}
       role={titre ? "img" : undefined}
       aria-hidden={titre ? undefined : true}
       aria-label={titre}
     >
       <defs>
-        <radialGradient id={`${id}peau`} cx="46%" cy="40%" r="62%">
+        <radialGradient id={`${id}peau`} cx="40%" cy="36%" r="70%">
           <stop offset="0" stopColor={lumiere} />
-          <stop offset=".62" stopColor={peau} />
+          <stop offset=".55" stopColor={peau} />
           <stop offset="1" stopColor={ombre} />
         </radialGradient>
-        <linearGradient id={`${id}cou`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={ombre} />
-          <stop offset=".45" stopColor={peau} />
-          <stop offset="1" stopColor={peau} />
-        </linearGradient>
         <linearGradient id={`${id}main`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor={lumiere} />
-          <stop offset="1" stopColor={ombre} />
+          <stop offset="1" stopColor={peau} />
         </linearGradient>
-        <linearGradient id={`${id}veste`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#2c3a78" />
-          <stop offset="1" stopColor="#161e48" />
+        <radialGradient id={`${id}iris`} cx="50%" cy="35%" r="60%">
+          <stop offset="0" stopColor="#a8703f" />
+          <stop offset=".6" stopColor="#5c3418" />
+          <stop offset="1" stopColor="#24130a" />
+        </radialGradient>
+        <linearGradient id={`${id}veste`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#36458a" />
+          <stop offset=".5" stopColor="#26326e" />
+          <stop offset="1" stopColor="#161d48" />
         </linearGradient>
-        <linearGradient id={`${id}manche`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#141b42" />
-          <stop offset=".55" stopColor="#25316a" />
-          <stop offset="1" stopColor="#1a2352" />
-        </linearGradient>
-        <linearGradient id={`${id}chemise`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#dfe4ef" />
-        </linearGradient>
-        <linearGradient id={`${id}cravate`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#0f1430" />
-          <stop offset=".5" stopColor="#263066" />
-          <stop offset="1" stopColor="#0f1430" />
+        <linearGradient id={`${id}pantalon`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#2e3b7a" />
+          <stop offset=".5" stopColor="#212b62" />
+          <stop offset="1" stopColor="#141a42" />
         </linearGradient>
         <linearGradient id={`${id}calot`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#34438a" />
-          <stop offset="1" stopColor="#18204c" />
+          <stop offset="0" stopColor="#3a4994" />
+          <stop offset="1" stopColor="#1a2250" />
         </linearGradient>
-        <linearGradient id={`${id}visiere`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#3a3e55" />
-          <stop offset=".35" stopColor="#14162a" />
-          <stop offset="1" stopColor="#05060d" />
+        <linearGradient id={`${id}levre`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={levre} />
+          <stop offset="1" stopColor={femme ? "#7d1c2c" : ombre} />
         </linearGradient>
-        <linearGradient id={`${id}or`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fbe39a" />
-          <stop offset=".5" stopColor="#e0ad45" />
-          <stop offset="1" stopColor="#a8741f" />
+        <linearGradient id={`${id}cheveux`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={mecheClaire} />
+          <stop offset=".45" stopColor={cheveux} />
+          <stop offset="1" stopColor={cheveux} />
         </linearGradient>
-        <linearGradient id={`${id}cheveux`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={cheveux[0]} />
-          <stop offset="1" stopColor={cheveux[1]} />
-        </linearGradient>
-        <radialGradient id={`${id}iris`} cx="50%" cy="40%" r="60%">
-          <stop offset="0" stopColor="#a8744a" />
-          <stop offset=".6" stopColor="#6b4225" />
-          <stop offset="1" stopColor="#2e1a0d" />
-        </radialGradient>
-        <radialGradient id={`${id}joue`} cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor="#ff6f6f" stopOpacity=".38" />
-          <stop offset="1" stopColor="#ff6f6f" stopOpacity="0" />
-        </radialGradient>
-        <filter id={`${id}flou`} x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="3" />
-        </filter>
-        <clipPath id={`${id}oeilG`}>
-          <path d="M87 122 C92 113 108 112 114 120 C109 127.5 93 129 87 122 Z" />
+        <clipPath id={`${id}visage`}>
+          <path d={visage} />
         </clipPath>
-        <clipPath id={`${id}oeilD`}>
-          <path d="M153 122 C148 113 132 112 126 120 C131 127.5 147 129 153 122 Z" />
+        <clipPath id={`${id}oeil`}>
+          <path d="M101 148 C107 135 133 131 143 145 C135 155 109 158 101 148 Z" />
         </clipPath>
       </defs>
 
-      <g className="personnage__corps">
-        {/* Cheveux longs derrière la tête (pilote femme). */}
+      <g className="personnage__corps" strokeLinejoin="round">
+        {/* Cheveux, derrière la tête. */}
         {femme ? (
-          <g transform="translate(120 198) scale(1.07) translate(-120 -186)">
-            <path d="M64 96 C50 140 50 180 62 202 C68 214 82 220 92 212 C86 206 88 196 97 190 L143 190 C152 196 154 206 148 212 C158 220 172 214 178 202 C190 180 190 140 176 96 Z" fill={u("cheveux")} />
-            <path d="M68 124 C62 152 62 178 72 198 C76 206 82 210 88 210 M172 124 C178 152 178 178 168 198 C164 206 158 210 152 210" stroke={reflet} strokeWidth="2.4" fill="none" opacity=".6" strokeLinecap="round" />
-            <path d="M76 140 C72 162 74 182 82 196 M164 140 C168 162 166 182 158 196" stroke={reflet} strokeWidth="1.4" fill="none" opacity=".45" strokeLinecap="round" />
-          </g>
-        ) : null}
-
-        {/* Bras gauche, le long du corps. */}
-        {!buste ? (
-          <g>
-            <path d="M60 220 C44 232 38 256 40 280 L68 280 C68 262 72 246 80 232 Z" fill={u("manche")} />
-            <rect x="40" y="262" width="28" height="3.6" rx="1.2" fill={u("or")} />
-            <rect x="40" y="268" width="28" height="3.6" rx="1.2" fill={u("or")} />
-            <rect x="40" y="274" width="28" height="3.6" rx="1.2" fill={u("or")} />
-          </g>
-        ) : null}
-
-        {/* Veste. */}
-        <path d="M44 280 C46 238 66 214 120 206 C174 214 194 238 196 280 Z" fill={u("veste")} />
-        <path d="M62 236 C72 220 92 212 110 210" stroke="#3d4c94" strokeWidth="3" fill="none" opacity=".5" strokeLinecap="round" />
-        {/* Chemise et col. */}
-        <path d="M98 208 L120 254 L142 208 Z" fill={u("chemise")} />
-        <path d="M100 206 L111 232 L120 214 Z" fill="#fff" stroke="#c9cfdc" strokeWidth="1" strokeLinejoin="round" />
-        <path d="M140 206 L129 232 L120 214 Z" fill="#fff" stroke="#c9cfdc" strokeWidth="1" strokeLinejoin="round" />
-        {/* Cravate. */}
-        <path d="M114 214 L126 214 L128 222 L120 226 L112 222 Z" fill={u("cravate")} />
-        <path d="M113 224 L127 224 L131 262 L120 274 L109 262 Z" fill={u("cravate")} />
-        <path d="M112 234 L129 228 M111 246 L130 239 M110 258 L131 251" stroke="#e0ad45" strokeWidth="1.4" opacity=".35" />
-        {/* Revers. */}
-        <path d="M98 208 C92 226 98 250 120 268 L106 280 L82 280 C80 250 86 226 98 208 Z" fill="#24306c" />
-        <path d="M142 208 C148 226 142 250 120 268 L134 280 L158 280 C160 250 154 226 142 208 Z" fill="#24306c" />
-        <path d="M98 208 C92 226 98 250 120 268 C142 250 148 226 142 208" stroke="#0e1433" strokeWidth="1.4" fill="none" opacity=".6" />
-        <path d="M92 232 L100 240 M148 232 L140 240" stroke="#0e1433" strokeWidth="1.4" opacity=".6" />
-        {/* Ailes sur la poitrine, badge nominatif, boutons. */}
-        <Insigne x={160} y={234} echelle={0.5} or={u("or")} />
-        <rect x="150" y="246" width="22" height="6" rx="1.5" fill={u("or")} opacity=".9" />
-        <circle cx="120" cy="276" r="3.2" fill={u("or")} />
-        <circle cx="119" cy="275" r="1" fill="#fff6d6" />
-
-        {/* Cou. */}
-        <path d="M103 180 L137 180 L139 210 C130 218 110 218 102 210 Z" fill={u("cou")} />
-        <ellipse cx="120" cy="184" rx="24" ry="6" fill={ombre} opacity=".55" filter={u("flou")} />
-
-        <g transform="translate(120 198) scale(1.07) translate(-120 -186)">
-        {/* Oreilles. */}
-        <g>
-          <ellipse cx="72" cy="122" rx="9.5" ry="13.5" fill={u("peau")} />
-          <ellipse cx="168" cy="122" rx="9.5" ry="13.5" fill={u("peau")} />
-          <path d="M74 114 C69 116 69 128 74 131" stroke={ombre} strokeWidth="2.4" fill="none" strokeLinecap="round" />
-          <path d="M166 114 C171 116 171 128 166 131" stroke={ombre} strokeWidth="2.4" fill="none" strokeLinecap="round" />
-        </g>
-
-        {/* Visage. */}
-        <path d="M72 108 C72 68 96 52 120 52 C144 52 168 68 168 108 C168 146 157 170 139 181 C130 187 110 187 101 181 C83 170 72 146 72 108 Z" fill={u("peau")} />
-        {/* Ombre de la visière sur le front. */}
-        <path d="M74 98 C92 112 148 112 166 98 L166 110 C148 122 92 122 74 110 Z" fill={ombre} opacity=".35" filter={u("flou")} />
-
-        {/* Cheveux visibles sous la casquette. */}
-        {femme ? (
-          <g fill={u("cheveux")}>
-            <path d="M73 98 C86 88 108 88 126 96 C108 98 93 108 83 128 C77 120 73 110 73 98 Z" />
-            <path d="M80 104 C92 96 106 95 118 97" stroke={reflet} strokeWidth="1.8" fill="none" opacity=".6" strokeLinecap="round" />
-            <path d="M166 98 C160 92 150 90 140 92 C151 99 158 110 160 126 C164 118 166 109 166 98 Z" />
-          </g>
+          <path d="M92 82 C72 128 68 220 76 306 C92 318 114 312 124 296 C118 262 114 232 118 206 L182 206 C186 232 182 262 176 296 C186 312 208 318 224 306 C232 220 228 128 208 82 Z" fill={u("cheveux")} stroke={TRAIT} strokeWidth="2.4" />
         ) : (
-          <g fill={u("cheveux")}>
-            <path d="M73 116 C71 104 74 94 82 88 L90 88 C84 96 82 106 82 120 C78 120 75 119 73 116 Z" />
-            <path d="M167 116 C169 104 166 94 158 88 L150 88 C156 96 158 106 158 120 C162 120 165 119 167 116 Z" />
-          </g>
+          <path d="M86 92 C80 122 82 150 90 164 L210 164 C218 150 220 122 214 92 Z" fill={cheveux} stroke={TRAIT} strokeWidth="2.4" />
         )}
 
-        {/* Sourcils. */}
-        <g transform="translate(0 8)">
-        <path d="M86 108 C92 101 104 99 114 102 C105 103 95 105 87 111 Z" fill={u("cheveux")} />
-        <path d="M154 108 C148 101 136 99 126 102 C135 103 145 105 153 111 Z" fill={u("cheveux")} />
-
-        {/* Yeux (clignent). */}
-        <g className="personnage__yeux">
-          <path d="M87 122 C92 113 108 112 114 120 C109 127.5 93 129 87 122 Z" fill="#fff" />
-          <path d="M153 122 C148 113 132 112 126 120 C131 127.5 147 129 153 122 Z" fill="#fff" />
-          <g clipPath={u("oeilG")}>
-            <circle cx="101" cy="120.5" r="6.6" fill={u("iris")} />
-            <circle cx="101" cy="120.5" r="3" fill="#110a05" />
-            <circle cx="103.4" cy="118" r="1.9" fill="#fff" />
-            <circle cx="98.6" cy="123" r=".9" fill="#fff" opacity=".8" />
-            <path d="M86 116 C94 114 108 114 115 118 L115 112 L86 112 Z" fill={ombre} opacity=".35" />
-          </g>
-          <g clipPath={u("oeilD")}>
-            <circle cx="139" cy="120.5" r="6.6" fill={u("iris")} />
-            <circle cx="139" cy="120.5" r="3" fill="#110a05" />
-            <circle cx="141.4" cy="118" r="1.9" fill="#fff" />
-            <circle cx="136.6" cy="123" r=".9" fill="#fff" opacity=".8" />
-            <path d="M154 116 C146 114 132 114 125 118 L125 112 L154 112 Z" fill={ombre} opacity=".35" />
-          </g>
-          {/* Paupières, plis et cils. */}
-          <path d="M86 122 C91 112 109 111 115 120" stroke={CONTOUR} strokeWidth="2.8" fill="none" strokeLinecap="round" />
-          <path d="M154 122 C149 112 131 111 125 120" stroke={CONTOUR} strokeWidth="2.8" fill="none" strokeLinecap="round" />
-          <path d="M90 113 C96 108.5 106 108.5 112 112" stroke={ombre} strokeWidth="1.4" fill="none" strokeLinecap="round" />
-          <path d="M150 113 C144 108.5 134 108.5 128 112" stroke={ombre} strokeWidth="1.4" fill="none" strokeLinecap="round" />
-          <path d="M92 126.5 C98 128.5 106 128 111 125" stroke={ombre} strokeWidth="1" fill="none" opacity=".7" />
-          <path d="M148 126.5 C142 128.5 134 128 129 125" stroke={ombre} strokeWidth="1" fill="none" opacity=".7" />
-          {femme ? (
-            <path d="M86.5 121 L82 118.5 M88 117.5 L84.5 114 M153.5 121 L158 118.5 M152 117.5 L155.5 114" stroke={CONTOUR} strokeWidth="1.8" strokeLinecap="round" />
-          ) : null}
-        </g>
-
-        {/* Nez. */}
-        <path d="M117 126 C115 134 113 140 115.5 144" stroke={ombre} strokeWidth="2" fill="none" strokeLinecap="round" opacity=".7" />
-        <path d="M112 146 C115 149.5 125 149.5 128 146" stroke={ombre} strokeWidth="2.2" fill="none" strokeLinecap="round" />
-        <ellipse cx="121.5" cy="139" rx="2.4" ry="4" fill="#fff" opacity=".22" />
-
-        {/* Joues. */}
-        <ellipse cx="90" cy="142" rx="11" ry="7" fill={u("joue")} />
-        <ellipse cx="150" cy="142" rx="11" ry="7" fill={u("joue")} />
-
-        {/* Sourire. */}
-        <path d="M103 156 C109 167 131 167 137 156 C129 158.5 111 158.5 103 156 Z" fill="#5e1b22" />
-        <path d="M105.5 157 C114 159.4 126 159.4 134.5 157 L133.2 160.8 C124.5 162.6 115.5 162.6 106.8 160.8 Z" fill="#fff" />
-        <path d="M112 163.6 C117 161.8 123 161.8 128 163.6 C124 165.6 116 165.6 112 163.6 Z" fill="#d86870" />
-        <path d="M102 155 C108 155.8 113 156 120 156.2 C127 156 132 155.8 138 155" stroke={levre} strokeWidth="2.2" fill="none" strokeLinecap="round" />
-        <path d="M101 153 C100.5 155 101 157 102.5 158 M139 153 C139.5 155 139 157 137.5 158" stroke={ombre} strokeWidth="1.5" fill="none" strokeLinecap="round" />
-        </g>
-
-        <g transform="translate(0 -12)">
-        {/* Casquette de pilote générique. */}
-        <path d="M62 94 C56 70 78 48 120 44 C162 48 184 70 178 94 Z" fill={u("calot")} />
-        <path d="M76 72 C88 58 104 52 122 51" stroke="#5263ad" strokeWidth="5" fill="none" opacity=".45" strokeLinecap="round" />
-        <path d="M66 92 C70 78 78 70 86 66" stroke="#0e1433" strokeWidth="2" fill="none" opacity=".4" />
-        <rect x="68" y="86" width="104" height="15" rx="5" fill="#10163a" />
-        <path d="M70 90 L170 90 M70 96.5 L170 96.5" stroke={u("or")} strokeWidth="1.8" />
-        <path d="M72 93.2 L168 93.2" stroke={u("or")} strokeWidth="2.6" strokeDasharray="3.5 2" />
-        <path d="M66 99 C88 103 152 103 174 99 C172 111 152 124 120 124 C88 124 68 111 66 99 Z" fill={u("visiere")} />
-        <path d="M80 107 C98 115 142 115 160 107" stroke="#fff" strokeWidth="2.2" fill="none" opacity=".22" strokeLinecap="round" />
-        <path d="M68 101.5 C90 105 150 105 172 101.5" stroke={u("or")} strokeWidth="1.4" fill="none" opacity=".9" />
-        <Insigne x={120} y={70} echelle={0.78} or={u("or")} />
-        </g>
-
-        {/* Casque radio du copilote. */}
-        {casque ? (
+        {/* Pantalon et chaussures. */}
+        {!buste ? (
           <g>
-            <path d="M66 112 C60 58 180 58 174 112" stroke="#2b2f45" strokeWidth="7" fill="none" strokeLinecap="round" />
-            <path d="M66 112 C60 58 180 58 174 112" stroke="#4d536e" strokeWidth="2" fill="none" strokeLinecap="round" opacity=".7" />
-            <rect x="56" y="106" width="20" height="32" rx="9" fill="#2b2f45" />
-            <rect x="164" y="106" width="20" height="32" rx="9" fill="#2b2f45" />
-            <rect x="59" y="111" width="5" height="22" rx="2.5" fill="#4d536e" />
-            <path d="M68 134 C72 156 86 162 100 160" stroke="#2b2f45" strokeWidth="3.5" strokeLinecap="round" fill="none" />
-            <rect x="96" y="155" width="12" height="9" rx="4.5" fill="#2b2f45" />
+            <path d="M100 398 L95 520 C112 527 128 527 142 521 L148 424 L152 424 L158 521 C172 527 188 527 205 520 L200 398 Z" fill={u("pantalon")} stroke={TRAIT} strokeWidth="2.4" />
+            <path d="M120 430 L119 516 M181 430 L182 516" stroke="#0f1435" strokeWidth="1.4" opacity=".55" fill="none" />
+            <path d="M104 452 C112 458 122 458 132 452 M103 478 C112 483 124 483 134 477 M166 454 C176 460 188 460 196 452 M168 480 C178 484 188 483 197 478" stroke="#0f1435" strokeWidth="1.3" opacity=".45" fill="none" strokeLinecap="round" />
+            <path d="M92 516 C88 532 91 546 109 547 L140 547 C150 547 152 539 145 526 C130 530 110 530 92 516 Z" fill="#17171c" stroke={TRAIT} strokeWidth="2.4" />
+            <path d="M208 516 C212 532 209 546 191 547 L160 547 C150 547 148 539 155 526 C170 530 190 530 208 516 Z" fill="#17171c" stroke={TRAIT} strokeWidth="2.4" />
+            <path d="M100 534 C108 538 120 539 130 537 M200 534 C192 538 180 539 170 537" stroke="#6b6b78" strokeWidth="2" strokeLinecap="round" fill="none" />
           </g>
         ) : null}
+
+        {/* Cou. */}
+        <path d="M132 206 L132 262 C140 270 160 270 168 262 L168 206 Z" fill={peau} stroke={TRAIT} strokeWidth="2.4" />
+        <path d="M132 220 C140 238 160 238 168 220 L168 240 C160 252 140 252 132 240 Z" fill={ombre} opacity=".55" />
+
+        {/* Veste, chemise, cravate. */}
+        <path d="M128 252 L150 312 L172 252 Z" fill="#f6f7fb" stroke={TRAIT} strokeWidth="2.2" />
+        <path d="M144 268 L156 268 L158 280 L150 286 L142 280 Z" fill="#1b2250" stroke={TRAIT} strokeWidth="1.8" />
+        <path d="M143 285 L157 285 L162 330 L150 342 L138 330 Z" fill="#1f2858" stroke={TRAIT} strokeWidth="1.8" />
+        <path d="M144 298 L156 294 M143 310 L158 305" stroke={OR} strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M150 262 L127 250 L131 276 Z M150 262 L173 250 L169 276 Z" fill="#ffffff" stroke={TRAIT} strokeWidth="2" />
+        <path
+          d="M94 270 C110 260 124 255 130 254 L150 318 L170 254 C176 255 190 260 206 270 C219 277 222 294 220 312 L212 410 C184 418 116 418 88 410 L80 312 C78 294 81 277 94 270 Z"
+          fill={u("veste")}
+          stroke={TRAIT}
+          strokeWidth="2.4"
+        />
+        <path d="M130 254 L150 318 L139 332 L120 300 L127 280 Z M170 254 L150 318 L161 332 L180 300 L173 280 Z" fill="#1a2254" stroke={TRAIT} strokeWidth="2" />
+        <path d="M150 320 L150 412" stroke="#0f1435" strokeWidth="1.6" opacity=".7" />
+        <circle cx="157" cy="346" r="4" fill={OR} stroke="#8a5d14" strokeWidth="1" />
+        <circle cx="157" cy="378" r="4" fill={OR} stroke="#8a5d14" strokeWidth="1" />
+        <path d="M100 386 L128 384 M172 384 L200 386" stroke="#0f1435" strokeWidth="2" strokeLinecap="round" opacity=".7" />
+        <path d="M104 300 C108 320 108 344 104 364 M196 300 C192 320 192 344 196 364" stroke="#0f1435" strokeWidth="1.4" opacity=".45" fill="none" strokeLinecap="round" />
+        <path d="M96 276 C104 272 112 268 120 266" stroke="#6474c4" strokeWidth="2" opacity=".55" fill="none" strokeLinecap="round" />
+        <Insigne x={186} y={300} echelle={0.48} />
+        <rect x="176" y="310" width="20" height="5" rx="1.5" fill={OR} stroke="#8a5d14" strokeWidth=".8" />
+
+        {/* Bras gauche, le long du corps. */}
+        <Tube d={brasGauche} largeur={27} couleur="#26326e" />
+        <path d="M86 300 C80 320 76 346 76 372" stroke="#3e4e98" strokeWidth="4" strokeLinecap="round" opacity=".5" fill="none" />
+        {manchettes(78, 368, 0)}
+        <ellipse cx="79" cy="404" rx="12.5" ry="14" fill={u("main")} stroke={TRAIT} strokeWidth="2.2" />
+        <path d="M88 396 C93 400 93 408 88 412" fill="none" stroke={TRAIT} strokeWidth="1.6" strokeLinecap="round" />
+
+        {/* Bras droit. */}
+        <g className={salue ? "personnage__bras" : undefined}>
+          <Tube d={brasDroit} largeur={27} couleur="#26326e" />
+          {salue ? (
+            <>
+              {manchettes(251, 270, 11)}
+              {DOIGTS.map((d) => (
+                <path key={d} d={d} stroke={TRAIT} strokeWidth="11" strokeLinecap="round" />
+              ))}
+              <ellipse cx="257" cy="240" rx="15" ry="16" fill={TRAIT} />
+              <ellipse cx="257" cy="240" rx="13" ry="14" fill={u("main")} />
+              {DOIGTS.map((d) => (
+                <path key={`p${d}`} d={d} stroke={lumiere} strokeWidth="7.4" strokeLinecap="round" />
+              ))}
+              <path d="M250 244 C255 249 262 249 266 244" stroke={ombre} strokeWidth="1.4" fill="none" strokeLinecap="round" />
+            </>
+          ) : (
+            <>
+              {manchettes(222, 368, 0)}
+              <ellipse cx="221" cy="404" rx="12.5" ry="14" fill={u("main")} stroke={TRAIT} strokeWidth="2.2" />
+              <path d="M212 396 C207 400 207 408 212 412" fill="none" stroke={TRAIT} strokeWidth="1.6" strokeLinecap="round" />
+            </>
+          )}
+        </g>
+
+        {/* Mèches qui tombent sur les épaules. */}
+        {femme ? (
+          <g fill={u("cheveux")} stroke={TRAIT} strokeWidth="2.2">
+            <path d="M96 196 C92 236 94 276 106 314 C116 310 122 290 120 266 C118 240 116 220 120 204 Z" />
+            <path d="M204 196 C208 236 206 276 194 314 C184 310 178 290 180 266 C182 240 184 220 180 204 Z" />
+            <path d="M104 222 C104 250 106 276 110 298 M196 222 C196 250 194 276 190 298" stroke={mecheClaire} strokeWidth="1.6" fill="none" strokeLinecap="round" opacity=".8" />
+          </g>
+        ) : null}
+
+        {/* Tête. */}
+        <g>
+          <ellipse cx="85" cy="142" rx="10" ry="16" fill={peau} stroke={TRAIT} strokeWidth="2.2" />
+          <ellipse cx="215" cy="142" rx="10" ry="16" fill={peau} stroke={TRAIT} strokeWidth="2.2" />
+          <path d="M88 134 C82 140 84 150 90 152 M212 134 C218 140 216 150 210 152" stroke={ombre} strokeWidth="2" fill="none" strokeLinecap="round" />
+          <path d={visage} fill={u("peau")} stroke={TRAIT} strokeWidth="2.4" />
+          <g clipPath={u("visage")}>
+            <ellipse cx="222" cy="150" rx="34" ry="96" fill={ombre} opacity=".32" />
+            <ellipse cx="128" cy="96" rx="30" ry="13" fill="#fff" opacity=".22" />
+            <ellipse cx="106" cy="178" rx="15" ry="8.5" fill="#ff6f6f" opacity={sombre ? 0.09 : 0.22} />
+            <ellipse cx="194" cy="178" rx="15" ry="8.5" fill="#ff6f6f" opacity={sombre ? 0.09 : 0.22} />
+          </g>
+
+          {/* Mèches et pattes sous la casquette. */}
+          {femme ? (
+            <path d="M88 86 C84 110 86 132 92 146 C96 124 104 106 118 96 C108 94 98 90 88 86 Z M212 86 C216 110 214 132 208 146 C204 124 196 106 182 96 C192 94 202 90 212 86 Z" fill={u("cheveux")} stroke={TRAIT} strokeWidth="2" />
+          ) : (
+            <path d="M87 88 C84 108 86 126 91 140 L97 136 C97 116 103 102 114 94 Z M213 88 C216 108 214 126 209 140 L203 136 C203 116 197 102 186 94 Z" fill={cheveux} stroke={TRAIT} strokeWidth="2" />
+          )}
+
+          {/* Sourcils. */}
+          <path d={sourcil} fill={cheveux} stroke={TRAIT} strokeWidth="1" />
+          <path d={sourcil} fill={cheveux} stroke={TRAIT} strokeWidth="1" transform="translate(300 0) scale(-1 1)" />
+
+          {/* Yeux. */}
+          <g className="personnage__yeux">
+            {oeil}
+            <g transform="translate(300 0) scale(-1 1)">{oeil}</g>
+          </g>
+
+          {/* Nez. */}
+          <path d="M157 150 C160 162 162 170 159 177" stroke={ombre} strokeWidth="2" fill="none" strokeLinecap="round" opacity=".7" />
+          <path d="M141 177 C144 184 156 184 159 177" stroke={TRAIT} strokeWidth="1.8" fill="none" strokeLinecap="round" opacity=".75" />
+          <ellipse cx="149" cy="172" rx="4" ry="2.6" fill="#fff" opacity=".35" />
+
+          {/* Sourire. */}
+          <g transform="translate(150 196) scale(.8 .78) translate(-150 -196)">
+          <path d="M121 193 C135 199 165 199 179 193 C175 213 161 221 150 221 C139 221 125 213 121 193 Z" fill="#4e121c" stroke={TRAIT} strokeWidth="2" />
+          <path d="M126 195 C138 200 162 200 174 195 L172 203 C160 206 140 206 128 203 Z" fill="#fff" />
+          <path d="M139 214 C144 209 156 209 161 214 C156 219 144 219 139 214 Z" fill="#c4505d" />
+          {femme ? (
+            <>
+              <path d="M119 193 C129 188 141 188 150 191 C159 188 171 188 181 193 C167 197 133 197 119 193 Z" fill={u("levre")} stroke={TRAIT} strokeWidth="1.4" />
+              <path d="M126 207 C135 224 165 224 174 207" stroke={u("levre")} strokeWidth="4.2" fill="none" strokeLinecap="round" />
+              <path d="M126 207 C135 226 165 226 174 207" stroke={TRAIT} strokeWidth="1.2" fill="none" strokeLinecap="round" />
+              <ellipse cx="156" cy="218" rx="5" ry="1.6" fill="#fff" opacity=".5" />
+            </>
+          ) : (
+            <path d="M119 192 C130 188 142 189 150 191 C158 189 170 188 181 192" stroke={TRAIT} strokeWidth="2" fill="none" strokeLinecap="round" />
+          )}
+          </g>
+
+          {femme ? (
+            <>
+              <circle cx="86" cy="162" r="3.6" fill={OR} stroke="#8a5d14" strokeWidth=".8" />
+              <circle cx="214" cy="162" r="3.6" fill={OR} stroke="#8a5d14" strokeWidth=".8" />
+            </>
+          ) : null}
+
+          {/* Casquette de pilote. */}
+          <g transform="rotate(-3 150 70)">
+            <path d="M72 66 C64 36 108 22 150 22 C192 22 236 36 228 66 C200 74 100 74 72 66 Z" fill={u("calot")} stroke={TRAIT} strokeWidth="2.4" />
+            <path d="M84 50 C104 40 128 36 150 36" stroke="#6576c8" strokeWidth="3" fill="none" strokeLinecap="round" opacity=".5" />
+            <path d="M92 66 L208 66 L206 90 C176 96 124 96 94 90 Z" fill="#161c44" stroke={TRAIT} strokeWidth="2.2" />
+            <path d="M95 84 C125 90 175 90 205 84" stroke={OR} strokeWidth="2.8" fill="none" strokeLinecap="round" />
+            <path d="M95 78 C125 84 175 84 205 78" stroke={OR} strokeWidth="1.6" fill="none" strokeLinecap="round" opacity=".7" />
+            <path d="M90 88 C120 98 180 98 210 88 C206 104 180 112 150 112 C120 112 94 104 90 88 Z" fill="#0b0c14" stroke={TRAIT} strokeWidth="2.2" />
+            <path d="M108 98 C128 104 150 105 172 102" stroke="#5f6378" strokeWidth="2.2" fill="none" strokeLinecap="round" opacity=".7" />
+            <Insigne x={150} y={52} echelle={0.82} />
+          </g>
+
+          {/* Casque radio. */}
+          {casque ? (
+            <g>
+              <path d="M80 132 C74 28 226 28 220 132" stroke="#2b2d36" strokeWidth="7" fill="none" strokeLinecap="round" />
+              <rect x="70" y="122" width="22" height="40" rx="9" fill="#33353f" stroke={TRAIT} strokeWidth="2.2" />
+              <rect x="208" y="122" width="22" height="40" rx="9" fill="#33353f" stroke={TRAIT} strokeWidth="2.2" />
+              <path d="M80 160 C84 196 104 210 124 208" stroke="#2b2d36" strokeWidth="3.4" fill="none" strokeLinecap="round" />
+              <circle cx="126" cy="207" r="5" fill="#2b2d36" stroke={TRAIT} strokeWidth="1.4" />
+            </g>
+          ) : null}
         </g>
       </g>
-
-      {/* Bras droit : coucou ou le long du corps. */}
-      {!buste ? (
-        salue ? (
-          <g className="personnage__bras">
-            <path d="M176 218 C192 212 204 194 208 172 L232 179 C227 206 210 232 186 242 Z" fill={u("manche")} />
-            <path d="M208.6 170.2 L232.6 177 L231.2 181 L207.4 174 Z M209.8 163.4 L233.8 170.2 L232.6 174.2 L208.6 167.2 Z" fill={u("or")} />
-            <g transform="translate(221 154) rotate(14)">
-              <rect x="-11" y="-30" width="7" height="22" rx="3.5" fill={u("main")} />
-              <rect x="-3.6" y="-35" width="7" height="27" rx="3.5" fill={u("main")} />
-              <rect x="3.8" y="-33" width="7" height="25" rx="3.5" fill={u("main")} />
-              <rect x="11" y="-26" width="6.4" height="19" rx="3.2" fill={u("main")} />
-              <path d="M-14 -10 C-15 4 -9 14 2 15 C13 15 18 6 17 -10 Z" fill={u("main")} />
-              <path d="M-12 0 C-19 -4 -25 -11 -27 -16 C-29 -21 -24 -24 -20.5 -20 C-17 -15 -14 -12 -9 -10 Z" fill={u("main")} />
-              <path d="M-4 -9 L-4 -2 M3.5 -9 L3.5 -2 M10.5 -8 L10.5 -2" stroke={ombre} strokeWidth="1.1" opacity=".5" strokeLinecap="round" />
-            </g>
-          </g>
-        ) : (
-          <g>
-            <path d="M180 220 C196 232 202 256 200 280 L172 280 C172 262 168 246 160 232 Z" fill={u("manche")} />
-            <rect x="172" y="262" width="28" height="3.6" rx="1.2" fill={u("or")} />
-            <rect x="172" y="268" width="28" height="3.6" rx="1.2" fill={u("or")} />
-            <rect x="172" y="274" width="28" height="3.6" rx="1.2" fill={u("or")} />
-          </g>
-        )
-      ) : null}
     </svg>
   );
 }
