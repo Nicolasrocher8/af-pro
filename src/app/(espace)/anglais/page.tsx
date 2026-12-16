@@ -6,7 +6,7 @@ import { NIVEAUX_ANGLAIS, type NiveauAnglais } from "@/lib/anglais/test";
 import { jourParis } from "@/lib/programme/programme";
 import { getUtilisateur } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Anglais 🇬🇧" };
+export const metadata: Metadata = { title: "Anglais" };
 
 export default async function Anglais() {
   const { supabase, user } = await getUtilisateur();
@@ -32,7 +32,7 @@ export default async function Anglais() {
   return (
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
-        <h1 className="font-serif text-3xl font-medium leading-tight sm:text-4xl">Anglais 🇬🇧</h1>
+        <h1 className="font-serif text-3xl font-medium leading-tight sm:text-4xl">Anglais</h1>
         <p className="max-w-prose text-base leading-7 text-doux">
           Depuis l&apos;offre Cadets 2026, l&apos;anglais est évalué au PSY0 par le Burlington VTest General English, qui remplace le score TOEIC. D&apos;après Pilotest, le test dure environ 50 minutes : 12 QCM d&apos;écoute (~12 min, chaque piste ne s&apos;écoute qu&apos;une fois), 26 QCM de lecture (~22 min), puis une partie orale (~13 min) avec 9 QCM pour choisir une réplique naturelle et 6 réponses enregistrées : lecture à voix haute, questions et description d&apos;images. Les consignes sont en français, les contenus en anglais. Chaque écran est minuté, sans retour en arrière ; le résultat donne un niveau CECRL par compétence, avec B2 attendu.{" "}
           <a
