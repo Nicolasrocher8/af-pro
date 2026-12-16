@@ -34,7 +34,16 @@ export default async function Anglais() {
       <header className="flex flex-col gap-3">
         <h1 className="font-serif text-3xl font-medium leading-tight sm:text-4xl">Anglais 🇬🇧</h1>
         <p className="max-w-prose text-base leading-7 text-doux">
-          La PSY0 comprend une épreuve d&apos;anglais renforcé : compréhension orale, écrite et expression orale.{" "}
+          Depuis l&apos;offre Cadets 2026, l&apos;anglais est évalué au PSY0 par le Burlington VTest General English, qui remplace le score TOEIC. D&apos;après Pilotest, le test dure environ 50 minutes : 12 QCM d&apos;écoute (~12 min, chaque piste ne s&apos;écoute qu&apos;une fois), 26 QCM de lecture (~22 min), puis une partie orale (~13 min) avec 9 QCM pour choisir une réplique naturelle et 6 réponses enregistrées : lecture à voix haute, questions et description d&apos;images. Les consignes sont en français, les contenus en anglais. Chaque écran est minuté, sans retour en arrière ; le résultat donne un niveau CECRL par compétence, avec B2 attendu.{" "}
+          <a
+            href="https://www.pilotest.com/fr/tests/vtest_psy0_af"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs whitespace-nowrap text-vert underline underline-offset-2"
+          >
+            Déroulé détaillé sur Pilotest
+          </a>
+          {" "}
           <a
             href="https://corporate.airfrance.com/fr/pilote-de-ligne"
             target="_blank"
