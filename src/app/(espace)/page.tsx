@@ -111,22 +111,6 @@ export default async function Carnet() {
 
       <CarteTempsPilotest epreuves={stats?.epreuves ?? []} />
 
-      <ul className="grid gap-3 sm:grid-cols-2">
-        {[
-          ["/resultats", "Résultats Pilotest", "Importer tes exports, suivre tes Stanines"],
-          ["/programme", "Programme", "Séances de 10 à 50 minutes et tes échéances"],
-          ["/cours", "Cours", "PSY0, PSY1, PSY2 et culture aéronautique"],
-          ["/anglais", "Anglais", "Objectif B1 à C1, conversation et révisions espacées"],
-        ].map(([href, titre, texte]) => (
-          <li key={href}>
-            <Link href={href} className="flex flex-col gap-1 rounded-lg border border-filet bg-carte p-4 hover:border-encre">
-              <span className="font-serif text-lg font-medium">{titre}</span>
-              <span className="text-sm text-doux">{texte}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-
       <AmisCarnet tableau={tableauAmis} indisponible={!!amis.error} />
     </>
   );
