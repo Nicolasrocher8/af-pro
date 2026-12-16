@@ -58,7 +58,7 @@ export function VisiteGuidee() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const element = ref.current;
     if (!element || !("IntersectionObserver" in window)) return;
-    const observateur = new IntersectionObserver(([e]) => setALEcran(e.isIntersecting), { threshold: 0.35 });
+    const observateur = new IntersectionObserver(([e]) => setALEcran(e.isIntersecting), { threshold: 0.2 });
     observateur.observe(element);
     return () => observateur.disconnect();
   }, []);

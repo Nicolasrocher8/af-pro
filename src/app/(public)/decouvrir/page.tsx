@@ -4,7 +4,10 @@ import type { ReactNode } from "react";
 import { IconeBarres, IconeBoussole, IconeBulle, IconeCalendrier, IconeImport, IconeLivre, IconeSource } from "@/components/vitrine/icones";
 import { Apparition } from "@/components/vitrine/apparition";
 import { EssaiImport } from "@/components/vitrine/essai-import";
+import { IntroCockpit } from "@/components/vitrine/intro-cockpit";
+import { SCRIPT_INTRO } from "@/components/vitrine/intro-cockpit-script";
 import { CarnetExemple, Telephone } from "@/components/vitrine/telephone";
+import { TutoInstallation } from "@/components/vitrine/tuto-installation";
 import { VisiteGuidee } from "@/components/vitrine/visite-guidee";
 import { GRATUIT, PREMIUM } from "@/lib/offre";
 import { ESSAI_JOURS, formaterPrix, prixAffiches } from "@/lib/stripe/serveur";
@@ -91,22 +94,29 @@ function Section({ id, surTitre, titre, sousTitre, children }: { id?: string; su
 const BOUTON_PLEIN = "rounded-full bg-encre px-6 py-3 text-base font-semibold text-sur-encre";
 const BOUTON_CONTOUR = "rounded-full border border-encre px-6 py-3 text-base font-semibold";
 
+// Délai d'entrée en cascade des éléments du haut de page (joué juste après l'intro cockpit).
+const entree = (ms: number) => ({ style: { animationDelay: `${ms}ms` } });
+
 export default async function Decouvrir() {
   const prix = await prixAffiches();
   return (
     <div className="flex flex-col gap-16">
+      {/* Intro cockpit : le script tourne avant React pour éviter tout clignotement. */}
+      <script dangerouslySetInnerHTML={{ __html: SCRIPT_INTRO }} />
+      <IntroCockpit />
+
       {/* En-tête */}
       <section className="grid items-center gap-12 md:grid-cols-[1fr_auto] md:gap-8">
         <div className="flex flex-col gap-6">
-          <p className="self-start rounded-full border border-filet bg-carte px-3 py-1 text-xs font-semibold tracking-wider text-ocre uppercase">
+          <p {...entree(0)} className="entree-hero self-start rounded-full border border-filet bg-carte px-3 py-1 text-xs font-semibold tracking-wider text-ocre uppercase">
             Préparation aux sélections Cadets
           </p>
-          <h1 className="font-serif text-4xl font-medium leading-[1.1] sm:text-6xl">Prépare les sélections Cadets avec méthode.</h1>
-          <p className="max-w-xl text-lg leading-8 text-doux">
+          <h1 {...entree(120)} className="entree-hero font-serif text-4xl font-medium leading-[1.1] sm:text-6xl">Prépare les sélections Cadets avec méthode.</h1>
+          <p {...entree(260)} className="entree-hero max-w-xl text-lg leading-8 text-doux">
             AF Pro transforme tes résultats Pilotest en priorités claires, et t&apos;accompagne sur les cours, l&apos;anglais
             et la culture aéronautique. Sans promesse de réussite : avec des sources.
           </p>
-          <div className="flex flex-wrap gap-3">
+          <div {...entree(380)} className="entree-hero flex flex-wrap gap-3">
             <Link href="/inscription" className={BOUTON_PLEIN}>
               Créer un compte gratuit
             </Link>
@@ -114,14 +124,14 @@ export default async function Decouvrir() {
               Voir l&apos;appli en action ↓
             </a>
           </div>
-          <p className="text-sm text-doux">
+          <p {...entree(480)} className="entree-hero text-sm text-doux">
             Gratuit pour commencer · iPhone, Android et ordinateur ·{" "}
             <Link href="/demo" className="font-semibold text-encre underline underline-offset-2">
               tester sans compte
             </Link>
           </p>
         </div>
-        <div className="relative flex justify-center px-6 md:pr-10">
+        <div {...entree(220)} className="entree-hero relative flex justify-center px-6 md:pr-10">
           <div className="vitrine-flotte">
             <Telephone legende="Données d'exemple">
               <CarnetExemple />
@@ -139,7 +149,7 @@ export default async function Decouvrir() {
       </section>
 
       {/* Garanties */}
-      <ul className="-mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <ul {...entree(600)} className="entree-hero -mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {GARANTIES.map((g) => (
           <li key={g} className="flex items-center gap-2.5 rounded-[1.2rem] border border-filet bg-carte/70 px-4 py-3 text-sm leading-5 font-semibold">
             <span aria-hidden className="shrink-0 text-bleu">
@@ -158,6 +168,16 @@ export default async function Decouvrir() {
         sousTitre="Touche un écran pour voir ce qu'il contient. Tout ce que tu vois ici est un exemple, avec un candidat fictif."
       >
         <VisiteGuidee />
+      </Section>
+
+      {/* Installation */}
+      <Section
+        id="installer"
+        surTitre="Installation · 30 secondes"
+        titre="Installe AF Pro sur ton écran d'accueil"
+        sousTitre="Pas d'App Store : AF Pro est un site web qui s'installe comme une appli, et s'ouvre ensuite en plein écran depuis son icône. Regarde comment faire."
+      >
+        <TutoInstallation />
       </Section>
 
       {/* Essai d'import */}

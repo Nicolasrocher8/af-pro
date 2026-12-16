@@ -427,6 +427,135 @@ a[aria-current="page"]:is(:hover, :focus, :active) { color: var(--sur-encre); }
 @keyframes vitrine-flotte { to { transform: translateY(-10px); } }
 @keyframes vitrine-pastille-entree { from { opacity: 0; transform: translateY(12px) scale(.94); } to { opacity: 1; transform: none; } }
 
+/* Vitrine : entrée en cascade de la page d'accueil (mise en pause pendant l'intro cockpit). */
+.entree-hero { animation: entree-hero .8s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes entree-hero { from { opacity: 0; transform: translateY(22px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* Vitrine : intro cockpit (environ 4 s, une fois par visite). */
+.intro-cockpit {
+  position: fixed;
+  z-index: 1100;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 30%, #1b1d33, #07080f 70%);
+  color: #fbf6e9;
+  animation: intro-apparait .35s ease-out both;
+}
+.intro-cockpit__scene { position: absolute; inset: 0; display: flex; flex-direction: column; transform-origin: 50% 32%; }
+.intro-cockpit--sortie .intro-cockpit__scene { animation: intro-traverse .7s cubic-bezier(.55,0,.75,.2) forwards; }
+.intro-cockpit--sortie { animation: intro-fond .7s ease-in forwards; }
+.intro-cockpit--sortie .intro-cockpit__passer { opacity: 0; }
+@keyframes intro-apparait { from { opacity: 0; } }
+@keyframes intro-traverse { to { transform: scale(2.6); opacity: 0; filter: blur(4px); } }
+@keyframes intro-fond { 60% { opacity: 1; } to { opacity: 0; } }
+
+.intro-cockpit__parebrise {
+  position: relative;
+  flex: 1 1 auto;
+  margin: max(3vh, env(safe-area-inset-top)) 3vw 0;
+  overflow: hidden;
+  clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
+  border-radius: 1.5rem 1.5rem 0 0;
+  box-shadow: inset 0 0 0 3px #2b2d45;
+}
+.intro-cockpit__monde { position: absolute; inset: -12% -6% -6%; animation: intro-cabre 1.4s cubic-bezier(.4,0,.2,1) 2.3s forwards; }
+@keyframes intro-cabre { to { transform: translateY(14%) scale(1.08) rotate(-1.5deg); } }
+.intro-cockpit__ciel { position: absolute; inset: 0 0 42% 0; background: linear-gradient(180deg, #121540 0%, #303cda 38%, #8a7fd8 62%, #ff9d7a 84%, #ffe16a 100%); animation: intro-aube 4s ease-out both; }
+@keyframes intro-aube { from { filter: brightness(.45) saturate(.7); } to { filter: none; } }
+.intro-cockpit__soleil { position: absolute; bottom: 38%; left: 50%; width: 11rem; height: 11rem; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, #fff6c9 0 18%, rgb(255 225 106 / 55%) 35%, transparent 68%); animation: intro-leve 3.6s ease-out both; }
+@keyframes intro-leve { from { opacity: 0; transform: translate(-50%, 30%); } to { opacity: 1; transform: translate(-50%, 0); } }
+.intro-cockpit__nuage { position: absolute; height: 1.6rem; border-radius: 999px; background: rgb(255 255 255 / 30%); filter: blur(6px); }
+.intro-cockpit__nuage--a { top: 22%; left: -20%; width: 40%; animation: intro-nuage 6s linear both; }
+.intro-cockpit__nuage--b { top: 36%; right: -25%; width: 30%; animation: intro-nuage-b 5s linear both; }
+@keyframes intro-nuage { to { transform: translateX(80%); } }
+@keyframes intro-nuage-b { to { transform: translateX(-90%); } }
+.intro-cockpit__sol { position: absolute; bottom: 0; left: 0; width: 100%; height: 42%; }
+.intro-cockpit__axe { animation: intro-piste 4.2s cubic-bezier(.6,0,.9,.4) both; }
+@keyframes intro-piste { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -900; } }
+.intro-cockpit__reflet { position: absolute; inset: 0; background: linear-gradient(115deg, rgb(255 255 255 / 10%) 0 18%, transparent 18% 60%, rgb(255 255 255 / 5%) 60% 64%, transparent 64%); pointer-events: none; }
+
+.intro-cockpit__tableau {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.6rem, 2.4vw, 1.8rem);
+  padding: clamp(1rem, 3.5vh, 2.2rem) 4vw max(5.5rem, calc(env(safe-area-inset-bottom) + 4.5rem));
+  border-top: 1px solid #34364f;
+  border-radius: 2.2rem 2.2rem 0 0;
+  background: linear-gradient(180deg, #1c1d2f, #0d0e19 70%);
+  box-shadow: 0 -18px 40px rgb(0 0 0 / 45%);
+}
+.intro-cockpit__instrument { width: clamp(4.2rem, 13vw, 8rem); flex: 0 0 auto; opacity: 0; filter: drop-shadow(0 0 0 transparent); animation: intro-allume .5s ease-out forwards; }
+.intro-cockpit__instrument--vitesse { animation-delay: .35s; }
+.intro-cockpit__instrument--horizon { animation-delay: .5s; }
+.intro-cockpit__instrument--altitude { animation-delay: .65s; }
+@keyframes intro-allume { 0% { opacity: 0; transform: scale(.9); } 60% { opacity: 1; filter: drop-shadow(0 0 14px rgb(167 231 246 / 55%)); } 100% { opacity: 1; transform: none; filter: drop-shadow(0 0 4px rgb(167 231 246 / 25%)); } }
+.intro-cockpit__aiguille { transform-origin: 50px 50px; transform: rotate(-130deg); }
+.intro-cockpit__instrument--vitesse .intro-cockpit__aiguille { animation: intro-aiguille-vitesse 3.6s cubic-bezier(.5,0,.3,1) .5s forwards; }
+.intro-cockpit__instrument--altitude .intro-cockpit__aiguille { animation: intro-aiguille-alt 1.6s cubic-bezier(.4,0,.2,1) 2.7s forwards; }
+@keyframes intro-aiguille-vitesse { 0% { transform: rotate(-130deg); } 15% { transform: rotate(-100deg); } 45% { transform: rotate(-95deg); } 100% { transform: rotate(120deg); } }
+@keyframes intro-aiguille-alt { to { transform: rotate(160deg); } }
+.intro-cockpit__assiette { transform-origin: 50px 50px; animation: intro-assiette 1.4s cubic-bezier(.4,0,.2,1) 2.4s forwards; }
+@keyframes intro-assiette { to { transform: translateY(12px) rotate(-3deg); } }
+
+.intro-cockpit__ecran {
+  display: flex;
+  width: clamp(9.5rem, 30vw, 17rem);
+  flex-direction: column;
+  gap: .45rem;
+  padding: .8rem .9rem;
+  border: 2px solid #2e3048;
+  border-radius: 1rem;
+  background: #06070d;
+  color: #a7e7f6;
+  font-size: clamp(.62rem, 1.4vw, .8rem);
+  font-weight: 650;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  box-shadow: inset 0 0 22px rgb(48 60 218 / 22%);
+  opacity: 0;
+  animation: intro-allume .5s ease-out .2s forwards;
+}
+.intro-cockpit__ecran-tete { display: flex; align-items: center; gap: .45rem; color: #fbf6e9; font-size: 1.05em; letter-spacing: 0; text-transform: none; font-weight: 800; }
+.intro-cockpit__liste { display: flex; flex-direction: column; gap: .2rem; }
+.intro-cockpit__liste li { display: flex; justify-content: space-between; opacity: 0; animation: intro-ligne .3s ease-out forwards; }
+.intro-cockpit__ok { color: #ffe16a; }
+@keyframes intro-ligne { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+.intro-cockpit__pret { margin-top: .2rem; padding: .3rem .4rem; border-radius: .4rem; background: #ffe16a; color: #1d1d32; text-align: center; font-weight: 800; opacity: 0; animation: intro-pret .9s steps(1) 1.95s forwards; }
+@keyframes intro-pret { 0% { opacity: 1; } 25% { opacity: .2; } 50%, 100% { opacity: 1; } }
+
+.intro-cockpit__manette { position: absolute; left: 5vw; bottom: 1.4rem; display: none; width: .7rem; height: 4.5rem; border-radius: 999px; background: #0a0b14; box-shadow: inset 0 0 0 1px #34364f; }
+.intro-cockpit__manette span { position: absolute; left: 50%; bottom: .2rem; width: 2.2rem; height: 1rem; transform: translateX(-50%); border-radius: .4rem; background: linear-gradient(#fbf6e9, #c9c2b0); animation: intro-poussee .9s cubic-bezier(.5,0,.2,1) 2.1s forwards; }
+@keyframes intro-poussee { to { bottom: 3.3rem; } }
+
+.intro-cockpit__passer {
+  position: absolute;
+  right: 1.1rem;
+  bottom: max(1.1rem, env(safe-area-inset-bottom));
+  z-index: 2;
+  padding: .7rem 1.1rem;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 10%);
+  color: #fbf6e9;
+  font-size: .85rem;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: opacity .2s ease;
+}
+.intro-cockpit__passer:hover { background: rgb(255 255 255 / 18%); }
+.intro-cockpit__passer:focus-visible { outline-color: #ffe16a; }
+.intro-cockpit__instrument--large { display: none; }
+@media (min-width: 640px) {
+  .intro-cockpit__instrument--large { display: block; }
+  .intro-cockpit__manette { display: block; }
+  .intro-cockpit__tableau { padding-bottom: clamp(1.5rem, 5vh, 3rem); }
+}
+@media (max-width: 639px) {
+  .intro-cockpit__instrument--horizon { display: block; }
+}
+
 /* Vitrine : visite guidée. */
 .visite-onglet { scrollbar-width: none; }
 .visite-progression { width: 0; animation: visite-progression linear forwards; }

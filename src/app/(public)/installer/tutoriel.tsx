@@ -24,9 +24,9 @@ function detecter(): string {
   return `${appareil}|${installee ? 1 : 0}|${dansUneAppli ? 1 : 0}`;
 }
 
-type Etape = { titre: string; texte: ReactNode };
+export type Etape = { titre: string; texte: ReactNode };
 
-const etapesIphone = (adresse: string): Etape[] => [
+export const etapesIphone = (adresse: string): Etape[] => [
   { titre: "Ouvre AF Pro dans Safari", texte: <>Va sur <strong>{adresse}</strong> avec Safari, le navigateur de l&apos;iPhone (l&apos;icône de boussole bleue).</> },
   {
     titre: "Touche le bouton Partager",
@@ -45,7 +45,7 @@ const etapesIphone = (adresse: string): Etape[] => [
   { titre: "C'est installé", texte: "Ouvre AF Pro depuis sa nouvelle icône : l'appli s'affiche en plein écran, sans barre d'adresse." },
 ];
 
-const etapesAndroid = (adresse: string): Etape[] => [
+export const etapesAndroid = (adresse: string): Etape[] => [
   { titre: "Ouvre AF Pro dans Chrome", texte: <>Va sur <strong>{adresse}</strong> avec Google Chrome.</> },
   { titre: "Touche le menu ⋮", texte: "Les trois points, en haut à droite de l'écran." },
   {
