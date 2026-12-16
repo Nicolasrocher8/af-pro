@@ -11,12 +11,12 @@ export default async function LayoutPublic({ children }: { children: React.React
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-10 px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-10 md:px-8">
       <header className="flex items-center justify-between gap-4">
-        <Link href={user ? "/" : "/decouvrir"} className="flex items-center gap-2.5">
+        <Link href={user ? "/" : "/decouvrir"} className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
           <Logo taille={28} />
           <span className="font-serif text-xl font-medium">{t.appli.nom}</span>
         </Link>
-        <nav className="flex items-center gap-4 text-sm">
-          <Link href="/demo" className="underline-offset-2 hover:underline">
+        <nav className="flex items-center gap-3 text-sm whitespace-nowrap sm:gap-4">
+          <Link href="/demo" className="hidden underline-offset-2 hover:underline sm:inline">
             Mode invité
           </Link>
           <Link href="/tarifs" className="underline-offset-2 hover:underline">
