@@ -10,7 +10,7 @@ export default async function LayoutPublic({ children }: { children: React.React
   const { user } = await getUtilisateur();
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-10 px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-10 md:px-8">
-      <header className="flex items-center justify-between gap-4">
+      <header className="entete-public sticky top-[max(0.75rem,env(safe-area-inset-top))] z-40 flex items-center justify-between gap-4 rounded-full border border-white/70 bg-carte/80 py-2 pr-2 pl-4 shadow-[0_12px_32px_-14px_rgba(29,29,50,0.45)] backdrop-blur-xl">
         <Link href={user ? "/" : "/decouvrir"} className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
           <Logo taille={28} />
           <span className="font-serif text-xl font-medium">{t.appli.nom}</span>

@@ -1,6 +1,7 @@
-// Script de l'intro cockpit, exécuté par le navigateur avant React (voir intro-cockpit.tsx).
-// Déjà vue ou « réduire les animations » : l'intro est masquée tout de suite.
-// Sinon : l'entrée de la page d'accueil attend la fin de l'intro.
+// Script de la cinématique d'accueil, exécuté par le navigateur avant React (voir cinematique-accueil.tsx).
+// Déjà vue ou « réduire les animations » : le voile de la cinématique est masqué tout de suite.
+// Sinon : l'entrée de la page d'accueil et la barre de navigation attendent la fin de la cinématique.
+// Dans tous les cas, l'écran de lancement générique est masqué : la cinématique le remplace.
 export const CLE_INTRO = "afpro-intro-vue";
 
-export const SCRIPT_INTRO = `(function(){try{var vue=sessionStorage.getItem("${CLE_INTRO}")||matchMedia("(prefers-reduced-motion: reduce)").matches;var s=document.createElement("style");s.id="intro-cockpit-style";s.textContent=vue?".intro-cockpit{display:none!important}":".entree-hero{animation-play-state:paused!important}";document.head.appendChild(s);}catch(e){}})();`;
+export const SCRIPT_INTRO = `(function(){try{var vue=sessionStorage.getItem("${CLE_INTRO}")||matchMedia("(prefers-reduced-motion: reduce)").matches;var s=document.createElement("style");s.id="intro-cockpit-style";s.textContent=".ecran-lancement{display:none!important}"+(vue?".cinematique-voile{display:none!important}":".entree-hero{animation-play-state:paused!important}.entete-public{opacity:0!important}");document.head.appendChild(s);}catch(e){}})();`;

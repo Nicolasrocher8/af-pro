@@ -3,10 +3,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { IconeBarres, IconeBoussole, IconeBulle, IconeCalendrier, IconeImport, IconeLivre, IconeSource } from "@/components/vitrine/icones";
 import { Apparition } from "@/components/vitrine/apparition";
-import { EssaiImport } from "@/components/vitrine/essai-import";
-import { IntroCockpit } from "@/components/vitrine/intro-cockpit";
+import { CinematiqueAccueil } from "@/components/vitrine/cinematique-accueil";
 import { SCRIPT_INTRO } from "@/components/vitrine/intro-cockpit-script";
-import { CarnetExemple, Telephone } from "@/components/vitrine/telephone";
+import { RecitDefilement } from "@/components/vitrine/recit-defilement";
 import { TutoInstallation } from "@/components/vitrine/tuto-installation";
 import { VisiteGuidee } from "@/components/vitrine/visite-guidee";
 import { GRATUIT, PREMIUM } from "@/lib/offre";
@@ -51,12 +50,6 @@ const FONCTIONS: { icone: ReactNode; titre: string; texte: string }[] = [
   },
 ];
 
-const ETAPES = [
-  ["Crée ton compte", "Gratuit, avec ton e-mail ou ton compte Google. Pas de carte bancaire."],
-  ["Importe tes résultats", "Exporte ton historique depuis Pilotest et dépose le fichier dans AF Pro."],
-  ["Suis tes priorités", "Ton carnet te dit quoi travailler cette semaine, et pourquoi."],
-] as const;
-
 const GARANTIES = [
   "Jamais ton mot de passe Pilotest",
   "Sources affichées, de N1 à N4",
@@ -91,8 +84,6 @@ function Section({ id, surTitre, titre, sousTitre, children }: { id?: string; su
   );
 }
 
-const BOUTON_PLEIN = "rounded-full bg-encre px-6 py-3 text-base font-semibold text-sur-encre";
-const BOUTON_CONTOUR = "rounded-full border border-encre px-6 py-3 text-base font-semibold";
 
 // Délai d'entrée en cascade des éléments du haut de page (joué juste après l'intro cockpit).
 const entree = (ms: number) => ({ style: { animationDelay: `${ms}ms` } });
@@ -101,55 +92,39 @@ export default async function Decouvrir() {
   const prix = await prixAffiches();
   return (
     <div className="flex flex-col gap-16">
-      {/* Intro cockpit : le script tourne avant React pour éviter tout clignotement. */}
+      {/* En-tête cinématique : le script tourne avant React pour éviter tout clignotement. */}
       <script dangerouslySetInnerHTML={{ __html: SCRIPT_INTRO }} />
-      <IntroCockpit />
-
-      {/* En-tête */}
-      <section className="grid items-center gap-12 md:grid-cols-[1fr_auto] md:gap-8">
-        <div className="flex flex-col gap-6">
-          <p {...entree(0)} className="entree-hero self-start rounded-full border border-filet bg-carte px-3 py-1 text-xs font-semibold tracking-wider text-ocre uppercase">
+      <CinematiqueAccueil>
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-5 pt-40 pb-20 md:px-8 md:pb-24">
+          <p {...entree(0)} className="entree-hero self-start rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wider text-jaune uppercase backdrop-blur-md">
             Préparation aux sélections Cadets
           </p>
-          <h1 {...entree(120)} className="entree-hero font-serif text-4xl font-medium leading-[1.1] sm:text-6xl">Prépare les sélections Cadets avec méthode.</h1>
-          <p {...entree(260)} className="entree-hero max-w-xl text-lg leading-8 text-doux">
+          <h1 {...entree(120)} className="entree-hero max-w-3xl font-serif text-4xl font-medium leading-[1.1] sm:text-6xl">
+            Prépare les sélections Cadets <span className="text-jaune">avec méthode.</span>
+          </h1>
+          <p {...entree(260)} className="entree-hero max-w-xl text-lg leading-8 text-white/80">
             AF Pro transforme tes résultats Pilotest en priorités claires, et t&apos;accompagne sur les cours, l&apos;anglais
             et la culture aéronautique. Sans promesse de réussite : avec des sources.
           </p>
           <div {...entree(380)} className="entree-hero flex flex-wrap gap-3">
-            <Link href="/inscription" className={BOUTON_PLEIN}>
+            <Link href="/inscription" className="rounded-full bg-jaune px-6 py-3 text-base font-semibold text-encre shadow-[0_10px_30px_-10px_rgba(255,225,106,0.7)] hover:!text-encre hover:brightness-105">
               Créer un compte gratuit
             </Link>
-            <a href="#visite" className={BOUTON_CONTOUR}>
-              Voir l&apos;appli en action ↓
+            <a href="#visite" className="rounded-full border border-white/40 bg-white/10 px-6 py-3 text-base font-semibold text-white backdrop-blur-md hover:!text-white hover:bg-white/20">
+              Voir l&apos;appli en action
             </a>
           </div>
-          <p {...entree(480)} className="entree-hero text-sm text-doux">
+          <p {...entree(480)} className="entree-hero text-sm text-white/70">
             Gratuit pour commencer · iPhone, Android et ordinateur ·{" "}
-            <Link href="/demo" className="font-semibold text-encre underline underline-offset-2">
+            <Link href="/demo" className="font-semibold text-white underline underline-offset-2 hover:!text-jaune">
               tester sans compte
             </Link>
           </p>
         </div>
-        <div {...entree(220)} className="entree-hero relative flex justify-center px-6 md:pr-10">
-          <div className="vitrine-flotte">
-            <Telephone legende="Données d'exemple">
-              <CarnetExemple />
-            </Telephone>
-          </div>
-          <div aria-hidden className="vitrine-pastille absolute top-[5%] -left-2 hidden items-center gap-2 rounded-full border border-filet bg-carte px-3.5 py-2 text-xs font-semibold shadow-lg sm:flex md:-left-10" style={{ animationDelay: "300ms, 1.3s" }}>
-            <span className="flex size-5 items-center justify-center rounded-full bg-stanine-haut text-[10px] text-white">↗</span>
-            Objets 3D : +1 cette semaine
-          </div>
-          <div aria-hidden className="vitrine-pastille absolute right-0 bottom-[22%] hidden items-center gap-2 rounded-full border border-filet bg-carte px-3.5 py-2 text-xs font-semibold shadow-lg sm:flex md:-right-4" style={{ animationDelay: "550ms, 1.6s" }}>
-            <span className="flex size-5 items-center justify-center rounded-full bg-jaune text-[10px]">✓</span>
-            Séance du jour : 15 min
-          </div>
-        </div>
-      </section>
+      </CinematiqueAccueil>
 
       {/* Garanties */}
-      <ul {...entree(600)} className="entree-hero -mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <ul {...entree(600)} className="entree-hero grid grid-cols-2 gap-3 sm:grid-cols-4">
         {GARANTIES.map((g) => (
           <li key={g} className="flex items-center gap-2.5 rounded-[1.2rem] border border-filet bg-carte/70 px-4 py-3 text-sm leading-5 font-semibold">
             <span aria-hidden className="shrink-0 text-bleu">
@@ -180,30 +155,8 @@ export default async function Decouvrir() {
         <TutoInstallation />
       </Section>
 
-      {/* Essai d'import */}
-      <Section
-        surTitre="Comment ça marche"
-        titre="De ton export Pilotest à tes priorités"
-        sousTitre="Trois étapes, et ton carnet sait quoi te proposer. Essaie juste à côté, sans compte."
-      >
-        <div className="grid items-start gap-8 md:grid-cols-[1fr_1.1fr] md:gap-12">
-          <ol className="flex flex-col">
-            {ETAPES.map(([titre, texte], i) => (
-              <li key={titre} className="relative flex gap-4 pb-8 last:pb-0">
-                {i < ETAPES.length - 1 ? <span aria-hidden className="absolute top-10 bottom-1 left-[1.15rem] w-px bg-filet" /> : null}
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-encre font-mono text-sm font-semibold text-sur-encre">
-                  {i + 1}
-                </span>
-                <span className="flex flex-col gap-1 pt-1">
-                  <h3 className="font-serif text-xl font-medium">{titre}</h3>
-                  <p className="text-sm leading-6 text-doux">{texte}</p>
-                </span>
-              </li>
-            ))}
-          </ol>
-          <EssaiImport />
-        </div>
-      </Section>
+      {/* Comment ça marche, piloté par le défilement */}
+      <RecitDefilement />
 
       {/* Fonctions */}
       <Section surTitre="Fonctions" titre="Toute ta préparation, au même endroit" sousTitre="Ce qu'AF Pro fait pour toi, de l'import de tes résultats aux cours.">
