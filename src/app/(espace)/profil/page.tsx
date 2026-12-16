@@ -87,25 +87,41 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
           {t.profil.exporter}
         </a>
       </section>
-      <section className="flex flex-col gap-3 border-t border-filet pt-6" aria-labelledby="a-propos-af-pro">
+      <section className="flex flex-col gap-5 border-t border-filet pt-6" aria-labelledby="a-propos-af-pro">
         <div className="flex flex-col gap-1">
-          <p className="text-xs font-semibold tracking-wider text-ocre uppercase">L&apos;histoire du projet</p>
-          <h2 id="a-propos-af-pro" className="font-serif text-xl font-medium">À propos d&apos;AF Pro</h2>
+          <p className="text-xs font-semibold tracking-wider text-ocre uppercase">Une équipe de candidats, au service des candidats</p>
+          <h2 id="a-propos-af-pro" className="font-serif text-2xl font-medium">Derrière AF Pro, deux passionnés</h2>
         </div>
         <p className="max-w-prose text-sm leading-6 text-doux">
-          Créée en décembre 2026, AF Pro a pour objectif d&apos;aider les aspirants pilotes à préparer les sélections Cadets Air France, avec des outils pour s&apos;entraîner et suivre leurs progrès.
+          Nous préparons nous-mêmes les sélections Cadets Air France. AF Pro est née de cette expérience : nous construisons, avec passion, les outils que nous aurions aimé avoir pour nous entraîner et progresser. Notre objectif est d&apos;accompagner chaque candidat avec des ressources concrètes, pensées par des candidats.
         </p>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-          <Image
-            src="/nicolas-rocher.jpg"
-            alt="Portrait de Nicolas Rocher, créateur d’AF Pro"
-            width={1400}
-            height={1867}
-            className="h-36 w-36 shrink-0 rounded-2xl object-cover object-[50%_25%]"
-          />
-          <p className="max-w-prose text-sm leading-6 text-doux">
-            Son créateur, Nicolas Rocher, a {ageNicolas} ans et est né le 30 avril 2008. Il est actuellement en Bachelor systèmes aéronautiques et spatiaux à l&apos;ESME Bordeaux et prépare lui-même les sélections Cadets Air France : AF Pro est née de cette expérience de candidat.
-          </p>
+        <div className="grid gap-4 md:grid-cols-2">
+          <article className="flex flex-col gap-4 rounded-lg border border-filet bg-carte p-4 sm:flex-row sm:items-start">
+            <Image
+              src="/nicolas-rocher.jpg"
+              alt="Portrait de Nicolas Rocher, Founder d’AF Pro"
+              width={1400}
+              height={1867}
+              className="size-24 shrink-0 rounded-full object-cover object-[50%_25%]"
+            />
+            <div className="flex flex-col gap-2">
+              <div><h3 className="font-serif text-lg font-medium">Nicolas Rocher</h3><p className="text-xs font-semibold tracking-wide text-ocre uppercase">Founder</p></div>
+              <p className="text-sm leading-6 text-doux">Nicolas a {ageNicolas} ans et est né le 30 avril 2008. Étudiant en Bachelor systèmes aéronautiques et spatiaux à l&apos;ESME Bordeaux, il prépare les sélections Cadets Air France. Candidat lui-même, il a lancé AF Pro pour aider d&apos;autres aspirants pilotes à s&apos;entraîner et à suivre leurs progrès.</p>
+            </div>
+          </article>
+          <article className="flex flex-col gap-4 rounded-lg border border-filet bg-carte p-4 sm:flex-row sm:items-start">
+            <Image
+              src="/raphael-gobert.jpg"
+              alt="Portrait de Raphaël Gobert, Co-founder d’AF Pro"
+              width={1146}
+              height={1373}
+              className="size-24 shrink-0 rounded-full object-cover object-[50%_25%]"
+            />
+            <div className="flex flex-col gap-2">
+              <div><h3 className="font-serif text-lg font-medium">Raphaël Gobert</h3><p className="text-xs font-semibold tracking-wide text-ocre uppercase">Co-founder</p></div>
+              <p className="text-sm leading-6 text-doux">Âgé de 18 ans et né à Bordeaux, Raphaël étudie en Bachelor systèmes aéronautiques et spatiaux à l&apos;ESME Bordeaux. Élève pilote à LFCH, il prépare les sélections Cadets Air France et se destine au pilotage de ligne. Il a aussi créé l&apos;Academic Padel Cup, le plus grand tournoi de padel étudiant de France. Passionné d&apos;aviation et d&apos;entrepreneuriat, il aime relever des défis et mener des projets de A à Z.</p>
+            </div>
+          </article>
         </div>
       </section>
       <section className="flex flex-col gap-3 border-t border-filet pt-6">
