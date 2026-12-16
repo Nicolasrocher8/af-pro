@@ -168,7 +168,7 @@ export function NavigationBas() {
   return (
     <nav
       aria-label={t.nav.navigationPrincipale}
-      className="navigation-bas fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+0.25rem)] z-20 mx-auto w-[calc(100%-1.25rem)] max-w-[34rem] md:hidden"
+      className="navigation-bas fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+0.125rem)] z-20 mx-auto w-[calc(100%-1.25rem)] max-w-[34rem] md:hidden"
     >
       <ul ref={liste} className="navigation-bas__liste grid grid-cols-6">
         <li aria-hidden="true" className="navigation-bas__gel-slot">

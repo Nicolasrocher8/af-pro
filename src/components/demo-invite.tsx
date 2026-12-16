@@ -105,7 +105,7 @@ function Navigation({ onglet, choisir, verticale = false }: { onglet: Onglet; ch
   }
 
   return (
-    <nav aria-label="Navigation principale" className="navigation-bas fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+0.25rem)] z-20 mx-auto w-[calc(100%-1.25rem)] max-w-[34rem] md:hidden">
+    <nav aria-label="Navigation principale" className="navigation-bas fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+0.125rem)] z-20 mx-auto w-[calc(100%-1.25rem)] max-w-[34rem] md:hidden">
       <ul ref={listeRef} className="navigation-bas__liste grid grid-cols-6">
         <li aria-hidden="true" className="navigation-bas__gel-slot"><span ref={indicateur} className="navigation__gel" /></li>
         {ONGLETS.map(({ nom, Icone }) => (
