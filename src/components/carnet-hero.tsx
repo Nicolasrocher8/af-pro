@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Pose, Teint } from "@/components/personnage-pilote";
 import { PersonnageCarnet } from "@/components/personnage-carnet";
+import type { Tenue } from "@/lib/avatar/tenue";
 
 const DESCRIPTIONS: Record<Pose, string> = {
   coucou: "Ton personnage pilote fait coucou",
@@ -18,6 +19,7 @@ export function CarnetHero({
   teint,
   lienCopilote = "/copilote",
   pose = "coucou",
+  tenue,
 }: {
   titre: ReactNode;
   bulle: ReactNode;
@@ -26,6 +28,8 @@ export function CarnetHero({
   lienCopilote?: string | null;
   /** Geste du personnage, selon la journée. */
   pose?: Pose;
+  /** Tenue enregistrée dans le compte. Sans elle (démo), le choix reste sur l'appareil. */
+  tenue?: Tenue;
 }) {
   return (
     <header className="carnet-hero flex items-end gap-2 rounded-3xl px-5 pt-6 sm:gap-6 sm:px-8 sm:pt-8">
@@ -43,7 +47,7 @@ export function CarnetHero({
           ) : null}
         </div>
       </div>
-      <PersonnageCarnet pilote={pilote} teint={teint} pose={pose} titre={DESCRIPTIONS[pose]} />
+      <PersonnageCarnet pilote={pilote} teint={teint} pose={pose} titre={DESCRIPTIONS[pose]} tenueCompte={tenue} />
     </header>
   );
 }

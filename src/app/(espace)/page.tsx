@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CarnetHero } from "@/components/carnet-hero";
 import { CompteARebours } from "@/components/compte-a-rebours";
+import { tenueValide } from "@/lib/avatar/tenue";
 import { teintValide } from "@/lib/avatar/teint";
 import { Salutation } from "@/components/salutation";
 import { CarteIndice } from "@/components/indice";
@@ -22,7 +23,7 @@ export default async function Carnet() {
   const instant = new Date();
   const aujourdhui = jourParis(instant);
   const [profil, stats, echeances, faites, amis, exercicesFetiches] = await Promise.all([
-    supabase.from("profiles").select("prenom, seances_par_semaine, minutes_par_seance, avatar_pilote, avatar_pilote_teint").eq("id", user.id).maybeSingle(),
+    supabase.from("profiles").select("prenom, seances_par_semaine, minutes_par_seance, avatar_pilote, avatar_pilote_teint, avatar_pilote_tenue").eq("id", user.id).maybeSingle(),
     chargerStats(),
     supabase.from("echeances").select("id, etape, libelle, date_cible, nature, source_url").order("date_cible"),
     supabase.from("seances_faites").select("numero").eq("semaine", lundiDe(aujourdhui)),
@@ -67,6 +68,7 @@ export default async function Carnet() {
         pilote={profil.data?.avatar_pilote === "homme" ? "homme" : "femme"}
         teint={teintValide(profil.data?.avatar_pilote_teint)}
         pose={duJour ? "pointe" : restantes === 0 ? "bravo" : "coucou"}
+        tenue={tenueValide(profil.data?.avatar_pilote_tenue)}
       />
 
       <section className="flex flex-col gap-4 rounded-lg border-0 bg-jaune p-5 sm:p-6" aria-labelledby="titre-compte-rebours">

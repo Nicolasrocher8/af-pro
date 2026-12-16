@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import type { Teint } from "@/lib/avatar/teint";
+import type { Tenue } from "@/lib/avatar/tenue";
 
 /**
  * Personnage pilote façon avatar de dessin animé : grosse tête, grands yeux, sourire,
@@ -26,14 +27,7 @@ const OR = "#e9b54a";
 
 export type Pose = "coucou" | "pointe" | "bravo" | "repos";
 
-export const TENUES = ["uniforme", "ete", "combinaison", "decontracte"] as const;
-export type Tenue = (typeof TENUES)[number];
-export const NOMS_TENUES: Record<Tenue, string> = {
-  uniforme: "Uniforme",
-  ete: "Tenue d’été",
-  combinaison: "Combinaison de vol",
-  decontracte: "Décontractée",
-};
+export type { Tenue };
 
 /** Couleurs du bas (pantalon) selon la tenue : clair, moyen, sombre. */
 const BAS: Record<Tenue, [string, string, string]> = {

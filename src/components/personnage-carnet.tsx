@@ -1,15 +1,16 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { NOMS_TENUES, PersonnagePilote, TENUES, type Pose, type Teint, type Tenue } from "@/components/personnage-pilote";
+import { useState, useSyncExternalStore, useTransition } from "react";
+import { PersonnagePilote, type Pose, type Teint } from "@/components/personnage-pilote";
+import { NOMS_TENUES, TENUES, tenueValide, type Tenue } from "@/lib/avatar/tenue";
+import { enregistrerTenue } from "@/app/(espace)/actions-tenue";
 
 const CLE = "mycadet-tenue";
 const EVENEMENT = "mycadet-tenue";
 
-function lire(): Tenue {
+function lireLocal(): Tenue {
   try {
-    const valeur = window.localStorage.getItem(CLE);
-    return (TENUES as readonly string[]).includes(valeur ?? "") ? (valeur as Tenue) : "uniforme";
+    return tenueValide(window.localStorage.getItem(CLE));
   } catch {
     return "uniforme";
   }
@@ -24,12 +25,39 @@ function abonner(rappel: () => void) {
   };
 }
 
-/** Personnage du Carnet : un appui change sa tenue (choix gardé sur cet appareil). */
-export function PersonnageCarnet({ pilote, teint, pose, titre }: { pilote: "femme" | "homme"; teint: Teint; pose: Pose; titre: string }) {
-  const tenue = useSyncExternalStore(abonner, lire, () => "uniforme" as Tenue);
+/**
+ * Personnage du Carnet : un appui change sa tenue.
+ * Avec `tenueCompte`, le choix est enregistré dans le profil ; sinon (démo), il reste sur l'appareil.
+ */
+export function PersonnageCarnet({
+  pilote,
+  teint,
+  pose,
+  titre,
+  tenueCompte,
+}: {
+  pilote: "femme" | "homme";
+  teint: Teint;
+  pose: Pose;
+  titre: string;
+  tenueCompte?: Tenue;
+}) {
+  const locale = useSyncExternalStore(abonner, lireLocal, () => "uniforme" as Tenue);
+  const [duCompte, setDuCompte] = useState<Tenue | undefined>(tenueCompte);
+  const [, demarrer] = useTransition();
+  const tenue = tenueCompte ? (duCompte ?? tenueCompte) : locale;
   const suivante = TENUES[(TENUES.indexOf(tenue) + 1) % TENUES.length];
 
   const changer = () => {
+    if (tenueCompte) {
+      const avant = tenue;
+      setDuCompte(suivante);
+      demarrer(async () => {
+        const { ok } = await enregistrerTenue(suivante);
+        if (!ok) setDuCompte(avant);
+      });
+      return;
+    }
     try {
       window.localStorage.setItem(CLE, suivante);
     } catch {
