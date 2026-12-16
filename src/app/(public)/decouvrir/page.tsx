@@ -7,7 +7,6 @@ import { Fiabilite } from "@/components/vitrine/fiabilite";
 import { Fonctions } from "@/components/vitrine/fonctions";
 import { SCRIPT_INTRO } from "@/components/vitrine/intro-cockpit-script";
 import { PrixPremium } from "@/components/vitrine/prix-premium";
-import { RecitDefilement } from "@/components/vitrine/recit-defilement";
 import { TutoInstallation } from "@/components/vitrine/tuto-installation";
 import { VisiteGuidee } from "@/components/vitrine/visite-guidee";
 import { GRATUIT, PREMIUM } from "@/lib/offre";
@@ -91,7 +90,7 @@ export default async function Decouvrir() {
         id="visite"
         surTitre="Visite guidée"
         titre="Fais le tour de l'appli en 30 secondes"
-        sousTitre="Regarde la démo comme une vidéo. Touche le téléphone pour mettre en pause, ou choisis un chapitre."
+        sousTitre="Une vidéo de démo, avec un candidat fictif."
       >
         <VisiteGuidee />
       </Section>
@@ -101,16 +100,13 @@ export default async function Decouvrir() {
         id="installer"
         surTitre="Installation · 30 secondes"
         titre="Installe AF Pro sur ton écran d'accueil"
-        sousTitre="Pas d'App Store : AF Pro est un site web qui s'installe comme une appli, et s'ouvre ensuite en plein écran depuis son icône. Regarde comment faire."
+        sousTitre="Pas besoin de l'App Store. Regarde la vidéo."
       >
         <TutoInstallation />
       </Section>
 
-      {/* Comment ça marche, piloté par le défilement */}
-      <RecitDefilement />
-
       {/* Fonctions */}
-      <Section surTitre="En bref" titre="Ce que tu peux faire avec AF Pro" sousTitre="Six choses, en une phrase chacune. Touche une carte pour en savoir plus.">
+      <Section surTitre="En bref" titre="Ce que tu peux faire avec AF Pro" sousTitre="Touche une carte pour en savoir plus.">
         <Fonctions />
       </Section>
 
@@ -118,7 +114,7 @@ export default async function Decouvrir() {
       <Section
         surTitre="Fiabilité"
         titre="Tu sais toujours d'où vient l'info"
-        sousTitre="Sur les sélections, on lit de tout. Dans AF Pro, chaque fiche a un niveau de N1 à N4. Choisis-en un pour voir ce qu'il veut dire."
+        sousTitre="Chaque fiche a un niveau, de N1 à N4. Touche-en un."
       >
         <Fiabilite />
       </Section>

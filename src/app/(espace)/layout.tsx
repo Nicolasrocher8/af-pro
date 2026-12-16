@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EcranLancement } from "@/components/ecran-lancement";
 import { NavigationBas, NavigationLaterale } from "@/components/navigation";
 import { Logo, Message } from "@/components/ui";
 import { textes } from "@/i18n";
@@ -16,6 +17,7 @@ export default async function LayoutEspace({ children }: { children: React.React
   }
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-6xl">
+      <EcranLancement />
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-8 border-r border-filet px-5 py-8 md:flex">
         <Link href="/" className="flex items-center gap-2.5 px-2">
           <Logo taille={28} />

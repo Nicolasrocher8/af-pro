@@ -6,118 +6,138 @@ import { etapesAndroid, etapesIphone } from "@/app/(public)/installer/tutoriel";
 import { EcranAndroid, EcranIphone } from "@/components/vitrine/ecrans";
 import { Telephone } from "@/components/vitrine/telephone";
 
-// Tutoriel d'installation joué dans le téléphone de la page d'accueil. Les textes sont ceux de la page /installer.
+/*
+ * Tutoriel d'installation joué comme une vidéo dans le téléphone : l'instruction s'affiche en sous-titre dans l'écran,
+ * des barres montrent la progression, et toucher le téléphone met en pause. Les textes sont ceux de la page /installer.
+ */
 type Appareil = "iphone" | "android";
-const DUREE_ETAPE = 3200;
+const DUREE_ETAPE = 3400;
 const ADRESSE_PAR_DEFAUT = "af-pro-three.vercel.app";
 
 const rien = () => () => {};
 const lireAdresse = () => window.location.host;
 const lireAppareil = (): Appareil => (/Android/.test(navigator.userAgent) ? "android" : "iphone");
+const requeteReduit = "(prefers-reduced-motion: reduce)";
+const abonnerReduit = (rappel: () => void) => {
+  const m = window.matchMedia(requeteReduit);
+  m.addEventListener("change", rappel);
+  return () => m.removeEventListener("change", rappel);
+};
 
 export function TutoInstallation() {
   const adresse = useSyncExternalStore(rien, lireAdresse, () => ADRESSE_PAR_DEFAUT);
   const detecte = useSyncExternalStore(rien, lireAppareil, () => "iphone" as Appareil);
+  const reduit = useSyncExternalStore(abonnerReduit, () => window.matchMedia(requeteReduit).matches, () => false);
   const [choix, setChoix] = useState<Appareil | null>(null);
   const appareil = choix ?? detecte;
-  const [etape, setEtape] = useState(0);
-  const [auto, setAuto] = useState(true);
+  const [horloge, setHorloge] = useState(0);
+  const [lecture, setLecture] = useState(true);
   const [aLEcran, setALEcran] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   const etapes = appareil === "iphone" ? etapesIphone(adresse) : etapesAndroid(adresse);
+  const total = etapes.length * DUREE_ETAPE;
+  const etape = Math.floor(horloge / DUREE_ETAPE) % etapes.length;
+  const t = horloge % DUREE_ETAPE;
+  const enCours = lecture && aLEcran && !reduit;
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const element = ref.current;
     if (!element) return;
-    const observateur = new IntersectionObserver(([e]) => setALEcran(e.isIntersecting), { threshold: 0.2 });
+    const observateur = new IntersectionObserver(([e]) => setALEcran(e.isIntersecting), { threshold: 0.3 });
     observateur.observe(element);
     return () => observateur.disconnect();
   }, []);
 
   useEffect(() => {
-    if (!auto || !aLEcran) return;
-    const minuteur = window.setTimeout(() => setEtape((i) => (i + 1) % etapes.length), DUREE_ETAPE);
-    return () => window.clearTimeout(minuteur);
-  }, [auto, aLEcran, etape, etapes.length]);
+    if (!enCours) return;
+    let precedent = performance.now();
+    const minuteur = window.setInterval(() => {
+      const maintenant = performance.now();
+      const dt = Math.min(250, maintenant - precedent);
+      precedent = maintenant;
+      setHorloge((h) => (h + dt) % total);
+    }, 60);
+    return () => window.clearInterval(minuteur);
+  }, [enCours, total]);
 
-  const choisirEtape = (i: number) => {
-    setAuto(false);
-    setEtape(i);
-  };
   const choisirAppareil = (a: Appareil) => {
     setChoix(a);
-    setEtape(0);
+    setHorloge(0);
   };
+  const aller = (i: number) => setHorloge(((i + etapes.length) % etapes.length) * DUREE_ETAPE);
+  const e = etapes[etape];
 
   return (
-    // Sur iPhone : choix de l'appareil, téléphone, puis étapes. Sur grand écran : téléphone à gauche.
-    <div ref={ref} className="grid items-center gap-6 md:grid-cols-[auto_1fr] md:grid-rows-[auto_auto_1fr] md:gap-x-14 md:gap-y-5">
-      <div className="row-start-2 flex justify-center md:col-start-1 md:row-span-3 md:row-start-1">
-        <div className="relative">
-          <span aria-hidden className="absolute inset-x-6 top-10 bottom-16 -z-10 rounded-full bg-cyan/50 blur-3xl" />
-          <Telephone legende={`Sur ${appareil === "iphone" ? "iPhone, avec Safari" : "Android, avec Chrome"}`} largeur={250} ratio="9 / 16">
-            <div key={`${appareil}-${etape}`} className="visite-ecran flex h-full flex-col">
-              {appareil === "iphone" ? <EcranIphone etape={etape + 1} adresse={adresse} /> : <EcranAndroid etape={etape + 1} adresse={adresse} />}
+    <div ref={ref} className="flex flex-col items-center gap-5">
+      <div role="tablist" aria-label="Ton téléphone" className="flex gap-1 rounded-full border border-filet bg-carte p-1">
+        {(["iphone", "android"] as const).map((a) => (
+          <button
+            key={a}
+            type="button"
+            role="tab"
+            aria-selected={appareil === a}
+            onClick={() => choisirAppareil(a)}
+            className="rounded-full px-5 py-2 text-sm text-doux aria-selected:bg-encre aria-selected:text-sur-encre"
+          >
+            {a === "iphone" ? "iPhone" : "Android"}
+          </button>
+        ))}
+      </div>
+
+      <div className="relative">
+        <span aria-hidden className="absolute inset-x-6 top-10 bottom-16 -z-10 rounded-full bg-cyan/50 blur-3xl" />
+        {/* Toucher le téléphone met en pause ou relance (les boutons dessous font de même au clavier). */}
+        <div onClick={() => setLecture((l) => !l)} className="cursor-pointer">
+          <Telephone largeur={260} ratio="9 / 17">
+            <div className="relative flex h-full flex-col overflow-hidden">
+              <div key={`${appareil}-${etape}`} className="visite-ecran flex h-full flex-col">
+                {appareil === "iphone" ? <EcranIphone etape={etape + 1} adresse={adresse} /> : <EcranAndroid etape={etape + 1} adresse={adresse} />}
+              </div>
+              {/* Progression façon story et sous-titre dans l'écran. */}
+              <div aria-hidden className="absolute top-[30px] right-3 left-3 z-20 flex gap-1">
+                {etapes.map((x, i) => (
+                  <span key={i} className="h-[3px] flex-1 overflow-hidden rounded-full bg-encre/15">
+                    <span className="block h-full rounded-full bg-encre/75" style={{ width: `${(i < etape ? 1 : i === etape ? (reduit ? 1 : t / DUREE_ETAPE) : 0) * 100}%` }} />
+                  </span>
+                ))}
+              </div>
+              <div key={`st-${appareil}-${etape}`} className="tuto-sous-titre absolute top-11 right-2.5 left-2.5 z-20 rounded-2xl bg-encre/85 px-3 py-2.5 text-sur-encre shadow-lg backdrop-blur-md" aria-live="polite">
+                <span className="block text-[9px] font-semibold tracking-wider text-jaune uppercase">
+                  Étape {etape + 1} sur {etapes.length}
+                </span>
+                <span className="mt-0.5 block text-[13px] leading-snug font-semibold">{e.titre}</span>
+              </div>
+              {!lecture && !reduit ? (
+                <span aria-hidden className="absolute inset-0 z-30 flex items-center justify-center bg-encre/25 backdrop-blur-[2px]">
+                  <span className="flex size-14 items-center justify-center rounded-full bg-white/90 text-2xl text-encre shadow-lg">▶</span>
+                </span>
+              ) : null}
             </div>
           </Telephone>
         </div>
       </div>
 
-        <div role="tablist" aria-label="Ton téléphone" className="row-start-1 flex gap-1 justify-self-center md:col-start-2 md:self-end md:justify-self-start rounded-full border border-filet bg-carte p-1">
-          {(["iphone", "android"] as const).map((a) => (
-            <button
-              key={a}
-              type="button"
-              role="tab"
-              aria-selected={appareil === a}
-              onClick={() => choisirAppareil(a)}
-              className="rounded-full px-4 py-2 text-sm text-doux aria-selected:bg-encre aria-selected:text-sur-encre"
-            >
-              {a === "iphone" ? "iPhone" : "Android"}
-            </button>
-          ))}
-        </div>
-
-      <div className="flex min-w-0 flex-col gap-5 md:col-start-2 md:row-start-2 md:self-start">
-        <ol className="flex flex-col gap-2" aria-live="polite">
-          {etapes.map((e, i) => {
-            const actif = i === etape;
-            return (
-              <li key={`${appareil}-${e.titre}`}>
-                <button
-                  type="button"
-                  onClick={() => choisirEtape(i)}
-                  aria-current={actif ? "step" : undefined}
-                  className={`relative flex w-full items-start gap-3 overflow-hidden rounded-[1.3rem] border px-4 py-3 text-left transition-colors ${
-                    actif ? "border-encre bg-carte" : "border-transparent hover:bg-carte/60"
-                  }`}
-                >
-                  <span
-                    className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-xs ${
-                      actif ? "bg-bleu text-white" : i < etape ? "bg-encre text-sur-encre" : "border border-filet text-doux"
-                    }`}
-                  >
-                    {i < etape ? "✓" : i + 1}
-                  </span>
-                  <span className="flex flex-col gap-1">
-                    <span className={`text-sm font-semibold ${actif ? "" : "text-doux"}`}>{e.titre}</span>
-                    {actif ? <span className="visite-texte text-sm leading-6 font-normal text-doux">{e.texte}</span> : null}
-                  </span>
-                  {actif && auto && aLEcran ? (
-                    <span aria-hidden key={`barre-${appareil}-${etape}`} className="visite-progression absolute bottom-0 left-0 h-[3px] bg-bleu" style={{ animationDuration: `${DUREE_ETAPE}ms` }} />
-                  ) : null}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-
-        <Link href="/installer" className="self-start text-sm font-semibold text-bleu underline underline-offset-2">
-          Ordinateur, souci d&apos;installation ? Le guide complet
-        </Link>
+      <div className="flex items-center gap-2">
+        <button type="button" onClick={() => aller(etape - 1)} aria-label="Étape précédente" className="flex size-10 items-center justify-center rounded-full border border-filet bg-carte hover:border-encre">
+          ⏮
+        </button>
+        <button
+          type="button"
+          onClick={() => setLecture((l) => !l)}
+          disabled={reduit}
+          className="flex h-10 min-w-28 items-center justify-center gap-2 rounded-full bg-encre px-4 text-sm font-semibold text-sur-encre disabled:opacity-50"
+        >
+          <span aria-hidden>{lecture && !reduit ? "❚❚" : "▶"}</span>
+          {lecture && !reduit ? "Pause" : "Lecture"}
+        </button>
+        <button type="button" onClick={() => aller(etape + 1)} aria-label="Étape suivante" className="flex size-10 items-center justify-center rounded-full border border-filet bg-carte hover:border-encre">
+          ⏭
+        </button>
       </div>
+      <Link href="/installer" className="text-sm font-semibold text-bleu underline underline-offset-2">
+        Sur ordinateur ou un souci ? Le guide complet
+      </Link>
     </div>
   );
 }

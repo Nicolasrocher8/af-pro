@@ -177,6 +177,9 @@ Ordre : 6a vérifications (0 €) · 6b nom de domaine et e-mails · 6c bêta fe
   barre de navigation flottante ; démo « vidéo » dans le téléphone (5 chapitres, doigt qui touche, pause/lecture) ; tutoriel d'installation sur l'écran du téléphone ;
   « Comment ça marche » piloté par le défilement ; « Ce que tu peux faire » en 6 cartes animées ; niveaux N1-N4 cliquables ; prix mensuel/annuel ; garanties déplacées en bas (« Bon à savoir »).
   Vérifié : lint, types, construction, rendus PC et iPhone filmés. Tests automatiques non lancés (demande de Nicolas). Mis en ligne le 16 décembre 2026 (première version) ; la seconde version attend son feu vert.
+- Troisième version (16 décembre 2026, demande de Nicolas) : ciel de matinée clair, cockpit éclairé avec instruments détaillés (écran de vol, navigation, moteurs, cadrans de secours à aiguilles, levier de train) ;
+  nouvelle intro au lancement de l'espace connecté (ciel bleu, avion stylisé qui se décompose en « MyCadet », une fois par ouverture) ; page d'accueil allégée : « Comment ça marche » retiré (doublon de la démo), consignes de la démo et du tutoriel d'installation affichées en sous-titres dans le téléphone, textes raccourcis.
+  ⚠️ Nom « MyCadet » : seulement dans l'intro pour l'instant ; le reste de l'appli s'appelle encore AF Pro (renommage complet à décider avec Nicolas).
 - Prochaine séance : traiter les retours de la bêta ; puis 6d (démarches de Nicolas) et 6e (passage au payant, chaque dépense avec son accord).
 
 ## Phases suivantes

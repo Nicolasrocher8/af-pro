@@ -14,40 +14,35 @@ const DUREE = 6400;
 
 type Ecran = (props: { t: number }) => ReactNode;
 
-const ETAPES: { nom: string; titre: string; texte: string; points: string[]; Ecran: Ecran }[] = [
+const ETAPES: { nom: string; titre: string; texte: string; Ecran: Ecran }[] = [
   {
     nom: "Accueil",
     titre: "Chaque jour, ta séance est prête",
     texte: "Tu ouvres l'appli : elle te dit quoi travailler aujourd'hui, en 10 à 25 minutes.",
-    points: ["Tes priorités passent en premier", "Ton indice par étape : un repère, pas une chance de réussite"],
     Ecran: EcranAccueil,
   },
   {
     nom: "Résultats",
     titre: "Tes résultats Pilotest, en clair",
     texte: "Tu importes le fichier exporté depuis Pilotest. AF Pro range tout et te montre ta progression.",
-    points: ["Une courbe par épreuve", "Ce qui monte, ce qui baisse", "Tes notes ne sont jamais modifiées"],
     Ecran: EcranResultats,
   },
   {
     nom: "Programme",
     titre: "Ta semaine, à ton rythme",
     texte: "Tu choisis tes jours. AF Pro place des séances courtes et compte les jours jusqu'à tes dates.",
-    points: ["Une séance se coche d'un geste", "Aucun reproche si tu fais une pause"],
     Ecran: EcranProgramme,
   },
   {
     nom: "Cours",
     titre: "Des cours dont tu connais la source",
     texte: "Les étapes de la sélection, des méthodes, l'entretien. Chaque fiche dit d'où vient l'information.",
-    points: ["Source, date et niveau de fiabilité sur chaque fiche", "Un quiz pour vérifier que tu as retenu"],
     Ecran: EcranCours,
   },
   {
     nom: "Anglais",
     titre: "L'anglais de l'aviation",
     texte: "Un test de niveau, puis du vocabulaire qui revient au bon moment, de l'écoute et de l'oral.",
-    points: ["Ton niveau estimé, de A2 à C1", "Des cartes à retourner, comme en vrai"],
     Ecran: EcranAnglais,
   },
 ];
@@ -139,20 +134,10 @@ export function VisiteGuidee() {
         })}
       </div>
 
-      <div id="visite-panneau" role="tabpanel" aria-labelledby={`visite-onglet-${actif}`} aria-live="polite" className="flex flex-col gap-3 md:col-start-1 md:row-start-2">
+      <div id="visite-panneau" role="tabpanel" aria-labelledby={`visite-onglet-${actif}`} aria-live="polite" className="hidden flex-col gap-3 md:col-start-1 md:row-start-2 md:flex">
         <div key={actif} className="visite-texte flex flex-col gap-3">
           <h3 className="text-2xl leading-tight sm:text-3xl">{etape.titre}</h3>
           <p className="max-w-xl text-base leading-7 text-doux">{etape.texte}</p>
-          <ul className="flex flex-col gap-2">
-            {etape.points.map((p) => (
-              <li key={p} className="flex items-start gap-2.5 text-sm leading-6">
-                <span aria-hidden className="mt-[3px] flex size-4 shrink-0 items-center justify-center rounded-full bg-jaune text-[10px] font-bold text-encre">
-                  ✓
-                </span>
-                {p}
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
 
@@ -178,6 +163,13 @@ export function VisiteGuidee() {
               </div>
               <div key={actif} className="visite-ecran relative flex h-full flex-col">
                 <Ecran t={t} />
+              </div>
+              {/* Sous-titre de la vidéo, dans l'écran. */}
+              <div key={`st-${actif}`} className="tuto-sous-titre absolute right-2.5 bottom-3 left-2.5 z-[22] rounded-2xl bg-encre/88 px-3 py-2.5 text-sur-encre shadow-lg backdrop-blur-md">
+                <span className="block text-[9px] font-semibold tracking-wider text-jaune uppercase">
+                  {actif + 1}/{ETAPES.length} · {etape.nom}
+                </span>
+                <span className="mt-0.5 block text-[12.5px] leading-snug font-semibold">{etape.titre}</span>
               </div>
               {!lecture && !reduit ? (
                 <span aria-hidden className="absolute inset-0 z-30 flex items-center justify-center bg-encre/25 backdrop-blur-[2px]">
@@ -256,7 +248,7 @@ function EnTeteEcran({ titre }: { titre: string }) {
 function Bulle({ visible, children }: { visible: boolean; children: ReactNode }) {
   return (
     <span
-      className={`pointer-events-none absolute right-3 bottom-4 left-3 z-20 rounded-full bg-encre px-3 py-2 text-center text-[10px] font-semibold text-sur-encre shadow-lg transition-all duration-300 ${
+      className={`pointer-events-none absolute right-3 bottom-[4.6rem] left-3 z-20 rounded-full bg-encre px-3 py-2 text-center text-[10px] font-semibold text-sur-encre shadow-lg transition-all duration-300 ${
         visible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
       }`}
     >

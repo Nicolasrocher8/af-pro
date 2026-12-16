@@ -1,6 +1,7 @@
 // Scène 3D de la vitrine : un cockpit de ligne modélisé, des nuages en volume qu'on traverse, puis la mer de nuages à l'aube.
 // Chargé seulement dans le navigateur (import dynamique), jamais côté serveur. Tout est dessiné par le code : aucune image externe.
 import * as THREE from "three";
+import { dessinerAltimetre, dessinerAnemometre, dessinerEcam, dessinerFcu, dessinerHorizonSecours, dessinerMcdu, dessinerNd, dessinerPfd, type Vol } from "@/components/vitrine/instruments-cockpit";
 
 export type Ciel = {
   /** Lance la cinématique : cockpit, sortie par le pare-brise, montée à travers les nuages. */
@@ -109,17 +110,17 @@ const SHADER_NUAGES = /* glsl */ `
   vec3 ciel(vec3 d) {
     float s = max(dot(d, soleil), 0.0);
     float h = max(d.y, 0.0);
-    vec3 zenith = vec3(0.03, 0.075, 0.26);
-    vec3 milieu = vec3(0.16, 0.24, 0.55);
-    vec3 horizon = vec3(1.1, 0.62, 0.36);
+    vec3 zenith = vec3(0.09, 0.26, 0.78);
+    vec3 milieu = vec3(0.3, 0.55, 1.0);
+    vec3 horizon = vec3(0.86, 0.92, 1.05);
     vec3 c = mix(horizon, milieu, smoothstep(0.0, 0.2, h));
     c = mix(c, zenith, smoothstep(0.15, 0.75, h));
     float bas = 1.0 - smoothstep(0.0, 0.35, h);
-    c += vec3(1.0, 0.48, 0.18) * pow(s, 5.0) * 0.7 * bas;
-    c += vec3(1.0, 0.7, 0.45) * pow(s, 90.0) * 0.8;
-    c += vec3(1.0, 0.86, 0.68) * pow(s, 1400.0) * 6.0;
-    c += vec3(1.0, 0.96, 0.88) * smoothstep(0.99975, 0.99988, s) * 28.0;
-    if (d.y < 0.0) c = mix(c, vec3(0.36, 0.33, 0.48) + vec3(0.5, 0.25, 0.1) * pow(s, 6.0), smoothstep(0.0, -0.06, d.y));
+    c += vec3(1.0, 0.9, 0.75) * pow(s, 6.0) * 0.25 * bas;
+    c += vec3(1.0, 0.95, 0.85) * pow(s, 120.0) * 0.9;
+    c += vec3(1.0, 0.97, 0.9) * pow(s, 1800.0) * 6.0;
+    c += vec3(1.0, 0.99, 0.95) * smoothstep(0.99975, 0.99988, s) * 30.0;
+    if (d.y < 0.0) c = mix(c, vec3(0.55, 0.64, 0.8), smoothstep(0.0, -0.06, d.y));
     return c;
   }
 
@@ -186,10 +187,10 @@ const SHADER_NUAGES = /* glsl */ `
             float dl = densite(p + soleil * 55.0, false) * 0.9 + densite(p + soleil * 190.0, false) * 1.4;
             float lum = exp(-dl * 2.6);
             float hN = (p.y - BAS) / (HAUT - BAS);
-            vec3 amb = mix(vec3(0.07, 0.075, 0.16), vec3(0.3, 0.34, 0.62), hN * hN);
+            vec3 amb = mix(vec3(0.32, 0.38, 0.55), vec3(0.62, 0.72, 0.95), hN);
             float poudre = 1.0 - exp(-d * 5.0);
-            vec3 c = amb + vec3(1.0, 0.68, 0.42) * 5.2 * lum * phase * mix(0.45, 1.0, poudre);
-            c = mix(c, brumeCoul, 1.0 - exp(-t * 0.00009));
+            vec3 c = amb + vec3(1.0, 0.96, 0.88) * 4.2 * lum * phase * mix(0.5, 1.0, poudre);
+            c = mix(c, brumeCoul, 1.0 - exp(-t * 0.00007));
             float a = 1.0 - exp(-d * longueur * 0.034);
             couleur += T * a * c;
             T *= 1.0 - a;
@@ -212,299 +213,18 @@ const SHADER_PLEIN_ECRAN = /* glsl */ `
 `;
 
 /* ------------------------------------------------------------------ */
-/* Écrans du cockpit, dessinés sur des toiles 2D.                       */
+/* Écrans du cockpit : toiles 2D dessinées par `instruments-cockpit.ts`. */
 /* ------------------------------------------------------------------ */
 
-type Vol = { tangage: number; roulis: number; altitude: number; vitesse: number; cap: number; temps: number };
-
-const VERT = "#3ef08a";
-const CYAN = "#5fe0ff";
-const AMBRE = "#ffb13b";
-const MAGENTA = "#ff5cf0";
-
-function toileEcran(taille = 256) {
+function toileEcran(l = 512, h = l) {
   const toile = document.createElement("canvas");
-  toile.width = toile.height = taille;
+  toile.width = l;
+  toile.height = h;
   const ctx = toile.getContext("2d")!;
   const texture = new THREE.CanvasTexture(toile);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
+  texture.anisotropy = 8;
   return { ctx, texture };
-}
-
-function texte(ctx: CanvasRenderingContext2D, t: string, x: number, y: number, couleur: string, taille = 13, align: CanvasTextAlign = "center") {
-  ctx.fillStyle = couleur;
-  ctx.font = `600 ${taille}px ui-monospace, Menlo, monospace`;
-  ctx.textAlign = align;
-  ctx.textBaseline = "middle";
-  ctx.fillText(t, x, y);
-}
-
-function dessinerPfd(ctx: CanvasRenderingContext2D, v: Vol) {
-  const S = 256;
-  ctx.fillStyle = "#02030a";
-  ctx.fillRect(0, 0, S, S);
-  // Horizon artificiel.
-  ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(52, 34, 152, 160, 14);
-  ctx.clip();
-  ctx.translate(128, 114);
-  ctx.rotate(-v.roulis);
-  const pixDeg = 4.2;
-  ctx.translate(0, v.tangage * (180 / Math.PI) * pixDeg);
-  ctx.fillStyle = "#1c6fe0";
-  ctx.fillRect(-300, -600, 600, 600);
-  ctx.fillStyle = "#86542a";
-  ctx.fillRect(-300, 0, 600, 600);
-  ctx.strokeStyle = "#fff";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(-300, 0);
-  ctx.lineTo(300, 0);
-  ctx.stroke();
-  for (let d = -20; d <= 20; d += 2.5) {
-    if (d === 0) continue;
-    const y = -d * pixDeg;
-    const l = d % 10 === 0 ? 30 : d % 5 === 0 ? 18 : 9;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(-l, y);
-    ctx.lineTo(l, y);
-    ctx.stroke();
-    if (d % 10 === 0) {
-      texte(ctx, String(Math.abs(d)), -l - 12, y, "#fff", 11);
-      texte(ctx, String(Math.abs(d)), l + 12, y, "#fff", 11);
-    }
-  }
-  ctx.restore();
-  // Maquette avion.
-  ctx.fillStyle = "#111";
-  ctx.strokeStyle = "#ffd23b";
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(78, 114);
-  ctx.lineTo(108, 114);
-  ctx.lineTo(108, 124);
-  ctx.moveTo(178, 114);
-  ctx.lineTo(148, 114);
-  ctx.lineTo(148, 124);
-  ctx.stroke();
-  ctx.fillStyle = "#ffd23b";
-  ctx.fillRect(124, 110, 8, 8);
-  // Échelle de roulis.
-  ctx.save();
-  ctx.translate(128, 114);
-  ctx.strokeStyle = "#fff";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(0, 0, 74, Math.PI * 1.22, Math.PI * 1.78);
-  ctx.stroke();
-  ctx.rotate(-v.roulis);
-  ctx.fillStyle = "#ffd23b";
-  ctx.beginPath();
-  ctx.moveTo(0, -72);
-  ctx.lineTo(-6, -62);
-  ctx.lineTo(6, -62);
-  ctx.fill();
-  ctx.restore();
-  // Bandes vitesse et altitude.
-  const bande = (x: number, valeur: number, pasV: number, pixPas: number, format: (n: number) => string) => {
-    ctx.fillStyle = "#3b3f4a";
-    ctx.fillRect(x, 34, 40, 160);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(x, 34, 40, 160);
-    ctx.clip();
-    const base = Math.floor(valeur / pasV) * pasV;
-    for (let k = -5; k <= 5; k++) {
-      const n = base + k * pasV;
-      const y = 114 - ((n - valeur) / pasV) * pixPas;
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(x + (x < 128 ? 32 : 0), y, 8, 1.5);
-      texte(ctx, format(n), x + 18 + (x < 128 ? -2 : 6), y, "#fff", 10);
-    }
-    ctx.restore();
-    ctx.fillStyle = "#000";
-    ctx.strokeStyle = "#ffd23b";
-    ctx.lineWidth = 1.5;
-    ctx.fillRect(x - 2, 104, 44, 20);
-    ctx.strokeRect(x - 2, 104, 44, 20);
-    texte(ctx, format(Math.round(valeur)), x + 20, 114, VERT, 12);
-  };
-  bande(6, v.vitesse, 10, 22, (n) => String(n));
-  bande(210, v.altitude, 100, 24, (n) => String(Math.round(n / 10) * 10));
-  // Cap.
-  ctx.fillStyle = "#3b3f4a";
-  ctx.fillRect(52, 206, 152, 32);
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(52, 206, 152, 32);
-  ctx.clip();
-  for (let k = -6; k <= 6; k++) {
-    const c = Math.floor(v.cap / 5) * 5 + k * 5;
-    const x = 128 + (c - v.cap) * 6;
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(x, 206, 1.5, c % 10 === 0 ? 9 : 5);
-    if (c % 10 === 0) texte(ctx, String(((c % 360) + 360) % 360 / 10 | 0).padStart(2, "0"), x, 226, "#fff", 10);
-  }
-  ctx.restore();
-  ctx.fillStyle = "#ffd23b";
-  ctx.fillRect(127, 202, 2, 14);
-  texte(ctx, "SPEED", 40, 16, VERT, 10);
-  texte(ctx, "ALT CLB", 128, 16, CYAN, 10);
-  texte(ctx, "NAV", 214, 16, VERT, 10);
-}
-
-function dessinerNd(ctx: CanvasRenderingContext2D, v: Vol) {
-  const S = 256;
-  ctx.fillStyle = "#02030a";
-  ctx.fillRect(0, 0, S, S);
-  const cx = 128, cy = 214;
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.strokeStyle = "#e8ecf5";
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.arc(0, 0, 170, Math.PI * 1.27, Math.PI * 1.73);
-  ctx.stroke();
-  ctx.setLineDash([4, 6]);
-  ctx.beginPath();
-  ctx.arc(0, 0, 90, Math.PI * 1.27, Math.PI * 1.73);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  for (let k = -9; k <= 9; k++) {
-    const c = Math.floor(v.cap / 5) * 5 + k * 5;
-    const a = ((c - v.cap) * Math.PI) / 180 - Math.PI / 2;
-    if (Math.abs(a + Math.PI / 2) > 0.72) continue;
-    const l = c % 10 === 0 ? 10 : 5;
-    ctx.beginPath();
-    ctx.moveTo(Math.cos(a) * 170, Math.sin(a) * 170);
-    ctx.lineTo(Math.cos(a) * (170 - l), Math.sin(a) * (170 - l));
-    ctx.stroke();
-    if (c % 30 === 0) texte(ctx, String((((c % 360) + 360) % 360) / 10).padStart(2, "0"), Math.cos(a) * 150, Math.sin(a) * 150, "#e8ecf5", 11);
-  }
-  // Route et points tournants (noms fictifs).
-  const route: [number, number, string][] = [
-    [0, 0, ""],
-    [18, -70, "KORAL"],
-    [-14, -128, "VENTA"],
-    [30, -190, "ORBIX"],
-  ];
-  const decale = (v.temps * 6) % 70;
-  ctx.strokeStyle = MAGENTA;
-  ctx.lineWidth = 2.2;
-  ctx.beginPath();
-  route.forEach(([x, y], i) => (i ? ctx.lineTo(x, y + decale) : ctx.moveTo(x, y)));
-  ctx.stroke();
-  route.slice(1).forEach(([x, y, nom], i) => {
-    ctx.strokeStyle = i === 0 ? MAGENTA : "#e8ecf5";
-    ctx.beginPath();
-    ctx.moveTo(x - 5, y + decale);
-    ctx.lineTo(x + 5, y + decale);
-    ctx.moveTo(x, y + decale - 5);
-    ctx.lineTo(x, y + decale + 5);
-    ctx.stroke();
-    texte(ctx, nom, x + 30, y + decale, i === 0 ? MAGENTA : "#e8ecf5", 10);
-  });
-  ctx.restore();
-  ctx.fillStyle = "#ffd23b";
-  ctx.beginPath();
-  ctx.moveTo(cx, cy - 12);
-  ctx.lineTo(cx - 9, cy + 8);
-  ctx.lineTo(cx + 9, cy + 8);
-  ctx.fill();
-  texte(ctx, "GS 412  TAS 438", 8, 14, "#e8ecf5", 10, "left");
-  texte(ctx, "KORAL", 248, 14, MAGENTA, 11, "right");
-  texte(ctx, "62 NM", 248, 30, "#e8ecf5", 10, "right");
-  texte(ctx, `HDG ${String(Math.round(v.cap)).padStart(3, "0")}`, 128, 14, VERT, 11);
-}
-
-function dessinerEcam(ctx: CanvasRenderingContext2D, v: Vol) {
-  const S = 256;
-  ctx.fillStyle = "#02030a";
-  ctx.fillRect(0, 0, S, S);
-  const n1 = 86 + Math.sin(v.temps * 0.8) * 0.6;
-  [70, 186].forEach((x, i) => {
-    const y = 74;
-    ctx.strokeStyle = "#e8ecf5";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(x, y, 40, Math.PI * 0.75, Math.PI * 2.1);
-    ctx.stroke();
-    ctx.strokeStyle = AMBRE;
-    ctx.beginPath();
-    ctx.arc(x, y, 40, Math.PI * 2.1, Math.PI * 2.25);
-    ctx.stroke();
-    const a = Math.PI * 0.75 + (n1 + i * 0.3) / 110 * Math.PI * 1.5;
-    ctx.strokeStyle = VERT;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + Math.cos(a) * 36, y + Math.sin(a) * 36);
-    ctx.stroke();
-    ctx.fillStyle = "#000";
-    ctx.strokeStyle = "#e8ecf5";
-    ctx.lineWidth = 1;
-    ctx.fillRect(x - 4, y + 10, 44, 18);
-    ctx.strokeRect(x - 4, y + 10, 44, 18);
-    texte(ctx, (n1 + i * 0.3).toFixed(1), x + 18, y + 19, VERT, 12);
-    // EGT
-    ctx.strokeStyle = "#e8ecf5";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(x, y + 92, 26, Math.PI * 0.85, Math.PI * 2.05);
-    ctx.stroke();
-    const b = Math.PI * 0.85 + 0.62 * Math.PI * 1.2;
-    ctx.strokeStyle = VERT;
-    ctx.beginPath();
-    ctx.moveTo(x, y + 92);
-    ctx.lineTo(x + Math.cos(b) * 22, y + 92 + Math.sin(b) * 22);
-    ctx.stroke();
-    texte(ctx, String(612 + i * 7), x, y + 120, VERT, 11);
-  });
-  texte(ctx, "N1", 128, 74, CYAN, 11);
-  texte(ctx, "EGT", 128, 166, CYAN, 11);
-  ctx.fillStyle = "#1a1d26";
-  ctx.fillRect(0, 214, S, 1);
-  texte(ctx, "CLB", 16, 234, CYAN, 11, "left");
-  texte(ctx, `FOB  18.4 T`, 240, 234, VERT, 11, "right");
-}
-
-function dessinerMcdu(ctx: CanvasRenderingContext2D) {
-  const S = 256;
-  ctx.fillStyle = "#02030a";
-  ctx.fillRect(0, 0, S, S);
-  texte(ctx, "F-PLN", 128, 20, "#e8ecf5", 13);
-  const lignes: [string, string, string][] = [
-    ["KORAL", "250/FL120", VERT],
-    ["VENTA", "280/FL240", VERT],
-    ["ORBIX", "M.78/FL350", VERT],
-    ["NELMA", "M.78/FL350", "#e8ecf5"],
-    ["DEST", "18.4  0412", AMBRE],
-  ];
-  lignes.forEach(([a, b, c], i) => {
-    texte(ctx, a, 16, 52 + i * 38, c, 13, "left");
-    texte(ctx, b, 240, 52 + i * 38, c, 13, "right");
-  });
-}
-
-function dessinerFcu(ctx: CanvasRenderingContext2D, v: Vol) {
-  const L = 512, H = 64;
-  ctx.fillStyle = "#3c4049";
-  ctx.fillRect(0, 0, L, H);
-  const cases: [string, string, number][] = [
-    ["SPD", String(Math.round(v.vitesse / 5) * 5), 40],
-    ["HDG", String(Math.round(v.cap)).padStart(3, "0"), 150],
-    ["ALT", "35000", 300],
-    ["V/S", "+1800", 430],
-  ];
-  cases.forEach(([nom, val, x]) => {
-    texte(ctx, nom, x + 40, 12, "#e8ecf5", 11);
-    ctx.fillStyle = "#07080a";
-    ctx.fillRect(x, 22, 80, 30);
-    texte(ctx, val, x + 40, 38, AMBRE, 20);
-  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -567,15 +287,18 @@ function ecran(texture: THREE.Texture, l: number, h: number, m: Materiaux) {
   lunette.position.z = -0.012;
   const dalle = new THREE.Mesh(new THREE.PlaneGeometry(l, h), new THREE.MeshBasicMaterial({ map: texture, toneMapped: false, color: new THREE.Color(0.82, 0.82, 0.82) }));
   dalle.position.z = 0.002;
-  g.add(lunette, dalle);
+  const reflet = new THREE.Mesh(new THREE.PlaneGeometry(l, h), m.vitre);
+  reflet.position.z = 0.004;
+  reflet.renderOrder = 6;
+  g.add(lunette, dalle, reflet);
   return g;
 }
 
-function construireCockpit(m: Materiaux, textures: Record<"pfd" | "nd" | "ecam" | "mcdu" | "fcu", THREE.Texture>) {
+function construireCockpit(m: Materiaux, textures: Record<"pfd" | "nd" | "ecam" | "mcdu" | "fcu" | "horizon" | "alti" | "anemo", THREE.Texture>) {
   const cockpit = new THREE.Group();
 
   // Fond intérieur : tout ce qui n'est pas une vitre reste dans l'ombre de la cabine.
-  const fond = new THREE.Mesh(new THREE.SphereGeometry(3.2, 24, 16), new THREE.MeshBasicMaterial({ color: "#0a0b11", side: THREE.BackSide }));
+  const fond = new THREE.Mesh(new THREE.SphereGeometry(3.2, 24, 16), new THREE.MeshBasicMaterial({ color: "#2a2e36", side: THREE.BackSide }));
   fond.renderOrder = -1;
   cockpit.add(fond);
 
@@ -651,6 +374,41 @@ function construireCockpit(m: Materiaux, textures: Record<"pfd" | "nd" | "ecam" 
     cockpit.add(e);
   });
 
+  // Instruments de secours à aiguilles, sous verre bombé.
+  const ronds: [number, number, THREE.Texture][] = [
+    [-0.25, -0.345, textures.horizon],
+    [-0.25, -0.46, textures.anemo],
+    [0.25, -0.345, textures.alti],
+  ];
+  ronds.forEach(([x, y, tex]) => {
+    const g = new THREE.Group();
+    const bague = maillage(new THREE.CylinderGeometry(0.052, 0.056, 0.03, 40), m.lunette);
+    bague.rotation.x = Math.PI / 2;
+    const face = new THREE.Mesh(new THREE.CircleGeometry(0.045, 40), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, color: new THREE.Color(0.85, 0.85, 0.85) }));
+    face.position.z = 0.016;
+    const verre = new THREE.Mesh(new THREE.SphereGeometry(0.09, 32, 12, 0, Math.PI * 2, 0, 0.52), m.vitre);
+    verre.rotation.x = Math.PI / 2;
+    verre.position.z = 0.016 - 0.09 * Math.cos(0.52);
+    verre.renderOrder = 6;
+    g.add(bague, face, verre);
+    g.position.set(x, y, -0.585);
+    g.rotation.x = -0.2;
+    cockpit.add(g);
+  });
+  // Levier de train et voyants.
+  const levier = new THREE.Group();
+  const fente = maillage(new THREE.BoxGeometry(0.03, 0.1, 0.01), m.lunette);
+  const tigeTrain = maillage(new THREE.CylinderGeometry(0.006, 0.006, 0.07, 10), m.cadre);
+  tigeTrain.rotation.x = Math.PI / 2;
+  tigeTrain.position.set(0, 0.03, 0.035);
+  const roue = maillage(new THREE.CylinderGeometry(0.02, 0.02, 0.016, 24), new THREE.MeshStandardMaterial({ color: "#e8e8e8", roughness: 0.4 }));
+  roue.rotation.z = Math.PI / 2;
+  roue.position.set(0, 0.03, 0.072);
+  levier.add(fente, tigeTrain, roue);
+  levier.position.set(0.25, -0.47, -0.59);
+  levier.rotation.x = -0.2;
+  cockpit.add(levier);
+
   // Pylône central avec manettes des gaz et écrans de gestion du vol.
   const pylone = maillage(new THREE.BoxGeometry(0.42, 0.16, 0.9), m.panneau);
   pylone.position.set(0, -0.8, -0.28);
@@ -724,7 +482,7 @@ export function creerCiel(toile: HTMLCanvasElement, { mobile }: { mobile: boolea
   rendu.autoClear = false;
 
   // Soleil bas sur l'horizon, un peu à droite de l'axe de vol.
-  const elevation = THREE.MathUtils.degToRad(7);
+  const elevation = THREE.MathUtils.degToRad(17);
   const soleil = new THREE.Vector3(0.2, Math.sin(elevation), -1).normalize();
 
   // 1. Ciel et nuages, rendus dans une image réduite puis agrandie.
@@ -738,7 +496,7 @@ export function creerCiel(toile: HTMLCanvasElement, { mobile }: { mobile: boolea
     camPos: { value: new THREE.Vector3() },
     soleil: { value: soleil },
     temps: { value: 0 },
-    exposition: { value: 1.0 },
+    exposition: { value: 0.85 },
     pas: { value: mobile ? 40 : 64 },
   };
   const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -768,10 +526,10 @@ export function creerCiel(toile: HTMLCanvasElement, { mobile }: { mobile: boolea
   toileEnv.height = 32;
   const cEnv = toileEnv.getContext("2d")!;
   const degrade = cEnv.createLinearGradient(0, 0, 0, 32);
-  degrade.addColorStop(0, "#141c4a");
-  degrade.addColorStop(0.45, "#6a6fb8");
-  degrade.addColorStop(0.5, "#ffb27a");
-  degrade.addColorStop(0.56, "#3a3550");
+  degrade.addColorStop(0, "#2f6fe0");
+  degrade.addColorStop(0.45, "#a9c8ff");
+  degrade.addColorStop(0.5, "#f2f6ff");
+  degrade.addColorStop(0.56, "#6e7890");
   degrade.addColorStop(1, "#0b0b12");
   cEnv.fillStyle = degrade;
   cEnv.fillRect(0, 0, 64, 32);
@@ -780,26 +538,28 @@ export function creerCiel(toile: HTMLCanvasElement, { mobile }: { mobile: boolea
   texEnv.colorSpace = THREE.SRGBColorSpace;
   const env = pmrem.fromEquirectangular(texEnv).texture;
   sceneCockpit.environment = env;
-  sceneCockpit.environmentIntensity = 0.2;
+  sceneCockpit.environmentIntensity = 0.3;
 
   const masque = new THREE.MeshBasicMaterial({ colorWrite: false });
   const materiaux: Materiaux = {
     masque,
     vitre: new THREE.MeshStandardMaterial({ color: "#a9bddc", transparent: true, opacity: 0.08, roughness: 0.06, metalness: 0, depthWrite: false, envMapIntensity: 1.6 }),
-    cadre: new THREE.MeshStandardMaterial({ color: "#6b6f76", roughness: 0.45, metalness: 0.3 }),
-    structure: new THREE.MeshStandardMaterial({ color: "#5a5d63", roughness: 0.7, metalness: 0.05 }),
-    mat: new THREE.MeshStandardMaterial({ color: "#16171c", roughness: 0.93, metalness: 0 }),
-    panneau: new THREE.MeshStandardMaterial({ color: "#4a4e55", roughness: 0.75, metalness: 0.08 }),
+    cadre: new THREE.MeshStandardMaterial({ color: "#a3a8b0", roughness: 0.42, metalness: 0.3 }),
+    structure: new THREE.MeshStandardMaterial({ color: "#8e939b", roughness: 0.7, metalness: 0.05 }),
+    mat: new THREE.MeshStandardMaterial({ color: "#222329", roughness: 0.93, metalness: 0 }),
+    panneau: new THREE.MeshStandardMaterial({ color: "#5d636c", roughness: 0.72, metalness: 0.08 }),
     lunette: new THREE.MeshStandardMaterial({ color: "#121318", roughness: 0.42, metalness: 0.2 }),
   };
-  const ecrans = { pfd: toileEcran(), nd: toileEcran(), ecam: toileEcran(), mcdu: toileEcran(), fcu: (() => {
-    const toile2 = document.createElement("canvas");
-    toile2.width = 512;
-    toile2.height = 64;
-    const texture2 = new THREE.CanvasTexture(toile2);
-    texture2.colorSpace = THREE.SRGBColorSpace;
-    return { ctx: toile2.getContext("2d")!, texture: texture2 };
-  })() };
+  const ecrans = {
+    pfd: toileEcran(),
+    nd: toileEcran(),
+    ecam: toileEcran(),
+    mcdu: toileEcran(),
+    fcu: toileEcran(1024, 128),
+    horizon: toileEcran(256),
+    alti: toileEcran(256),
+    anemo: toileEcran(256),
+  };
   dessinerMcdu(ecrans.mcdu.ctx);
   ecrans.mcdu.texture.needsUpdate = true;
   const cockpit = construireCockpit(materiaux, {
@@ -808,10 +568,13 @@ export function creerCiel(toile: HTMLCanvasElement, { mobile }: { mobile: boolea
     ecam: ecrans.ecam.texture,
     mcdu: ecrans.mcdu.texture,
     fcu: ecrans.fcu.texture,
+    horizon: ecrans.horizon.texture,
+    alti: ecrans.alti.texture,
+    anemo: ecrans.anemo.texture,
   });
   sceneCockpit.add(cockpit);
 
-  const lumiereSoleil = new THREE.DirectionalLight("#ffcf9c", 9);
+  const lumiereSoleil = new THREE.DirectionalLight("#fff3e0", 7);
   lumiereSoleil.castShadow = true;
   lumiereSoleil.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
   lumiereSoleil.shadow.camera.left = lumiereSoleil.shadow.camera.bottom = -1.6;
@@ -821,7 +584,7 @@ export function creerCiel(toile: HTMLCanvasElement, { mobile }: { mobile: boolea
   lumiereSoleil.shadow.bias = -0.0006;
   lumiereSoleil.shadow.normalBias = 0.01;
   sceneCockpit.add(lumiereSoleil, lumiereSoleil.target);
-  sceneCockpit.add(new THREE.HemisphereLight("#b4b2bd", "#2b241e", 0.55));
+  sceneCockpit.add(new THREE.HemisphereLight("#e6e9ef", "#3a342e", 1.1));
   const lueurEcrans = new THREE.PointLight("#8fb2ff", 0.9, 1.4, 2);
   lueurEcrans.position.set(-0.3, -0.3, -0.45);
   sceneCockpit.add(lueurEcrans);
@@ -840,7 +603,7 @@ export function creerCiel(toile: HTMLCanvasElement, { mobile }: { mobile: boolea
   const eAvion = new THREE.Euler(0, 0, 0, "YXZ");
   const eTete = new THREE.Euler(0, 0, 0, "YXZ");
   const soleilLocal = new THREE.Vector3();
-  const vol: Vol = { tangage: 0, roulis: 0, altitude: 11200, vitesse: 248, cap: 92, temps: 0 };
+  const vol: Vol = { tangage: 0, roulis: 0, altitude: 11200, vitesse: 248, cap: 92, vario: 1800, temps: 0 };
 
   let largeur = 1, hauteur = 1, echelle = mobile ? 0.5 : 0.55;
   const appliquerTailles = () => {
@@ -919,6 +682,7 @@ export function creerCiel(toile: HTMLCanvasElement, { mobile }: { mobile: boolea
     vol.altitude = 11200 + montee * 2600 + Math.sin(temps) * 4;
     vol.vitesse = 248 + 22 * lisse(entre(1.4, 3.6, t));
     vol.cap = 92 + Math.sin(temps * 0.1) * 2;
+    vol.vario = 1200 + 1600 * Math.sin(Math.PI * entre(1.7, 6.2, t));
     vol.temps = temps;
   };
 
@@ -972,7 +736,10 @@ export function creerCiel(toile: HTMLCanvasElement, { mobile }: { mobile: boolea
         dessinerNd(ecrans.nd.ctx, vol);
         dessinerEcam(ecrans.ecam.ctx, vol);
         dessinerFcu(ecrans.fcu.ctx, vol);
-        ecrans.pfd.texture.needsUpdate = ecrans.nd.texture.needsUpdate = ecrans.ecam.texture.needsUpdate = ecrans.fcu.texture.needsUpdate = true;
+        dessinerHorizonSecours(ecrans.horizon.ctx, vol);
+        dessinerAltimetre(ecrans.alti.ctx, vol);
+        dessinerAnemometre(ecrans.anemo.ctx, vol);
+        Object.values(ecrans).forEach((e) => (e.texture.needsUpdate = true));
       }
       rendu.clearDepth();
       rendu.render(sceneCockpit, camCockpit);

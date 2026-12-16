@@ -29,9 +29,7 @@ export function CinematiqueAccueil({ children }: { children: ReactNode }) {
     minuteurs.current.forEach((m) => window.clearTimeout(m));
     minuteurs.current = [];
     document.documentElement.style.overflow = "";
-    // On garde seulement la règle qui masque l'écran de lancement générique.
-    const style = document.getElementById("intro-cockpit-style");
-    if (style) style.textContent = ".ecran-lancement{display:none!important}";
+    document.getElementById("intro-cockpit-style")?.remove();
     setPhase("fin");
   };
 
