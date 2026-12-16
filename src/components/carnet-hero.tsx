@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { PersonnagePilote, type Teint } from "@/components/personnage-pilote";
+import { Pilote3D } from "@/components/pilote-3d/pilote-3d";
+import type { Teint } from "@/lib/avatar/teint";
 
 /** En-tête du Carnet : la salutation, le personnage pilote qui fait coucou et sa bulle du jour. */
 export function CarnetHero({
@@ -32,7 +33,7 @@ export function CarnetHero({
           ) : null}
         </div>
       </div>
-      <PersonnagePilote pilote={pilote} teint={teint} salue className="carnet-hero__personnage relative" titre="Ton personnage pilote fait coucou" />
+      <Pilote3D pilote={pilote} teint={teint} salue className="carnet-hero__personnage relative" titre="Ton personnage pilote fait coucou" />
     </header>
   );
 }
