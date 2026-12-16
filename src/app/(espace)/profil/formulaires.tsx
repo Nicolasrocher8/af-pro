@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { SelectAvionPrefere } from "@/components/select-avion-prefere";
 import { Bouton, Champ, Message } from "@/components/ui";
 import { textes } from "@/i18n";
-import { appliquerCodeFamille, enregistrerAvatar, enregistrerAvionPrefere, enregistrerProfil, enregistrerPseudo, supprimerCompte } from "./actions";
+import { appliquerCodeFamille, enregistrerAvatar, enregistrerAvionPrefere, enregistrerProfil, enregistrerPseudo, enregistrerVisibilite, supprimerCompte } from "./actions";
 
 const t = textes();
 
@@ -16,7 +16,7 @@ export function FormulairePseudo({ pseudo }: { pseudo: string | null }) {
     <form action={envoyer} className="flex max-w-2xl flex-col gap-3 rounded-lg border border-filet bg-carte p-4">
       <div>
         <h2 className="font-serif text-xl font-medium">Pseudo pour les amis</h2>
-        <p className="mt-1 text-sm text-doux">Tes amis pourront te retrouver avec ce pseudo unique. Seuls tes amis acceptés verront tes indices de préparation.</p>
+        <p className="mt-1 text-sm text-doux">Tes amis pourront te retrouver avec ce pseudo unique. Le choix de visibilité ci-dessous détermine qui peut voir tes indices.</p>
       </div>
       <label htmlFor="pseudo-amis" className="text-sm text-doux">Ton pseudo</label>
       <div className="flex items-center gap-2">
@@ -38,6 +38,24 @@ export function FormulairePseudo({ pseudo }: { pseudo: string | null }) {
       {etat.erreur ? <p role="alert" className="text-sm text-erreur">{etat.erreur}</p> : null}
       {etat.info ? <p role="status" className="text-sm text-vert">{etat.info}</p> : null}
       <Bouton type="submit" disabled={enCours} className="self-start">{enCours ? "Enregistrement…" : "Enregistrer le pseudo"}</Bouton>
+    </form>
+  );
+}
+
+export function FormulaireVisibilite({ visibilite }: { visibilite: "prive" | "public" }) {
+  const [etat, envoyer, enCours] = useActionState(enregistrerVisibilite, {});
+  return (
+    <form action={envoyer} className="flex max-w-2xl flex-col gap-3 rounded-lg border border-filet bg-carte p-4">
+      <div>
+        <h2 className="font-serif text-xl font-medium">Visibilité du profil</h2>
+        <p className="mt-1 text-sm leading-6 text-doux">Privé : seuls tes amis acceptés voient tes indices. Public : les membres connectés peuvent trouver ton profil et comparer tes indices PSY0, PSY1 et PSY2. Tes séries détaillées, ton nom et ton adresse e-mail ne sont jamais affichés.</p>
+      </div>
+      <label className="flex min-h-11 items-center gap-3 text-sm"><input type="radio" name="visibilite" value="prive" defaultChecked={visibilite === "prive"} className="size-4 accent-[var(--bleu)]" /> Privé</label>
+      <label className="flex min-h-11 items-center gap-3 text-sm"><input type="radio" name="visibilite" value="public" defaultChecked={visibilite === "public"} className="size-4 accent-[var(--bleu)]" /> Public</label>
+      {visibilite === "public" ? <p className="text-xs text-doux">Un pseudo est nécessaire pour apparaître dans l’annuaire. Ajoute-le juste au-dessus si ce n’est pas déjà fait. Un lien de photo déjà créé peut rester valide jusqu’à 10 minutes après le retour en privé.</p> : null}
+      {etat.erreur ? <Message type="erreur">{etat.erreur}</Message> : null}
+      {etat.info ? <Message>{etat.info}</Message> : null}
+      <Bouton type="submit" disabled={enCours} className="self-start">{enCours ? "Enregistrement…" : "Enregistrer la visibilité"}</Bouton>
     </form>
   );
 }

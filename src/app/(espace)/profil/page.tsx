@@ -10,7 +10,7 @@ import { getUtilisateur } from "@/lib/supabase/server";
 import { seDeconnecter } from "../../(compte)/actions";
 import { FormulaireSessionPsy0 } from "../programme/formulaires";
 import { SectionAbonnement } from "./abonnement";
-import { FormulaireAvatar, FormulaireAvionPrefere, FormulaireProfil, FormulairePseudo, FormulaireSuppression } from "./formulaires";
+import { FormulaireAvatar, FormulaireAvionPrefere, FormulaireProfil, FormulairePseudo, FormulaireSuppression, FormulaireVisibilite } from "./formulaires";
 import { InvitationInstallation } from "./installation";
 import { ReglagesNotifications } from "./notifications";
 
@@ -25,7 +25,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
     return <h1 className="font-serif text-3xl font-medium">{t.profil.titre}</h1>;
   }
   const [{ data: profil }, stats, { data: rappelsActifs }, { data: echeances }] = await Promise.all([
-    supabase.from("profiles").select("created_at, prenom, profil_candidat, avatar_path, avatar_pilote, avatar_pilote_teint, pseudo, avion_prefere").eq("id", user.id).maybeSingle(),
+    supabase.from("profiles").select("created_at, prenom, profil_candidat, avatar_path, avatar_pilote, avatar_pilote_teint, pseudo, avion_prefere, visibilite").eq("id", user.id).maybeSingle(),
     chargerStats(),
     supabase.rpc("notifications_push_actives"),
     supabase.from("echeances").select("id, etape, libelle, date_cible, nature, source_url").order("date_cible"),
@@ -55,6 +55,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
       <FormulaireAvatar avatarUrl={avatar?.signedUrl ?? null} pilote={profil?.avatar_pilote ?? "femme"} teint={profil?.avatar_pilote_teint ?? "defaut"} />
       <ReglagesNotifications initialActif={rappelsActifs === true} />
       <FormulairePseudo pseudo={profil?.pseudo ?? null} />
+      <FormulaireVisibilite visibilite={profil?.visibilite === "public" ? "public" : "prive"} />
       <FormulaireProfil
         profil={profil ?? { prenom: null, profil_candidat: null }}
       />

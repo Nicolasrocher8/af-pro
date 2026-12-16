@@ -61,6 +61,20 @@ export function Formulaire({ action, bouton, champs, inscription, actionGoogle }
       {inscription ? <JaugeMotivation /> : null}
       {inscription ? (
         <fieldset className="flex flex-col gap-2">
+          <legend className="text-sm font-semibold">Visibilité de ton profil</legend>
+          <p className="text-xs leading-5 text-doux">Tu pourras changer ce choix dans Profil à tout moment. Privé est sélectionné par défaut.</p>
+          <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-filet bg-carte px-4 py-3 text-sm">
+            <input type="radio" name="visibiliteProfil" value="prive" defaultChecked className="mt-0.5 size-4 accent-[var(--bleu)]" />
+            <span><strong className="block text-encre">Profil privé</strong><span className="text-doux">Seuls tes amis acceptés peuvent voir tes indices.</span></span>
+          </label>
+          <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-filet bg-carte px-4 py-3 text-sm">
+            <input type="radio" name="visibiliteProfil" value="public" className="mt-0.5 size-4 accent-[var(--bleu)]" />
+            <span><strong className="block text-encre">Profil public</strong><span className="text-doux">Les membres connectés peuvent trouver ton profil et voir tes indices PSY0, PSY1 et PSY2, ainsi que ton avatar.</span></span>
+          </label>
+        </fieldset>
+      ) : null}
+      {inscription ? (
+        <fieldset className="flex flex-col gap-2">
           <legend className="text-sm font-semibold">Quel est ton avion de ligne préféré ?</legend>
           <p className="text-xs leading-5 text-doux">C’est un choix personnel, privé, sans effet sur AF Pro.</p>
           <SelectAvionPrefere value={etat.avionPrefere} />

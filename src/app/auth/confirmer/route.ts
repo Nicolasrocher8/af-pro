@@ -32,6 +32,10 @@ export async function GET(request: NextRequest) {
         if (user && avionPrefere !== undefined) {
           await supabase.from("profiles").update({ avion_prefere: avionPrefere }).eq("id", user.id);
         }
+        if (user) {
+          const visibilite = user.user_metadata.visibilite_profil === "public" ? "public" : "prive";
+          await supabase.from("profiles").update({ visibilite }).eq("id", user.id);
+        }
       }
       return NextResponse.redirect(new URL(suite, request.url));
     }

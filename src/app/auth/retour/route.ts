@@ -11,6 +11,7 @@ export async function GET(request: NextRequest) {
   const motivationBrute = Number(request.nextUrl.searchParams.get("motivation_preparation"));
   const motivation = Number.isInteger(motivationBrute) && motivationBrute >= 0 && motivationBrute <= 100 ? motivationBrute : null;
   const avionPrefere = normaliserAvionPrefere(request.nextUrl.searchParams.get("avion_prefere") ?? "");
+  const visibilite = request.nextUrl.searchParams.get("visibilite_profil");
   const supabase = await getSupabaseServer();
   if (supabase && code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
@@ -20,6 +21,7 @@ export async function GET(request: NextRequest) {
         if (user) await enregistrerSessionPsy0(supabase, user.id, session.date);
         if (user && session && motivation !== null) await supabase.from("profiles").update({ motivation_preparation: motivation }).eq("id", user.id);
         if (user && session && avionPrefere !== undefined) await supabase.from("profiles").update({ avion_prefere: avionPrefere }).eq("id", user.id);
+        if (user && session && (visibilite === "public" || visibilite === "prive")) await supabase.from("profiles").update({ visibilite }).eq("id", user.id);
       }
       return NextResponse.redirect(new URL("/", request.url));
     }

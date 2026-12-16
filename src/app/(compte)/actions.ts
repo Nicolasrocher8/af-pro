@@ -34,6 +34,7 @@ export async function creerCompte(_: Etat, f: FormData): Promise<Etat> {
   const sessionPsy0 = lire(f, "sessionPsy0");
   const motivationPreparation = Number(lire(f, "motivationPreparation"));
   const avionSaisi = lire(f, "avionPrefere");
+  const visibiliteProfil = lire(f, "visibiliteProfil") === "public" ? "public" : "prive";
   const avionPrefere = normaliserAvionPrefere(avionSaisi);
   const session = trouverSessionPsy0(sessionPsy0);
   if (!session) return { erreur: "Choisis la session PSY0 qui t'intéresse.", email, sessionPsy0, avionPrefere: avionSaisi };
@@ -46,7 +47,7 @@ export async function creerCompte(_: Etat, f: FormData): Promise<Etat> {
     password: motDePasse,
     options: {
       emailRedirectTo: `${siteUrl}/auth/confirmer?suite=/`,
-      data: { session_psy0: session.date, motivation_preparation: motivationPreparation, avion_prefere: avionPrefere },
+      data: { session_psy0: session.date, motivation_preparation: motivationPreparation, avion_prefere: avionPrefere, visibilite_profil: visibiliteProfil },
     },
   });
   if (error) {
@@ -59,7 +60,7 @@ export async function creerCompte(_: Etat, f: FormData): Promise<Etat> {
     if (!enregistree) {
       return { erreur: "Le compte est créé, mais la session PSY0 n'a pas pu être enregistrée. Réessaie depuis Programme.", email, sessionPsy0 };
     }
-    await supabase.from("profiles").update({ motivation_preparation: motivationPreparation, avion_prefere: avionPrefere }).eq("id", data.user.id);
+    await supabase.from("profiles").update({ motivation_preparation: motivationPreparation, avion_prefere: avionPrefere, visibilite: visibiliteProfil }).eq("id", data.user.id);
   }
   // Même message qu'une adresse soit déjà inscrite ou non : on ne révèle pas qui a un compte.
   return { info: t.comptes.inscriptionEnvoyee };
@@ -86,13 +87,14 @@ export async function changerMotDePasse(_: Etat, f: FormData): Promise<Etat> {
   redirect("/");
 }
 
-async function ouvrirGoogle(sessionDate?: string, motivation?: number, avionPrefere?: string | null) {
+async function ouvrirGoogle(sessionDate?: string, motivation?: number, avionPrefere?: string | null, visibiliteProfil?: string) {
   const supabase = await getSupabaseServer();
   if (!supabase) redirect("/connexion");
   const retour = new URL(`${siteUrl}/auth/retour`);
   if (sessionDate) retour.searchParams.set("session_psy0", sessionDate);
   if (motivation !== undefined) retour.searchParams.set("motivation_preparation", String(motivation));
   if (avionPrefere !== undefined) retour.searchParams.set("avion_prefere", avionPrefere ?? AVION_PREFERE_AUCUN);
+  if (visibiliteProfil === "public" || visibiliteProfil === "prive") retour.searchParams.set("visibilite_profil", visibiliteProfil);
   const redirectTo = retour.toString();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
@@ -113,7 +115,9 @@ export async function continuerAvecGoogleInscription(f: FormData) {
   if (!Number.isInteger(motivation) || motivation < 0 || motivation > 100) redirect("/inscription?erreur=motivation");
   const avionPrefere = normaliserAvionPrefere(lire(f, "avionPrefere"));
   if (avionPrefere === undefined) redirect("/inscription?erreur=avion");
-  await ouvrirGoogle(session.date, motivation, avionPrefere);
+  const visibiliteProfil = lire(f, "visibiliteProfil");
+  if (visibiliteProfil !== "public" && visibiliteProfil !== "prive") redirect("/inscription?erreur=visibilite");
+  await ouvrirGoogle(session.date, motivation, avionPrefere, visibiliteProfil);
 }
 
 export async function seDeconnecter() {

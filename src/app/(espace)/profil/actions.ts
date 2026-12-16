@@ -38,6 +38,22 @@ export async function enregistrerPseudo(_: EtatProfil, f: FormData): Promise<Eta
   return { info: `Ton pseudo @${pseudo} est enregistré.` };
 }
 
+export async function enregistrerVisibilite(_: EtatProfil, f: FormData): Promise<EtatProfil> {
+  const { supabase, user } = await getUtilisateur();
+  if (!supabase || !user) return { erreur: t.comptes.nonConfigure };
+  const visibilite = String(f.get("visibilite") ?? "");
+  if (visibilite !== "prive" && visibilite !== "public") return { erreur: "Choisis privé ou public." };
+  const { error } = await supabase.from("profiles").update({ visibilite }).eq("id", user.id);
+  if (error) {
+    console.error("enregistrerVisibilite", { code: error.code, message: error.message });
+    return { erreur: t.comptes.erreurGenerique };
+  }
+  revalidatePath("/");
+  revalidatePath("/profil");
+  revalidatePath("/communaute");
+  return { info: visibilite === "public" ? "Ton profil est maintenant visible par les membres connectés." : "Ton profil est maintenant privé. Un lien de photo déjà créé peut rester valide jusqu’à 10 minutes." };
+}
+
 export async function enregistrerProfil(_: EtatProfil, f: FormData): Promise<EtatProfil> {
   const { supabase, user } = await getUtilisateur();
   if (!supabase || !user) return { erreur: t.comptes.nonConfigure };
