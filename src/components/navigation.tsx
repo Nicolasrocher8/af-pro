@@ -8,6 +8,7 @@ import {
   IconeAdmin,
   IconeAnglais,
   IconeCarnet,
+  IconeCopilote,
   IconeCours,
   IconeProfil,
   IconeProgramme,
@@ -23,6 +24,7 @@ export const ENTREES = [
   { href: "/cours", nom: t.nav.cours, mobile: true, Icone: IconeCours },
   { href: "/anglais", nom: t.nav.anglais, mobile: true, Icone: IconeAnglais },
   { href: "/communaute", nom: "Communauté", mobile: false, Icone: IconeProfil },
+  { href: "/copilote", nom: "Copilote", mobile: false, Icone: IconeCopilote },
   { href: "/profil", nom: t.nav.profil, mobile: true, Icone: IconeProfil },
 ] as const;
 

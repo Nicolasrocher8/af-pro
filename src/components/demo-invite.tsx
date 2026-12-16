@@ -5,6 +5,9 @@ import { useRef, useState } from "react";
 import { Logo, Message } from "@/components/ui";
 import { IconeAnglais, IconeCarnet, IconeCours, IconeProfil, IconeProgramme, IconeResultats } from "@/components/icones-nav";
 import { useGelNavigation } from "@/components/navigation";
+import { CarnetHero } from "@/components/carnet-hero";
+import { CopiloteFlottant } from "@/components/copilote";
+import type { Teint } from "@/components/personnage-pilote";
 
 const ONGLETS = [
   { nom: "Carnet", Icone: IconeCarnet },
@@ -72,7 +75,7 @@ export function DemoInvite() {
             <p className="text-xs leading-5 text-doux">Tu explores MyCadet avec un compte fictif. Tes essais restent dans cette page.</p>
             <Link href="/inscription" className="min-h-10 shrink-0 rounded-full bg-bleu px-4 py-2.5 text-center text-xs font-bold text-white hover:brightness-95 sm:px-5 sm:text-sm">Créer mon compte</Link>
           </div>
-          {onglet === "Carnet" ? <Carnet allerA={setOnglet} faites={faites} basculer={basculerSeance} /> : null}
+          {onglet === "Carnet" ? <Carnet allerA={setOnglet} faites={faites} basculer={basculerSeance} avatar={avatar} /> : null}
           {onglet === "Résultats" ? <Resultats periode={periode} setPeriode={setPeriode} imports={imports} simulerImport={() => { setImports((n) => n + 7); setImportInfo("Import fictif terminé : 7 tentatives ajoutées à l’aperçu."); }} info={importInfo} exerciceOuvert={exerciceOuvert} ouvrirExercice={setExerciceOuvert} /> : null}
           {onglet === "Programme" ? <Programme faites={faites} basculer={basculerSeance} ajouter={() => setSessionsAjoutees((n) => n + 1)} sessionsAjoutees={sessionsAjoutees} decalage={decalageSemaine} setDecalage={setDecalageSemaine} /> : null}
           {onglet === "Cours" ? <Cours quiz={quiz} setQuiz={setQuiz} ficheOuverte={ficheOuverte} ouvrirFiche={setFicheOuverte} categorie={categorieCours} setCategorie={setCategorieCours} /> : null}
@@ -82,8 +85,14 @@ export function DemoInvite() {
         </main>
       </div>
       <Navigation onglet={onglet} choisir={setOnglet} />
+      <CopiloteFlottant ia={false} demo />
     </div>
   );
+}
+
+function avatarVersPersonnage(avatar: string): { pilote: "femme" | "homme"; teint: Teint } {
+  const teint: Teint = avatar.includes("🏿") ? "fonce" : avatar.includes("🏽") ? "moyen" : avatar.includes("🏻") ? "clair" : "defaut";
+  return { pilote: avatar.startsWith("👩") ? "femme" : "homme", teint };
 }
 
 function Navigation({ onglet, choisir, verticale = false }: { onglet: Onglet; choisir: (x: Onglet) => void; verticale?: boolean }) {
@@ -141,9 +150,14 @@ function AmiLigne({ rang, pseudo, score, favori, moi = false }: { rang: string; 
   return <div className="grid grid-cols-[2rem_1fr_auto] items-center gap-2 border-t border-filet py-3 text-sm first:border-0"><span className="font-semibold text-vert">{rang}</span><span className="min-w-0"><span className="block truncate font-medium">{pseudo}{moi ? " · toi" : ""}</span><span className="text-xs text-doux">Fétiche : {favori}</span></span><span className="text-right text-xs text-doux">{score}</span></div>;
 }
 
-function Carnet({ allerA, faites, basculer }: { allerA: (x: Onglet) => void; faites: number[]; basculer: (i: number) => void }) {
+function Carnet({ allerA, faites, basculer, avatar }: { allerA: (x: Onglet) => void; faites: number[]; basculer: (i: number) => void; avatar: string }) {
   return <>
-    <Titre titre="Bonjour Nicolas" sousTitre="Voici où tu en es dans ta préparation." />
+    <CarnetHero
+      titre={<h1 className="font-serif text-3xl font-medium sm:text-4xl">Bonjour Nicolas</h1>}
+      bulle={<p>{faites.includes(0) ? "Séance du jour cochée, bravo ! Tu peux souffler ou lire une fiche de cours." : "Aujourd'hui, 15 minutes de Matrices sur Pilotest. On décolle ?"}</p>}
+      {...avatarVersPersonnage(avatar)}
+      lienCopilote={null}
+    />
     <Carte className="flex flex-col gap-3 border-0 bg-jaune sm:flex-row sm:items-center sm:justify-between"><div><p className="text-xs font-bold tracking-wide uppercase">Prochaine étape · PSY0</p><p className="mt-1 font-serif text-3xl font-semibold">Dans 42 jours</p><p className="mt-1 text-sm text-encre/70">Session visée : 26 janvier 2027</p></div><div className="flex size-16 items-center justify-center rounded-full border-4 border-encre/15 text-xl font-bold">42</div></Carte>
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4"><Metric label="Tentatives Pilotest" value="68" sub="12 ce mois-ci" /><Metric label="Temps entraîné" value="8 h 25" sub="estimation Pilotest" /><Metric label="Niveau moyen" value="6,2 / 9" sub="sur 5 aptitudes" /><Metric label="Cette semaine" value={`${faites.length}/4`} sub="séances effectuées" /></div>
     <Carte className="flex flex-col gap-4 border-0 bg-bleu text-white"><div><p className="text-xs font-bold tracking-wide text-white/75 uppercase">Séance du jour</p><h2 className="mt-1 font-serif text-2xl">Matrices · 15 minutes</h2><p className="mt-1 text-sm text-white/80">Consolide ton raisonnement logique avec deux séries ciblées.</p></div><button type="button" onClick={() => basculer(0)} className="min-h-11 self-start rounded-full bg-white px-5 py-2 text-sm font-bold text-encre">{faites.includes(0) ? "Annuler la séance" : "Marquer comme faite"}</button></Carte>

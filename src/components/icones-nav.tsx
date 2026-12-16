@@ -81,3 +81,14 @@ export function IconeAdmin(props: Props) {
     </Icone>
   );
 }
+
+export function IconeCopilote(props: Props) {
+  return (
+    <Icone {...props}>
+      <path d="M5 13a7 7 0 0 1 14 0" />
+      <rect x="3" y="12" width="4" height="6" rx="1.5" />
+      <rect x="17" y="12" width="4" height="6" rx="1.5" />
+      <path d="M19 18c0 2-2 3-5 3h-1" />
+    </Icone>
+  );
+}

@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { CopiloteFlottant } from "@/components/copilote";
 import { EcranLancement } from "@/components/ecran-lancement";
 import { NavigationBas, NavigationLaterale } from "@/components/navigation";
 import { Logo, Message } from "@/components/ui";
 import { textes } from "@/i18n";
+import { iaConfiguree } from "@/lib/analyse/ia";
 import { getUtilisateur } from "@/lib/supabase/server";
 import { seDeconnecter } from "../(compte)/actions";
 
@@ -41,6 +43,7 @@ export default async function LayoutEspace({ children }: { children: React.React
         </main>
       </div>
       <NavigationBas />
+      {user ? <CopiloteFlottant ia={iaConfiguree()} /> : null}
     </div>
   );
 }
