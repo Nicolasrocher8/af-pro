@@ -429,6 +429,14 @@ a[aria-current="page"]:is(:hover, :focus, :active) { color: var(--sur-encre); }
 .lancement__ombre-piece { fill: #9fb2cf; stroke: none; }
 .lancement__vitres { fill: #1d3f86; stroke: none; }
 .lancement__lisere { fill: #ffd84a; stroke: none; }
+.lancement__marine { fill: #00205b; stroke: none; }
+.lancement__rouge { fill: #e2001a; stroke: none; }
+.lancement__aile-details { fill: none; stroke: #91a1bb; stroke-width: .8; opacity: .8; }
+.lancement__moteur-interieur { fill: #00205b; stroke: none; }
+.lancement__moteur { fill: #283b60; stroke: #d7e1ef; stroke-width: .65; }
+.lancement__fenetre-cockpit { fill: #00205b; stroke: none; }
+.lancement__hublots { fill: none; stroke: #263d6b; stroke-width: 1.65; stroke-linecap: round; }
+.lancement__marque { fill: #00205b; stroke: none; font-size: 3.8px; font-weight: 800; letter-spacing: .13px; }
 .lancement__trainee { stroke: none; animation: lancement-trainee 1.5s ease both; }
 @keyframes lancement-trainee { 0% { opacity: 0; } 30%, 70% { opacity: 1; } 100% { opacity: 0; } }
 .lancement__piece { transform-box: fill-box; transform-origin: center; animation: lancement-piece .75s cubic-bezier(.65,0,.25,1) both; }

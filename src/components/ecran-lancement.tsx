@@ -8,41 +8,61 @@
 const CLE = "mycadet-intro";
 const SCRIPT = `(function(){try{if(sessionStorage.getItem("${CLE}"))document.documentElement.classList.add("lancement-vu");else sessionStorage.setItem("${CLE}","1");}catch(e){}})();`;
 
-// Avion de ligne vu de dessus, nez à droite. Chaque pièce rejoint une lettre :
-// décalage (dx, dy) depuis le centre de la pièce jusqu'au centre de sa lettre.
+// A320 vu de dessus, nez à droite : aile en flèche, deux nacelles sous les ailes,
+// winglets, rangées de hublots et empennage aux couleurs Air France. Chaque pièce
+// rejoint ensuite une lettre (dx, dy depuis le centre de la pièce).
 const PIECES: { cle: string; dx: number; dy: number; r: number; forme: React.ReactNode }[] = [
   {
     cle: "empennage",
-    dx: -23,
+    dx: -28,
     dy: 4,
-    r: -40,
-    forme: <path d="M141 96 L127 96 L111 73 L119 72 Z M141 104 L127 104 L111 127 L119 128 Z" />,
-  },
-  {
-    cle: "queue",
-    dx: 15,
-    dy: 4,
-    r: 30,
+    r: -35,
     forme: (
       <>
-        <path d="M154 93 Q130 95 113 100 Q130 105 154 107 Z" />
-        <path className="lancement__ombre-piece" d="M144 99.2 L110 99.6 L110 100.4 L144 100.8 Z" />
+        <path d="M145 96 L128 94 L108 78 L119 77 L148 92 Z M145 104 L128 106 L108 122 L119 123 L148 108 Z" />
+        <path className="lancement__marine" d="M151 94 L128 91 L116 82 L120 78 L151 91 Z M151 106 L128 109 L116 118 L120 122 L151 109 Z" />
+        <path className="lancement__rouge" d="M124 80 L119 77 L111 77.5 L119 84 Z M124 120 L119 123 L111 122.5 L119 116 Z" />
       </>
     ),
   },
-  { cle: "aile-haute", dx: 1, dy: 41, r: -25, forme: <path d="M217 93 L192 93 L153 39 L150 33 L157 33 L164 39 Z" /> },
-  { cle: "aile-basse", dx: 36, dy: -33, r: 25, forme: <path d="M217 107 L192 107 L153 161 L150 167 L157 167 L164 161 Z" /> },
+  {
+    cle: "queue",
+    dx: 9,
+    dy: 4,
+    r: 20,
+    forme: (
+      <>
+        <path d="M158 93 Q134 95 112 100 Q134 105 158 107 Z" />
+        <path className="lancement__marine" d="M157 94.4 Q135 96.5 121 100 Q138 100.5 157 100 Z" />
+        <path className="lancement__rouge" d="M157 101 L121 100 Q136 103.5 157 105.6 Z" />
+      </>
+    ),
+  },
+  {
+    cle: "ailes",
+    dx: 4,
+    dy: 4,
+    r: 0,
+    forme: (
+      <>
+        <path d="M225 95 L194 93 L166 42 Q163 36 160 32 L169 32 L176 39 L207 78 Z M225 105 L194 107 L166 158 Q163 164 160 168 L169 168 L176 161 L207 122 Z" />
+        <path className="lancement__aile-details" d="M201 91 L171 43 M201 109 L171 157 M193 88 L180 65 M193 112 L180 135" />
+        <path className="lancement__marine" d="M169 32 L176 39 L171 42 L162 34 Z M169 168 L176 161 L171 158 L162 166 Z" />
+        <path className="lancement__rouge" d="M164 34 L167 33 L174 40 L171 42 Z M164 166 L167 167 L174 160 L171 158 Z" />
+      </>
+    ),
+  },
   {
     cle: "reacteurs",
     dx: 62,
     dy: 4,
-    r: 60,
+    r: 55,
     forme: (
       <>
-        <rect x="177" y="61" width="23" height="10" rx="5" />
-        <rect x="177" y="129" width="23" height="10" rx="5" />
-        <rect className="lancement__ombre-piece" x="196" y="62.5" width="3" height="7" rx="1.5" />
-        <rect className="lancement__ombre-piece" x="196" y="130.5" width="3" height="7" rx="1.5" />
+        <path d="M184 57 Q191 56 196 61 L200 66 Q202 71 198 75 L194 78 Q188 80 183 75 L179 70 Q177 66 180 62 Z M184 143 Q191 144 196 139 L200 134 Q202 129 198 125 L194 122 Q188 120 183 125 L179 130 Q177 134 180 138 Z" />
+        <path className="lancement__moteur-interieur" d="M195 61 Q199 64 199 67 Q199 70 196 73 L193 71 Q196 67 193 64 Z M195 139 Q199 136 199 133 Q199 130 196 127 L193 129 Q196 133 193 136 Z" />
+        <ellipse className="lancement__moteur" cx="184" cy="66.5" rx="2.5" ry="6.4" />
+        <ellipse className="lancement__moteur" cx="184" cy="133.5" rx="2.5" ry="6.4" />
       </>
     ),
   },
@@ -53,21 +73,10 @@ const PIECES: { cle: string; dx: number; dy: number; r: number; forme: React.Rea
     r: 0,
     forme: (
       <>
-        <path d="M150 92.6 L270 92 L270 108 L150 107.4 Z" />
-        <rect className="lancement__lisere" x="158" y="99.1" width="112" height="1.8" rx=".9" />
-      </>
-    ),
-  },
-  {
-    cle: "nez",
-    dx: 26,
-    dy: 4,
-    r: 20,
-    forme: (
-      <>
-        <path d="M268 92 C289 92 303 95 309 100 C303 105 289 108 268 108 Z" />
-        <path className="lancement__vitres" d="M291 95.6 Q300 97.6 302.5 100 Q300 102.4 291 104.4 Q293.5 100 291 95.6 Z" />
-        <rect className="lancement__lisere" x="268" y="99.1" width="16" height="1.8" rx=".9" />
+        <path d="M125 99.1 Q139 96.1 158 95.2 L279 94.3 Q286 94.5 294 100 Q286 105.5 279 105.7 L158 104.8 Q139 103.9 125 100.9 Z" />
+        <path className="lancement__fenetre-cockpit" d="M284 95.1 Q291 96.2 296 100 Q291 103.8 284 104.9 Q287 100 284 95.1 Z" />
+        <path className="lancement__hublots" d="M164 98.1h1.7m5.1 0h1.7m5.1 0h1.7m5.1 0h1.7m5.1 0h1.7m5.1 0h1.7m5.1 0h1.7m5.1 0h1.7m5.1 0h1.7m5.1 0h1.7m5.1 0h1.7m5.1 0h1.7M164 101.9h1.7m5.1 0h1.7m5.1 0h1.7m5.1 0h1.7m5.1 0h1.7m5.1 0h1.7m5.1 0h1.7m5.1 0h1.7m5.1 0h1.7m5.1 0h1.7m5.1 0h1.7m5.1 0h1.7" />
+        <text className="lancement__marque" x="250" y="101.25">AIRFRANCE</text>
       </>
     ),
   },
