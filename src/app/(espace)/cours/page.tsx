@@ -95,8 +95,8 @@ export default function Cours() {
               <span className="relative block aspect-[16/10] overflow-hidden bg-surligneur">
                 <img
                   src={cours.image}
-                  alt={cours.imageAlt ?? ""}
-                  aria-hidden={cours.imageAlt ? undefined : true}
+                  alt={"imageAlt" in cours ? cours.imageAlt : ""}
+                  aria-hidden={"imageAlt" in cours ? undefined : true}
                   loading="lazy"
                   decoding="async"
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
