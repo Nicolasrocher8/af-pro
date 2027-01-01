@@ -44,8 +44,8 @@ const COURS = [
     titre: "Air France : 90 ans et plus d'histoire",
     texte: "Des pionniers du Bourget au réseau mondial et aux avions qui ont marqué la compagnie",
     categorie: "Histoire de la compagnie",
-    image:
-      "https://images.unsplash.com/photo-1741617804096-2359e67d49ae?auto=format&fit=crop&w=1000&q=80",
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Air_France_Boeing_777.jpg/1280px-Air_France_Boeing_777.jpg",
+    imageAlt: "Boeing 777 d'Air France à Los Angeles",
   },
 ] as const;
 
@@ -95,8 +95,8 @@ export default function Cours() {
               <span className="relative block aspect-[16/10] overflow-hidden bg-surligneur">
                 <img
                   src={cours.image}
-                  alt=""
-                  aria-hidden="true"
+                  alt={cours.imageAlt ?? ""}
+                  aria-hidden={cours.imageAlt ? undefined : true}
                   loading="lazy"
                   decoding="async"
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
