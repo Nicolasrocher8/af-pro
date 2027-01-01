@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SchemaPsy0 } from "@/components/schema-psy0";
+import { MarquerCoursTermine } from "@/components/progression-cours";
 import { EXERCICES_PSY1, exercicePsy1 } from "@/lib/contenus/psy1-exercices";
 
 export function generateStaticParams() {
@@ -92,6 +93,7 @@ export default async function PageExercicePsy1({ params }: { params: Promise<{ s
         {precedent ? <Link href={`/cours/psy1/exercices/${precedent.slug}`} className="rounded-lg bg-carte p-4 text-sm"><span className="block text-xs text-doux">← Fiche précédente</span><span className="mt-1 block font-bold">{precedent.titre}</span></Link> : <span />}
         {suivant ? <Link href={`/cours/psy1/exercices/${suivant.slug}`} className="rounded-lg bg-carte p-4 text-right text-sm"><span className="block text-xs text-doux">Fiche suivante →</span><span className="mt-1 block font-bold">{suivant.titre}</span></Link> : null}
       </nav>
+      <MarquerCoursTermine theme="psy1" slug={slug} />
     </article>
   );
 }

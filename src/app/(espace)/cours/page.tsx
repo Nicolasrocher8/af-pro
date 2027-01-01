@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ProgressionCours } from "@/components/progression-cours";
+import { ProgressionTheme } from "@/components/progression-cours";
+import { EXERCICES_PSY0 } from "@/lib/contenus/psy0-exercices";
+import { EXERCICES_PSY1 } from "@/lib/contenus/psy1-exercices";
 
 export const metadata: Metadata = { title: "Cours" };
 
@@ -51,24 +53,25 @@ export default function Cours() {
         </p>
       </div>
 
-      <ProgressionCours />
-
       <Link
         href={psy0.href}
-        className="group relative isolate flex min-h-[19rem] overflow-hidden rounded-3xl bg-bleu text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg sm:min-h-[24rem]"
+        className="group flex flex-col overflow-hidden rounded-3xl bg-carte text-encre shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
       >
-        <img
-          src={psy0.image}
-          alt="Un candidat prépare ses épreuves sur ordinateur"
-          className="absolute inset-0 -z-20 h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-          fetchPriority="high"
-        />
-        <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#071936]/90 via-[#071936]/55 to-transparent" />
-        <span className="flex max-w-xl flex-col justify-end gap-3 p-6 sm:p-9">
-          <span className="text-xs font-bold tracking-[.16em] text-white/80 uppercase">{psy0.categorie}</span>
-          <span className="font-serif text-4xl font-medium sm:text-5xl">{psy0.titre}</span>
-          <span className="max-w-md text-sm leading-6 text-white/90 sm:text-base">{psy0.texte}</span>
-          <span className="mt-2 inline-flex items-center gap-2 text-sm font-bold">
+        <span className="relative block h-[19rem] overflow-hidden bg-bleu sm:h-[24rem]">
+          <img
+            src={psy0.image}
+            alt="Un candidat prépare ses épreuves sur ordinateur"
+            className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+            fetchPriority="high"
+          />
+          <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#071936]/90 via-[#071936]/55 to-transparent" />
+          <span className="absolute bottom-6 left-6 text-xs font-bold tracking-[.16em] text-white/90 uppercase sm:bottom-9 sm:left-9">{psy0.categorie}</span>
+        </span>
+        <span className="flex flex-col gap-3 p-4 sm:p-6">
+          <ProgressionTheme theme="psy0" total={EXERCICES_PSY0.length} />
+          <span className="font-serif text-3xl font-medium sm:text-4xl">{psy0.titre}</span>
+          <span className="max-w-xl text-sm leading-6 text-doux sm:text-base">{psy0.texte}</span>
+          <span className="mt-1 inline-flex items-center gap-2 text-sm font-bold text-bleu">
             Découvrir le cours <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
           </span>
         </span>
@@ -94,6 +97,7 @@ export default function Cours() {
                 <span className="absolute bottom-4 left-5 text-xs font-bold tracking-[.14em] text-white uppercase">{cours.categorie}</span>
               </span>
               <span className="flex flex-1 flex-col gap-2 p-5">
+                {cours.href === "/cours/psy1" ? <ProgressionTheme theme="psy1" total={EXERCICES_PSY1.length} /> : null}
                 <span className="font-serif text-2xl font-medium text-encre">{cours.titre}</span>
                 <span className="text-sm leading-6 text-doux">{cours.texte}</span>
                 <span className="mt-3 text-sm font-bold text-bleu group-hover:underline">Découvrir le cours →</span>

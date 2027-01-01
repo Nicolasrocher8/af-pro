@@ -3,7 +3,6 @@ import Link from "next/link";
 import { EnteteRubrique, ListeFiches } from "@/components/fiches";
 import { bilanQuiz } from "@/lib/contenus/donnees";
 import { CULTURE_JOURS, CULTURE_MIN } from "@/lib/stats/indice";
-import { MarquerParcoursConsulte } from "@/components/progression-cours";
 
 export const metadata: Metadata = { title: "Culture aéronautique" };
 
@@ -12,7 +11,6 @@ export default async function CoursCulture() {
 
   return (
     <section className="flex flex-col gap-6">
-      <MarquerParcoursConsulte parcours="culture" />
       <EnteteRubrique titre="Culture aéronautique">
         <p>
           Des fiches sourcées : chaque information porte sa source, sa date et son niveau de fiabilité, de N1 (officiel) à
