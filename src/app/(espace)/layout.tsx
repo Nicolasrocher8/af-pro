@@ -16,7 +16,7 @@ export default async function LayoutEspace({ children }: { children: React.React
     admin = data === true;
   }
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-6xl">
+    <div className="flex min-h-dvh w-full">
       <EcranLancement />
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-8 border-r border-filet px-5 py-8 md:flex">
         <Link href="/" className="flex items-center gap-2.5 px-2">
@@ -34,7 +34,7 @@ export default async function LayoutEspace({ children }: { children: React.React
           ) : null}
         </div>
       </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="mx-auto flex min-w-0 w-full max-w-6xl flex-1 flex-col">
         <main className="flex flex-1 flex-col gap-8 px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-28 md:px-12 md:py-12">
           {!supabase ? <Message type="erreur">{t.comptes.nonConfigure}</Message> : null}
           {children}
