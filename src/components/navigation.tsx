@@ -150,9 +150,10 @@ export function NavigationLaterale({ admin }: { admin: boolean }) {
           key={e.href}
           href={e.href}
           aria-current={actif(chemin, e.href) ? "page" : undefined}
-          className="navigation-laterale__lien rounded-full px-4 py-2 text-sm"
+          className="navigation-laterale__lien gap-3 rounded-full px-4 py-2 text-sm"
         >
-          {e.nom}
+          <e.Icone taille={20} />
+          <span>{e.nom}</span>
         </Link>
       ))}
     </nav>
