@@ -12,6 +12,7 @@ import { ImportPilotest } from "./import";
 import { CalendrierImports } from "@/components/calendrier-imports";
 import { CalendrierEntrainement } from "@/components/calendrier-entrainement";
 import { EvolutionResultats } from "@/components/evolution-resultats";
+import { compterMedaillesObtenues, construireSeriesMedailles, TOTAL_MEDAILLES } from "@/lib/stats/medailles";
 
 export const metadata: Metadata = { title: "Résultats" };
 
@@ -102,6 +103,7 @@ export default async function Resultats() {
   const derniereAnalyse = (analyse?.data as AnalyseEnregistree | null) ?? null;
   const g = stats?.global;
   const vide = !g || g.tentatives === 0;
+  const medaillesObtenues = compterMedaillesObtenues(construireSeriesMedailles(stats));
 
   return (
     <>
@@ -109,6 +111,14 @@ export default async function Resultats() {
         <h1 className="font-serif text-3xl font-medium sm:text-4xl">Résultats Pilotest</h1>
         {vide ? <p className="text-sm text-doux">Aucun exercice réalisé pour l&apos;instant : importe ton premier export.</p> : null}
       </header>
+
+      <Link href="/resultats/medailles" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-filet bg-carte p-4 transition hover:border-vert/50 hover:bg-surligneur">
+        <div>
+          <h2 className="font-serif text-xl font-medium">Mes médailles</h2>
+          <p className="mt-1 text-sm text-doux">Des jalons pour suivre ta préparation et ta régularité.</p>
+        </div>
+        <span className="rounded-full bg-surligneur px-3 py-1 text-sm font-semibold">{medaillesObtenues} / {TOTAL_MEDAILLES} obtenues</span>
+      </Link>
 
       {!vide ? (
         <>
