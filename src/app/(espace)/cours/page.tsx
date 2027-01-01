@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ProgressionCours } from "@/components/progression-cours";
 
 export const metadata: Metadata = { title: "Cours" };
 
@@ -49,6 +50,8 @@ export default function Cours() {
           Prépare chaque étape des sélections à ton rythme.
         </p>
       </div>
+
+      <ProgressionCours />
 
       <Link
         href={psy0.href}

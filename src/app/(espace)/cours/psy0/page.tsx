@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { EnteteRubrique, ListeFiches } from "@/components/fiches";
 import Link from "next/link";
 import { EXERCICES_PSY0 } from "@/lib/contenus/psy0-exercices";
+import { MarquerParcoursConsulte } from "@/components/progression-cours";
 
 export const metadata: Metadata = { title: "PSY0" };
 
 export default function CoursPsy0() {
   return (
     <section className="flex flex-col gap-6">
+      <MarquerParcoursConsulte parcours="psy0" />
       <EnteteRubrique titre="PSY0">
         <p>Commence par les méthodes par aptitude, puis retrouve les fiches détaillées de chaque exercice d&apos;entraînement. Les noms et les formats ci-dessous suivent le catalogue de préparation Pilotest et peuvent évoluer : Air France ne publie pas la liste exacte des épreuves à l&apos;avance.</p>
       </EnteteRubrique>

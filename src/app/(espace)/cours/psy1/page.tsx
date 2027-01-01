@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { EnteteRubrique, ListeFiches } from "@/components/fiches";
 import Link from "next/link";
 import { EXERCICES_PSY1 } from "@/lib/contenus/psy1-exercices";
+import { MarquerParcoursConsulte } from "@/components/progression-cours";
 
 export const metadata: Metadata = { title: "PSY1" };
 
 export default function CoursPsy1() {
   return (
     <section className="flex flex-col gap-6">
+      <MarquerParcoursConsulte parcours="psy1" />
       <EnteteRubrique titre="PSY1">
         <p>Air France annonce une journée de tests psychotechniques et psychomoteurs, mais ne publie pas à l&apos;avance leur liste détaillée. Ces fiches s&apos;appuient sur le catalogue Pilotest et le compte rendu de la session cadets d&apos;octobre 2026; le prochain programme peut évoluer.</p>
       </EnteteRubrique>
