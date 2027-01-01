@@ -11,6 +11,7 @@ import { AnalyseIA, type AnalyseEnregistree } from "./analyse";
 import { ImportPilotest } from "./import";
 import { CalendrierImports } from "@/components/calendrier-imports";
 import { CalendrierEntrainement } from "@/components/calendrier-entrainement";
+import { EvolutionResultats } from "@/components/evolution-resultats";
 
 export const metadata: Metadata = { title: "Résultats" };
 
@@ -111,6 +112,10 @@ export default async function Resultats() {
 
       {!vide ? (
         <>
+          <EvolutionResultats
+            jours={stats.calendrier}
+            tentatives={stats.epreuves.flatMap((epreuve) => epreuve.serie)}
+          />
           <section aria-label="Vue d'ensemble" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Tuile libelle="Exercices réalisés" valeur={String(g.tentatives)} detail={`${g.tentatives30j} sur les 30 derniers jours`} />
             <Tuile libelle="Épreuves mesurées" valeur={`${g.epreuvesMesurees}/${g.epreuves}`} />
