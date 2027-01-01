@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { TexteRiche } from "@/components/texte-riche";
 import { BadgePremium, InvitationPremium } from "@/components/premium";
 import { PastilleFiabilite } from "@/components/ui";
@@ -21,7 +21,8 @@ export default async function PageFiche({ params }: { params: Promise<{ slug: st
   const { slug } = await params;
   const [fiche, admin] = await Promise.all([ficheParSlug(slug), estAdmin()]);
   if (!fiche) notFound();
-  const retour = fiche.rubrique === "anglais" ? "/anglais" : `/cours/${fiche.rubrique}`;
+  if (fiche.rubrique === "anglais") redirect("/cours");
+  const retour = `/cours/${fiche.rubrique}`;
 
   return (
     <article className="flex flex-col gap-6">

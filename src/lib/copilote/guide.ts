@@ -74,8 +74,8 @@ const SUJETS: Sujet[] = [
   {
     motsCles: ["anglais", "english", "vocabulaire", "ecoute", "oral", "toeic"],
     texte:
-      "L'espace Anglais propose un test de niveau, du vocabulaire aéronautique, de l'écoute et de l'oral. Ton niveau d'anglais compte dans ton indice de préparation.",
-    liens: [{ href: "/anglais", libelle: "Ouvrir l'anglais" }],
+      "MyCadet ne propose pas de module d'anglais. Pour préparer cette partie des sélections, appuie-toi sur les ressources externes et les indications officielles de ta session.",
+    liens: [],
   },
   {
     motsCles: ["culture", "aeronautique", "avion", "quiz", "aviation"],
@@ -189,7 +189,7 @@ export function repondreGuide(question: string): ReponseGuide {
   if (/\bmerci\b/.test(q)) return { texte: "Avec plaisir ! Bon vol et bon entraînement.", liens: [] };
   return {
     texte:
-      "Je n'ai pas encore de réponse précise à cette question. Je connais bien l'appli : l'import de tes résultats Pilotest, les stanines, ton indice, ton programme, les cours, l'anglais et l'abonnement. Essaie de reformuler, ou ouvre directement une page :",
+      "Je n'ai pas encore de réponse précise à cette question. Je connais bien l'appli : l'import de tes résultats Pilotest, les stanines, ton indice, ton programme, les cours et l'abonnement. Essaie de reformuler, ou ouvre directement une page :",
     liens: RACCOURCIS,
   };
 }

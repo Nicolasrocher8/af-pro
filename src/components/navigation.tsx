@@ -6,7 +6,6 @@ import { useLayoutEffect, useRef } from "react";
 import { textes } from "@/i18n";
 import {
   IconeAdmin,
-  IconeAnglais,
   IconeCarnet,
   IconeCours,
   IconeProfil,
@@ -21,7 +20,6 @@ export const ENTREES = [
   { href: "/resultats", nom: t.nav.resultats, mobile: true, Icone: IconeResultats },
   { href: "/programme", nom: t.nav.programme, mobile: true, Icone: IconeProgramme },
   { href: "/cours", nom: t.nav.cours, mobile: true, Icone: IconeCours },
-  { href: "/anglais", nom: t.nav.anglais, mobile: true, Icone: IconeAnglais },
   { href: "/communaute", nom: "Communauté", mobile: false, Icone: IconeProfil },
   { href: "/profil", nom: t.nav.profil, mobile: true, Icone: IconeProfil },
 ] as const;
@@ -171,7 +169,7 @@ export function NavigationBas() {
       aria-label={t.nav.navigationPrincipale}
       className="navigation-bas fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+0.125rem)] z-20 mx-auto w-[calc(100%-1.25rem)] max-w-[34rem] md:hidden"
     >
-      <ul ref={liste} className="navigation-bas__liste grid grid-cols-6">
+      <ul ref={liste} className="navigation-bas__liste grid grid-cols-5">
         <li aria-hidden="true" className="navigation-bas__gel-slot">
           <span ref={gel} className="navigation__gel" />
         </li>
@@ -183,7 +181,7 @@ export function NavigationBas() {
               className="navigation-bas__lien group flex min-h-[4.25rem] flex-col items-center justify-center gap-1 text-[9px] font-semibold sm:text-[10px]"
             >
               <e.Icone taille={22} />
-              <span className="navigation-bas__libelle">{e.href === "/anglais" ? "Anglais" : e.nom}</span>
+              <span className="navigation-bas__libelle">{e.nom}</span>
             </Link>
           </li>
         ))}

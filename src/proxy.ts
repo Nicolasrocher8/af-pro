@@ -34,6 +34,13 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
 
+  if (request.nextUrl.pathname === "/anglais" || request.nextUrl.pathname.startsWith("/anglais/")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/cours";
+    url.search = "";
+    return NextResponse.redirect(url, 308);
+  }
+
   if (!supabaseConfigured) return NextResponse.next({ request });
 
   let response = NextResponse.next({ request });

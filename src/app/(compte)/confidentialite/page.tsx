@@ -19,7 +19,7 @@ export default function Confidentialite() {
           <li>les échéances que tu ajoutes, tes disponibilités d&apos;entraînement et les séances que tu coches ;</li>
           <li>les erreurs que tu signales sur une fiche de cours (le message que tu écris) ;</li>
           <li>tes réponses aux quiz de culture aéronautique ;</li>
-          <li>tes résultats au test de niveau d&apos;anglais, ton objectif et tes révisions de vocabulaire (ce que tu dis ou écris dans l&apos;expression orale n&apos;est ni enregistré ni envoyé) ;</li>
+          <li>les données déjà enregistrées par l&apos;ancien module d&apos;anglais (résultat du test de niveau, objectif et révisions de vocabulaire) ;</li>
           <li>l&apos;état de ton abonnement Premium (offre, statut, dates) et ton identifiant client chez Stripe ; ta carte bancaire reste chez Stripe, MyCadet ne la voit jamais ;</li>
           <li>un journal des opérations sensibles (imports, suppression de compte), lisible par l&apos;administrateur seul.</li>
         </ul>

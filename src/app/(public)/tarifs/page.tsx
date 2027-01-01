@@ -17,7 +17,7 @@ export default async function Tarifs() {
       <header className="flex flex-col gap-3">
         <h1 className="font-serif text-4xl font-medium leading-tight">Tarifs</h1>
         <p className="max-w-prose text-base leading-7">
-          Ton suivi reste gratuit. Premium ouvre tous les cours, toute la culture aéronautique et tout l&apos;anglais.
+          Ton suivi reste gratuit. Premium ouvre tous les cours et toute la culture aéronautique.
           Résiliable à tout moment depuis ton profil.
         </p>
       </header>

@@ -13,7 +13,7 @@ const ACCUEIL: Message = {
   content: "Salut, je suis ton copilote ! Je reste à côté de toi pendant toute ta préparation. Pose-moi une question sur l'appli, ton programme ou tes résultats.",
 };
 
-const PAGES_CONNUES = ["/resultats", "/programme", "/cours", "/anglais", "/communaute", "/profil", "/tarifs", "/installer", "/confidentialite", "/copilote"];
+const PAGES_CONNUES = ["/resultats", "/programme", "/cours", "/communaute", "/profil", "/tarifs", "/installer", "/confidentialite", "/copilote"];
 
 const sAbonnerRien = () => () => {};
 

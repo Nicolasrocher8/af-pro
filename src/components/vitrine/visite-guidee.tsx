@@ -39,12 +39,6 @@ const ETAPES: { nom: string; titre: string; texte: string; Ecran: Ecran }[] = [
     texte: "Les étapes de la sélection, des méthodes, l'entretien. Chaque fiche dit d'où vient l'information.",
     Ecran: EcranCours,
   },
-  {
-    nom: "Anglais",
-    titre: "L'anglais de l'aviation",
-    texte: "Un test de niveau, puis du vocabulaire qui revient au bon moment, de l'écoute et de l'oral.",
-    Ecran: EcranAnglais,
-  },
 ];
 
 const TOTAL = DUREE * ETAPES.length;
@@ -450,7 +444,7 @@ function EcranProgramme({ t }: { t: number }) {
     ["Calcul mental 1 + Grilles", "15 min"],
     ["Mémoire de travail I", "10 min"],
     ["Fiche : gérer son stress", "20 min"],
-    ["Vocabulaire anglais", "10 min"],
+    ["Fiche de méthode", "10 min"],
   ];
   const seancesFaites = coche ? [true, true, false, false] : [true, false, false, false];
   return (
@@ -606,85 +600,6 @@ function EcranCours({ t }: { t: number }) {
         ]}
       />
       <Bulle visible={reponse}>Bonne réponse ✓</Bulle>
-    </div>
-  );
-}
-
-/* ---------- Chapitre 5 : l'anglais ---------- */
-
-function CarteMot({ recto, verso, exemple, retournee, partie }: { recto: string; verso: string; exemple: string; retournee: boolean; partie: boolean }) {
-  return (
-    <div className={`visite-carte ${partie ? "visite-carte--partie" : ""}`}>
-      <div className={`visite-carte__interieur ${retournee ? "visite-carte__interieur--retournee" : ""}`}>
-        <div className="visite-carte__face flex flex-col items-center justify-center gap-1.5 rounded-[0.9rem] border border-filet bg-carte p-3 text-center">
-          <span className={ETIQUETTE}>Touche pour retourner</span>
-          <span className="text-[17px] font-extrabold tracking-tight">{recto}</span>
-        </div>
-        <div className="visite-carte__face visite-carte__face--dos flex flex-col items-center justify-center gap-1.5 rounded-[0.9rem] border border-encre bg-carte p-3 text-center">
-          <span className="rounded-full bg-surligneur px-2 py-0.5 text-[11px] font-semibold">{verso}</span>
-          <span className="text-[8px] leading-snug text-doux italic">{exemple}</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function EcranAnglais({ t }: { t: number }) {
-  const niveau = prog(t, 200, 1400);
-  const deuxieme = t >= 3700;
-  return (
-    <div className={ECRAN}>
-      <Defile y={0}>
-        <EnTeteEcran titre="Anglais" />
-        <div className={`${CARTE} flex items-center gap-2.5`}>
-          <span className="flex size-11 items-center justify-center rounded-[0.8rem] bg-gradient-to-br from-white to-jaune/60 text-[17px] font-extrabold text-bleu ring-1 ring-filet">
-            {niveau >= 1 ? "B2" : "…"}
-          </span>
-          <span className="flex flex-1 flex-col gap-1">
-            <span className="text-[10px] font-semibold">Niveau estimé</span>
-            <span className="h-1.5 rounded-full bg-filet">
-              <span className="block h-1.5 rounded-full bg-gradient-to-r from-cyan to-bleu" style={{ width: `${niveau * 68}%` }} />
-            </span>
-            <span className="flex justify-between text-[7px] text-doux">
-              <span>A2</span>
-              <span>B1</span>
-              <span className={niveau >= 1 ? "font-bold text-bleu" : ""}>B2</span>
-              <span>C1</span>
-            </span>
-          </span>
-        </div>
-        <span className={ETIQUETTE}>Vocabulaire · à revoir aujourd&apos;hui</span>
-        <div className="relative h-[118px]">
-          <CarteMot recto="holding point" verso="point d'attente" exemple="« Hold short at the holding point. »" retournee={t >= 2150 && !deuxieme} partie={deuxieme} />
-          {deuxieme ? <CarteMot recto="flaps" verso="volets" exemple="« Set flaps for take-off. »" retournee={t >= 4850} partie={false} /> : null}
-        </div>
-        <span className="grid grid-cols-2 gap-1.5">
-          <span className="rounded-full border border-encre py-1.5 text-center text-[9px] font-semibold">À revoir</span>
-          <span className={`rounded-full bg-encre py-1.5 text-center text-[9px] font-semibold text-sur-encre transition-transform duration-200 ${t >= 3400 && t < 3700 ? "scale-95" : ""}`}>Je savais</span>
-        </span>
-        <div className="grid grid-cols-2 gap-2">
-          <div className={`${CARTE} flex flex-col gap-0.5`}>
-            <span className={ETIQUETTE}>Écoute</span>
-            <span className="text-[10px] font-semibold">Un point météo</span>
-          </div>
-          <div className={`${CARTE} flex flex-col gap-0.5`}>
-            <span className={ETIQUETTE}>Oral</span>
-            <span className="text-[10px] font-semibold">Te présenter en 1 min</span>
-          </div>
-        </div>
-      </Defile>
-      <Doigt
-        t={t}
-        gestes={[
-          { t: 1500, x: 128, y: 250 },
-          { t: 2000, x: 128, y: 250, appui: true },
-          { t: 2900, x: 190, y: 362 },
-          { t: 3400, x: 190, y: 362, appui: true },
-          { t: 4200, x: 128, y: 250 },
-          { t: 4700, x: 128, y: 250, appui: true },
-        ]}
-      />
-      <Bulle visible={t >= 3550 && t < 4500}>Bien joué · elle reviendra plus tard</Bulle>
     </div>
   );
 }

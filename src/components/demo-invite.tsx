@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Logo, Message } from "@/components/ui";
-import { IconeAnglais, IconeCarnet, IconeCours, IconeProfil, IconeProgramme, IconeResultats } from "@/components/icones-nav";
+import { IconeCarnet, IconeCours, IconeProfil, IconeProgramme, IconeResultats } from "@/components/icones-nav";
 import { useGelNavigation } from "@/components/navigation";
 import { CarnetHero } from "@/components/carnet-hero";
 import type { Teint } from "@/components/personnage-pilote";
@@ -13,7 +13,6 @@ const ONGLETS = [
   { nom: "Résultats", Icone: IconeResultats },
   { nom: "Programme", Icone: IconeProgramme },
   { nom: "Cours", Icone: IconeCours },
-  { nom: "Anglais", Icone: IconeAnglais },
   { nom: "Profil", Icone: IconeProfil },
 ] as const;
 type Onglet = (typeof ONGLETS)[number]["nom"];
@@ -25,7 +24,7 @@ const EXERCICES = [
   { nom: "Calcul mental", niveau: 5.8, tendance: "+0,4", tentatives: 12, couleur: "bg-stanine-moyen", historique: [3, 4, 4, 5, 5, 6, 6, 6] },
   { nom: "Repérage spatial", niveau: 6.9, tendance: "stable", tentatives: 15, couleur: "bg-stanine-haut", historique: [5, 6, 6, 6, 7, 7, 6, 7] },
   { nom: "Attention partagée", niveau: 4.7, tendance: "−0,6", tentatives: 9, couleur: "bg-stanine-moyen", historique: [6, 6, 5, 5, 5, 4, 5, 4] },
-  { nom: "Anglais", niveau: 6.2, tendance: "+0,8", tentatives: 10, couleur: "bg-stanine-haut", historique: [3, 4, 5, 5, 5, 6, 6, 7] },
+  { nom: "Culture aéro", niveau: 7.1, tendance: "+0,6", tentatives: 12, couleur: "bg-stanine-haut", historique: [5, 5, 6, 6, 7, 7, 7, 8] },
 ];
 
 export function DemoInvite() {
@@ -39,8 +38,6 @@ export function DemoInvite() {
   const [exerciceOuvert, setExerciceOuvert] = useState<string | null>(null);
   const [ficheOuverte, setFicheOuverte] = useState<string | null>(null);
   const [quiz, setQuiz] = useState(false);
-  const [vocabulaire, setVocabulaire] = useState(0);
-  const [motRevele, setMotRevele] = useState(false);
   const [motivation, setMotivation] = useState(76);
   const [avatar, setAvatar] = useState("👨🏻‍✈️");
   const [ami, setAmi] = useState("");
@@ -78,7 +75,6 @@ export function DemoInvite() {
           {onglet === "Résultats" ? <Resultats periode={periode} setPeriode={setPeriode} imports={imports} simulerImport={() => { setImports((n) => n + 7); setImportInfo("Import fictif terminé : 7 tentatives ajoutées à l’aperçu."); }} info={importInfo} exerciceOuvert={exerciceOuvert} ouvrirExercice={setExerciceOuvert} /> : null}
           {onglet === "Programme" ? <Programme faites={faites} basculer={basculerSeance} ajouter={() => setSessionsAjoutees((n) => n + 1)} sessionsAjoutees={sessionsAjoutees} decalage={decalageSemaine} setDecalage={setDecalageSemaine} /> : null}
           {onglet === "Cours" ? <Cours quiz={quiz} setQuiz={setQuiz} ficheOuverte={ficheOuverte} ouvrirFiche={setFicheOuverte} categorie={categorieCours} setCategorie={setCategorieCours} /> : null}
-          {onglet === "Anglais" ? <Anglais vocabulaire={vocabulaire} setVocabulaire={setVocabulaire} motRevele={motRevele} setMotRevele={setMotRevele} /> : null}
           {onglet === "Profil" ? <Profil motivation={motivation} setMotivation={setMotivation} avatar={avatar} setAvatar={setAvatar} ami={ami} setAmi={setAmi} amisAjoutes={amisAjoutes} ajouterAmi={ajouterAmi} info={amiInfo} /> : null}
           <p className="mt-1 text-center text-[11px] leading-5 text-doux">Données fictives · aucune action n’est enregistrée sur ton compte. <Link href="/inscription" className="text-vert underline underline-offset-2">Créer mon compte gratuit</Link></p>
         </main>
@@ -113,7 +109,7 @@ function Navigation({ onglet, choisir, verticale = false }: { onglet: Onglet; ch
 
   return (
     <nav aria-label="Navigation principale" className="navigation-bas fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+0.125rem)] z-20 mx-auto w-[calc(100%-1.25rem)] max-w-[34rem] md:hidden">
-      <ul ref={listeRef} className="navigation-bas__liste grid grid-cols-6">
+      <ul ref={listeRef} className="navigation-bas__liste grid grid-cols-5">
         <li aria-hidden="true" className="navigation-bas__gel-slot"><span ref={indicateur} className="navigation__gel" /></li>
         {ONGLETS.map(({ nom, Icone }) => (
           <li key={nom}>
@@ -160,7 +156,7 @@ function Carnet({ allerA, faites, basculer, avatar }: { allerA: (x: Onglet) => v
     <Carte className="flex flex-col gap-3 border-0 bg-jaune sm:flex-row sm:items-center sm:justify-between"><div><p className="text-xs font-bold tracking-wide uppercase">Prochaine étape · PSY0</p><p className="mt-1 font-serif text-3xl font-semibold">Dans 42 jours</p><p className="mt-1 text-sm text-encre/70">Session visée : 26 janvier 2027</p></div><div className="flex size-16 items-center justify-center rounded-full border-4 border-encre/15 text-xl font-bold">42</div></Carte>
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4"><Metric label="Tentatives Pilotest" value="68" sub="12 ce mois-ci" /><Metric label="Temps entraîné" value="8 h 25" sub="estimation Pilotest" /><Metric label="Niveau moyen" value="6,2 / 9" sub="sur 5 aptitudes" /><Metric label="Cette semaine" value={`${faites.length}/4`} sub="séances effectuées" /></div>
     <Carte className="flex flex-col gap-4 border-0 bg-bleu text-white"><div><p className="text-xs font-bold tracking-wide text-white/75 uppercase">Séance du jour</p><h2 className="mt-1 font-serif text-2xl">Matrices · 15 minutes</h2><p className="mt-1 text-sm text-white/80">Consolide ton raisonnement logique avec deux séries ciblées.</p></div><button type="button" onClick={() => basculer(0)} className="min-h-11 self-start rounded-full bg-white px-5 py-2 text-sm font-bold text-encre">{faites.includes(0) ? "Annuler la séance" : "Marquer comme faite"}</button></Carte>
-    <div className="grid gap-4 lg:grid-cols-2"><Carte><div className="flex items-baseline justify-between"><h2 className="font-serif text-xl font-medium">Progression récente</h2><button onClick={() => allerA("Résultats")} className="text-sm text-vert underline">Voir les résultats</button></div><div className="mt-5 flex h-28 items-end justify-between gap-2 border-b border-filet px-2">{[42, 48, 47, 57, 61, 58, 69, 76].map((x, i) => <div key={i} className="w-full rounded-t bg-bleu/75" style={{ height: `${x}%` }} />)}</div><p className="mt-2 text-xs text-doux">Indice de préparation · 8 dernières semaines</p></Carte><Carte><div className="flex items-baseline justify-between"><h2 className="font-serif text-xl font-medium">Classement entre amis</h2><button onClick={() => allerA("Profil")} className="text-sm text-vert underline">Gérer</button></div><div className="mt-3"><AmiLigne rang="1" pseudo="@nico_rocher" score="PSY0 · 72 %" favori="Matrices" moi /><AmiLigne rang="2" pseudo="@camille_b" score="PSY0 · 68 %" favori="Anglais" /><AmiLigne rang="3" pseudo="@alex_pilote" score="PSY1 · 61 %" favori="Repérage" /></div></Carte></div>
+    <div className="grid gap-4 lg:grid-cols-2"><Carte><div className="flex items-baseline justify-between"><h2 className="font-serif text-xl font-medium">Progression récente</h2><button onClick={() => allerA("Résultats")} className="text-sm text-vert underline">Voir les résultats</button></div><div className="mt-5 flex h-28 items-end justify-between gap-2 border-b border-filet px-2">{[42, 48, 47, 57, 61, 58, 69, 76].map((x, i) => <div key={i} className="w-full rounded-t bg-bleu/75" style={{ height: `${x}%` }} />)}</div><p className="mt-2 text-xs text-doux">Indice de préparation · 8 dernières semaines</p></Carte><Carte><div className="flex items-baseline justify-between"><h2 className="font-serif text-xl font-medium">Classement entre amis</h2><button onClick={() => allerA("Profil")} className="text-sm text-vert underline">Gérer</button></div><div className="mt-3"><AmiLigne rang="1" pseudo="@nico_rocher" score="PSY0 · 72 %" favori="Matrices" moi /><AmiLigne rang="2" pseudo="@camille_b" score="PSY0 · 68 %" favori="Mémoire" /><AmiLigne rang="3" pseudo="@alex_pilote" score="PSY1 · 61 %" favori="Repérage" /></div></Carte></div>
     <Carte><h2 className="font-serif text-xl font-medium">À travailler en priorité</h2><div className="mt-3 grid gap-2 sm:grid-cols-3">{EXERCICES.slice(1, 4).map((e) => <button key={e.nom} onClick={() => allerA("Résultats")} className="flex items-center justify-between gap-3 rounded-md bg-fond p-3 text-left hover:bg-surligneur"><span className="text-sm">{e.nom}</span><Indice valeur={Math.round(e.niveau)} /></button>)}</div></Carte>
   </>;
 }
@@ -179,7 +175,7 @@ function Resultats({ periode, setPeriode, imports, simulerImport, info, exercice
 const SEANCES = [
   { jour: 0, titre: "Matrices · série 4", minutes: 15, type: "Logique" },
   { jour: 1, titre: "Calcul mental · vitesse", minutes: 20, type: "Calcul" },
-  { jour: 2, titre: "Anglais · compréhension", minutes: 15, type: "Anglais" },
+  { jour: 2, titre: "Culture aéronautique · quiz", minutes: 15, type: "Cours" },
   { jour: 4, titre: "Repérage spatial", minutes: 15, type: "Spatial" },
 ];
 
@@ -230,20 +226,8 @@ function QuizDemo({ terminer }: { terminer: () => void }) {
   return <><button onClick={terminer} className="self-start text-sm text-doux underline">← Retour aux cours</button><Titre titre="Quiz de culture aéronautique" sousTitre={`Question ${index + 1} sur ${QUESTIONS.length}`} /><div className="h-2 rounded-full bg-fond"><div className="h-2 rounded-full bg-bleu" style={{ width: `${((index + 1) / QUESTIONS.length) * 100}%` }} /></div><h2 className="font-serif text-2xl leading-tight">{q.q}</h2><div className="flex flex-col gap-2">{q.options.map((o, i) => <button key={o} onClick={() => { if (choix !== null) return; setChoix(i); if (i === q.answer) setScore((n) => n + 1); }} className={`flex min-h-12 items-center justify-between rounded-lg border px-4 py-3 text-left ${choix === null ? "border-filet bg-carte hover:border-encre" : i === q.answer ? "border-vert bg-surligneur" : i === choix ? "border-erreur" : "border-filet bg-carte"}`}>{o}{choix !== null && i === q.answer ? <span className="text-sm font-semibold text-vert">Bonne réponse</span> : null}</button>)}</div>{choix !== null ? <Carte className="flex flex-col gap-3"><p className="text-sm leading-6"><strong>{choix === q.answer ? "Exact. " : "Pas tout à fait. "}</strong>{q.explanation}</p><button onClick={() => { setIndex((n) => n + 1); setChoix(null); }} className="min-h-11 self-start rounded-full bg-bleu px-5 text-sm font-bold text-white">{index + 1 === QUESTIONS.length ? "Voir mon score" : "Question suivante"}</button></Carte> : null}</>;
 }
 
-const CARTES_MOTS = [{ anglais: "Runway", francais: "Piste" }, { anglais: "Altitude", francais: "Altitude" }, { anglais: "Crosswind", francais: "Vent de travers" }];
-
-function Anglais({ vocabulaire, setVocabulaire, motRevele, setMotRevele }: { vocabulaire: number; setVocabulaire: (x: number) => void; motRevele: boolean; setMotRevele: (x: boolean) => void }) {
-  const mot = CARTES_MOTS[vocabulaire % CARTES_MOTS.length];
-  return <>
-    <Titre titre="Anglais" sousTitre="Depuis l’offre Cadets 2026, l’anglais du PSY0 est évalué par le Burlington VTest General English : environ 50 minutes d’écoute, de lecture et d’oral avec réponses enregistrées." />
-    <Carte className="flex flex-col gap-4"><div className="flex flex-wrap items-end justify-between gap-2"><div><h2 className="font-serif text-xl font-semibold">Ma progression en anglais</h2><p className="mt-1 text-sm text-doux">Niveau actuel estimé : B1 · Objectif B2</p></div><span className="text-sm font-semibold">3 semaines régulières</span></div><div className="relative h-12 overflow-hidden rounded-full bg-fond"><div className="absolute inset-y-0 left-0 rounded-full bg-bleu/20" style={{ width: "68%" }} /><span className="absolute inset-y-0 left-[68%] w-0.5 bg-bleu" /><span className="absolute inset-y-0 left-3 flex items-center font-mono text-sm font-semibold">B1</span><span className="absolute inset-y-0 right-3 flex items-center text-xs text-doux">B2 · objectif</span></div><p className="text-xs text-doux">Progression fictive vers ton objectif à partir d’un test de niveau.</p></Carte>
-    <div className="grid gap-3 sm:grid-cols-2"><button onClick={() => setMotRevele(!motRevele)} className={`${CARTE} min-h-48 text-left hover:border-bleu`}><p className={ETIQUETTE}>Vocabulaire aéronautique · carte {vocabulaire + 1}/48</p><p className="mt-6 font-serif text-3xl font-medium">{motRevele ? mot.francais : mot.anglais}</p><p className="mt-5 text-sm text-doux">{motRevele ? "Appuie pour revoir le mot anglais" : "Appuie pour révéler la traduction"}</p></button><Carte className="flex flex-col gap-2"><p className={ETIQUETTE}>Session du jour</p><h2 className="font-serif text-xl font-medium">Révisions espacées</h2><p className="text-sm leading-5 text-doux">8 mots à revoir · 5 minutes</p><div className="mt-2 flex gap-1">{Array.from({ length: 8 }, (_, i) => <span key={i} className={`h-2 flex-1 rounded-full ${i < (vocabulaire % 8) ? "bg-vert" : "bg-filet"}`} />)}</div><button onClick={() => { setVocabulaire(vocabulaire + 1); setMotRevele(false); }} className="mt-auto min-h-11 self-start rounded-full bg-bleu px-5 text-sm font-bold text-white">{vocabulaire ? "Mot suivant" : "Commencer la session"}</button></Carte></div>
-    <div className="grid gap-3 sm:grid-cols-3">{[["Test de niveau", "24 questions · environ 10 min"], ["Compréhension orale", "Annonces et témoignages"], ["Expression orale", "Mises en situation"]].map(([titre, detail]) => <Carte key={titre}><h3 className="font-serif text-lg font-medium">{titre}</h3><p className="mt-1 text-sm text-doux">{detail}</p><span className="mt-3 inline-block text-xs font-semibold text-vert">Aperçu de la fonction →</span></Carte>)}</div>
-  </>;
-}
-
 function Profil({ motivation, setMotivation, avatar, setAvatar, ami, setAmi, amisAjoutes, ajouterAmi, info }: { motivation: number; setMotivation: (x: number) => void; avatar: string; setAvatar: (x: string) => void; ami: string; setAmi: (x: string) => void; amisAjoutes: string[]; ajouterAmi: () => void; info: string }) {
-  const amis = [["1", "@camille_b", "PSY0 · 68 %", "Anglais"], ["2", "@nico_rocher", "PSY0 · 72 %", "Matrices"], ["3", "@alex_pilote", "PSY1 · 61 %", "Repérage spatial"], ...amisAjoutes.map((x, i) => [String(i + 4), `@${x}`, "PSY0 · 54 %", "Calcul mental"])];
+  const amis = [["1", "@camille_b", "PSY0 · 68 %", "Mémoire"], ["2", "@nico_rocher", "PSY0 · 72 %", "Matrices"], ["3", "@alex_pilote", "PSY1 · 61 %", "Repérage spatial"], ...amisAjoutes.map((x, i) => [String(i + 4), `@${x}`, "PSY0 · 54 %", "Calcul mental"])];
   return <>
     <Titre titre="Mon profil" sousTitre="Personnalise ton espace et retrouve tes informations." />
     <Carte className="flex items-center gap-4"><span className="flex size-20 items-center justify-center rounded-full bg-surligneur text-5xl">{avatar}</span><div><h2 className="font-serif text-2xl font-medium">Nicolas</h2><p className="text-sm text-doux">Candidat Cadets Air France · @nico_rocher</p><button className="mt-2 text-sm text-vert underline">Modifier mon profil</button></div></Carte>

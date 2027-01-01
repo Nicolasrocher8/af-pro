@@ -10,7 +10,7 @@ export function InvitationPremium({ children }: { children: React.ReactNode }) {
     <div className="flex flex-col gap-2 rounded-lg border border-filet bg-carte p-5">
       <p className="text-base">{children}</p>
       <p className="text-sm text-doux">
-        Premium ouvre toutes les fiches de méthode, toute la culture aéronautique et tout le module d&apos;anglais. Ton suivi
+        Premium ouvre toutes les fiches de méthode et toute la culture aéronautique. Ton suivi
         Pilotest, ton indice et ton programme restent gratuits.
       </p>
       <Link href="/tarifs" className="self-start text-sm font-semibold text-vert underline underline-offset-2">

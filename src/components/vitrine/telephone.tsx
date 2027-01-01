@@ -88,16 +88,16 @@ export function CarnetExemple() {
           <span className="text-[8px] text-doux">séances faites</span>
         </div>
         <div className="flex flex-col gap-0.5 rounded-lg border border-filet bg-carte p-2">
-          <span className="text-[8px] font-semibold tracking-wider text-ocre uppercase">Anglais</span>
-          <span className="font-serif text-[15px] leading-tight">B2</span>
-          <span className="text-[8px] text-doux">niveau estimé</span>
+          <span className="text-[8px] font-semibold tracking-wider text-ocre uppercase">Cours PSY2</span>
+          <span className="font-serif text-[15px] leading-tight">45 min</span>
+          <span className="text-[8px] text-doux">temps actif</span>
         </div>
       </div>
       <div className="mt-auto grid grid-cols-5 border-t border-filet pt-1.5 text-center text-[7px] text-doux">
         <span className="font-semibold text-encre">Carnet</span>
         <span>Résultats</span>
         <span>Cours</span>
-        <span>Anglais</span>
+        <span>Programme</span>
         <span>Profil</span>
       </div>
     </div>

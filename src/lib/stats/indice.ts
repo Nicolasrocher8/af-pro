@@ -184,7 +184,7 @@ function indicePsy2(
       valeur: anglais ? valeurAnglais(anglais.niveau, anglais.objectif) : null,
       detail: anglais
         ? `Niveau estimé ${anglais.niveau} rapporté à ton objectif ${anglais.objectif}.`
-        : "Passe le test de niveau d'anglais pour ajouter ce critère.",
+        : "Aucune donnée d'anglais n'est enregistrée pour ce critère.",
     },
     {
       nom: "Cours PSY2",
@@ -205,7 +205,7 @@ function indicePsy2(
     nom: "PSY2",
     valeur,
     partMesuree,
-    detail: partMesuree ? `${partMesuree} % des critères sont mesurés.` : "Passe le test d'anglais et consulte les fiches PSY2 pour commencer.",
+    detail: partMesuree ? `${partMesuree} % des critères sont mesurés.` : "Aucune donnée PSY2 n'est encore mesurée.",
     criteres,
   };
 }
@@ -229,7 +229,7 @@ function culture(q: { bonnes: number; total: number } | null): Composante {
 
 function anglais(a: { niveau: NiveauAnglais; objectif: Objectif } | null): Composante {
   const base = { id: "anglais" as const, nom: "Anglais", poids: 10 };
-  if (!a) return { ...base, valeur: null, detail: "Passe le test de niveau dans Anglais pour la mesurer." };
+  if (!a) return { ...base, valeur: null, detail: "Aucune donnée d'anglais n'est enregistrée pour ce critère." };
   return {
     ...base,
     valeur: valeurAnglais(a.niveau, a.objectif),

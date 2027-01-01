@@ -33,12 +33,6 @@ const FONCTIONS: { titre: string; texte: string; plus: string; anim: ReactNode }
     anim: <AnimFiches />,
   },
   {
-    titre: "Progresser en anglais",
-    texte: "Test de niveau, vocabulaire, écoute et oral.",
-    plus: "Le vocabulaire revient au bon moment grâce aux révisions espacées.",
-    anim: <AnimMot />,
-  },
-  {
     titre: "Apprendre l'aéronautique",
     texte: "Instruments, météo, espaces aériens, en fiches courtes.",
     plus: "Chaque thème se termine par un quiz corrigé.",
@@ -122,7 +116,7 @@ function AnimCourbe() {
 function AnimListe() {
   return (
     <span className="flex w-40 flex-col gap-1.5">
-      {["Calcul mental", "Mémoire", "Anglais"].map((x, i) => (
+      {["Calcul mental", "Mémoire", "Culture aéro"].map((x, i) => (
         <span key={x} className="flex items-center gap-2 rounded-md border border-filet bg-carte px-2 py-1 text-[10px] font-semibold">
           <span className="anim-coche flex size-3.5 items-center justify-center rounded-full border border-doux text-[8px] text-white" style={{ animationDelay: `${0.5 + i * 0.7}s` }}>
             ✓
@@ -151,17 +145,6 @@ function AnimFiches() {
           </span>
         </span>
       ))}
-    </span>
-  );
-}
-
-function AnimMot() {
-  return (
-    <span className="anim-mot relative h-16 w-36 [perspective:500px]">
-      <span className="anim-mot__interieur absolute inset-0 [transform-style:preserve-3d]">
-        <span className="absolute inset-0 flex items-center justify-center rounded-lg border border-filet bg-carte text-sm font-extrabold [backface-visibility:hidden]">runway</span>
-        <span className="absolute inset-0 flex items-center justify-center rounded-lg border border-encre bg-surligneur text-sm font-semibold [backface-visibility:hidden] [transform:rotateY(180deg)]">piste</span>
-      </span>
     </span>
   );
 }

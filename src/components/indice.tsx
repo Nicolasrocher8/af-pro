@@ -62,7 +62,7 @@ export function CarteIndice({ indice }: { indice: Indice }) {
         {indice.phases.map((phase, index) => <CartePhase key={phase.id} phase={phase} delai={index * 150} />)}
       </ul>
       <p className="text-xs leading-5 text-doux">
-        PSY0 et PSY1 reprennent les médianes de tes 5 dernières Stanines. PSY2 combine ton niveau d&apos;anglais avec le temps actif sur les fiches PSY2.
+        PSY0 et PSY1 reprennent les médianes de tes 5 dernières Stanines. PSY2 résume les critères déjà enregistrés et le temps actif sur les fiches PSY2.
         {indice.phases.find((p) => p.id === "psy2")?.partMesuree !== 100 ? " Les critères encore sans données sont signalés." : ""}
       </p>
     </section>

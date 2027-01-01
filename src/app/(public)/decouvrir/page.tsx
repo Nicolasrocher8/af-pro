@@ -28,7 +28,7 @@ const GARANTIES = [
 
 const FAQ = [
   ["MyCadet propose-t-il des tests psychotechniques ?", "Non. Pour t'entraîner, utilise Pilotest ou les outils de ton choix ; MyCadet t'aide à comprendre tes résultats et à organiser ta préparation."],
-  ["Les indices de préparation prédisent-ils ma réussite ?", "Non. Les indices PSY0 et PSY1 résument tes Stanines par étape. L'indice PSY2 combine ton niveau d'anglais estimé et ton temps actif sur les fiches PSY2. Ce sont des repères d'entraînement, pas des probabilités de réussite."],
+  ["Les indices de préparation prédisent-ils ma réussite ?", "Non. Les indices PSY0 et PSY1 résument tes Stanines par étape. L'indice PSY2 résume les données de préparation disponibles et le temps actif sur les fiches PSY2. Ce sont des repères d'entraînement, pas des probabilités de réussite."],
   ["Faut-il télécharger MyCadet sur l'App Store ?", "Non. MyCadet s'installe directement depuis ton navigateur, en quelques secondes, et s'ouvre ensuite comme une appli depuis ton écran d'accueil."],
   ["Puis-je résilier quand je veux ?", "Oui, depuis ton profil, en quelques clics. Premium reste ouvert jusqu'à la fin de la période payée."],
 ] as const;
@@ -77,7 +77,7 @@ export default async function Decouvrir() {
             {mots("Prépare les sélections Cadets", 120)} <span className="text-jaune">{mots("avec méthode.", 420)}</span>
           </h1>
           <p {...entree(560)} className="entree-hero max-w-xl text-lg leading-8 text-white/80">
-            Importe tes résultats Pilotest : MyCadet te dit quoi travailler. Des cours, de l&apos;anglais et de la culture
+            Importe tes résultats Pilotest : MyCadet te dit quoi travailler. Des cours et de la culture
             aéro, avec leurs sources.
           </p>
           <div {...entree(680)} className="entree-hero flex flex-wrap gap-3">
