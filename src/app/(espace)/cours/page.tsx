@@ -46,7 +46,7 @@ export default function Cours() {
       <div>
         <h1 className="font-serif text-3xl font-medium sm:text-4xl">Cours</h1>
         <p className="mt-2 max-w-prose text-sm leading-6 text-doux">
-          Choisis une étape pour retrouver les repères et les méthodes de préparation.
+          Prépare chaque étape des sélections à ton rythme.
         </p>
       </div>
 
