@@ -18,6 +18,44 @@ type ProfilPublic = {
 
 type Reponse = { total: number; items: ProfilPublic[] };
 
+const PORTRAITS_FICTIFS = [
+  { peau: "#e8b28e", cheveux: "#34211d", haut: "#303cda", fond: "#d8eff5", coupe: "court" },
+  { peau: "#f1c8a8", cheveux: "#6c3c2b", haut: "#d7795d", fond: "#f8e9c9", coupe: "long" },
+  { peau: "#a96949", cheveux: "#251a18", haut: "#6e84a6", fond: "#e8def5", coupe: "boucle" },
+  { peau: "#f0c6a1", cheveux: "#b17b42", haut: "#548a80", fond: "#e1f0e3", coupe: "carre" },
+  { peau: "#d08d68", cheveux: "#211c22", haut: "#9a6689", fond: "#f6dfe7", coupe: "long" },
+  { peau: "#efc6a2", cheveux: "#593a29", haut: "#526b8d", fond: "#dceafb", coupe: "court" },
+  { peau: "#8d573f", cheveux: "#201a19", haut: "#c27748", fond: "#f2e5d1", coupe: "boucle" },
+  { peau: "#dba582", cheveux: "#39251f", haut: "#657c63", fond: "#e2ecdc", coupe: "carre" },
+  { peau: "#f2ceb1", cheveux: "#795035", haut: "#576a9b", fond: "#e8e7fa", coupe: "long" },
+  { peau: "#bd7957", cheveux: "#2a2020", haut: "#b45c61", fond: "#fae5d8", coupe: "court" },
+] as const;
+
+function PortraitFictif({ index }: { index: number }) {
+  const portrait = PORTRAITS_FICTIFS[index];
+  const cheveux = portrait.coupe === "long"
+    ? <path d="M17 39C13 20 23 9 40 9s28 12 23 31v24H17Z" fill={portrait.cheveux} />
+    : portrait.coupe === "carre"
+      ? <path d="M16 41C13 20 23 9 40 9s28 12 24 32l-4 19H20Z" fill={portrait.cheveux} />
+      : portrait.coupe === "boucle"
+        ? <path d="M17 39c-8-11 0-22 7-22 0-11 16-13 20-6 10-6 21 3 18 12 9 4 4 15 2 17l-7 3H22Z" fill={portrait.cheveux} />
+        : <path d="M18 38C14 19 24 9 40 9s27 11 22 30l-6-6c-9 2-15-3-19-8-4 7-10 11-19 10Z" fill={portrait.cheveux} />;
+  return (
+    <svg aria-hidden="true" viewBox="0 0 80 80" className="size-full">
+      <rect width="80" height="80" fill={portrait.fond} />
+      <circle cx="66" cy="15" r="18" fill="white" opacity=".22" />
+      <path d="M7 80c2-16 15-24 33-24s31 8 33 24Z" fill={portrait.haut} />
+      <path d="M33 51h14v13H33z" fill={portrait.peau} />
+      {cheveux}
+      <ellipse cx="40" cy="36" rx="18" ry="22" fill={portrait.peau} />
+      <path d="M22 31c1-15 9-22 20-22 11 0 18 8 18 21-7-2-12-6-15-11-5 7-13 11-23 12Z" fill={portrait.cheveux} />
+      <path d="M30 36h.1m19 0h.1" stroke="#392a27" strokeWidth="2.8" strokeLinecap="round" />
+      <path d="M35 46c3 3 7 3 10 0" fill="none" stroke="#8c5142" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M34 37c1 4 2 6 0 7" fill="none" stroke="#bd8265" strokeWidth="1.2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 function emojiPilote(profil: ProfilPublic) {
   const personne = profil.avatar_pilote === "homme" ? "👨" : "👩";
   const teints: Record<string, string> = { clair: "🏻", clair_moyen: "🏼", moyen: "🏽", fonce_moyen: "🏾", fonce: "🏿" };
@@ -56,6 +94,22 @@ export default async function Communaute({ searchParams }: { searchParams: Promi
         <h1 className="font-serif text-3xl font-medium sm:text-4xl">Communauté MyCadet</h1>
         <p className="max-w-2xl text-sm leading-6 text-doux">Découvre les profils publics et compare les indices de préparation partagés. Le classement porte uniquement sur les membres ayant choisi un profil public et renseigné un pseudo.</p>
       </header>
+
+      {!resultat.total && !recherche && !error ? (
+        <section aria-label="Aperçu des profils de la communauté" className="flex flex-col gap-3 rounded-xl border border-filet bg-carte p-4 sm:flex-row sm:items-center sm:gap-6 sm:px-5">
+          <div className="shrink-0">
+            <p className="text-xs font-bold tracking-wider text-ocre uppercase">La communauté se prépare</p>
+            <p className="mt-1 text-xs text-doux">Portraits fictifs en attendant les premiers profils publics</p>
+          </div>
+          <ul className="flex min-w-0 items-center gap-2 overflow-x-auto py-1" aria-label="Dix portraits fictifs">
+            {PORTRAITS_FICTIFS.map((_, index) => (
+              <li key={index} className="size-12 shrink-0 overflow-hidden rounded-full border-2 border-carte ring-1 ring-filet sm:size-14">
+                <PortraitFictif index={index} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <form action="/communaute" className="flex max-w-2xl flex-col gap-3 sm:flex-row">
         <label className="flex min-h-11 flex-1 items-center gap-2 rounded-md border border-filet bg-carte px-3 text-sm">
