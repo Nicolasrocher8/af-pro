@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Installer() {
-  const hote = (await headers()).get("host") ?? "af-pro-three.vercel.app";
+  const hote = (await headers()).get("host") ?? "my-cadet.vercel.app";
   return (
     <div className="flex flex-col gap-10">
       <header className="flex max-w-2xl flex-col gap-4">

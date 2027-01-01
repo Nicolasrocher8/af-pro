@@ -28,6 +28,12 @@ const estPublique = (chemin: string) => PAGES_PUBLIQUES.some((p) => chemin === p
  * que les comptes ne sont pas encore branchés.
  */
 export async function proxy(request: NextRequest) {
+  if (request.nextUrl.hostname === "af-pro-three.vercel.app") {
+    const url = request.nextUrl.clone();
+    url.hostname = "my-cadet.vercel.app";
+    return NextResponse.redirect(url, 308);
+  }
+
   if (!supabaseConfigured) return NextResponse.next({ request });
 
   let response = NextResponse.next({ request });

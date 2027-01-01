@@ -12,7 +12,7 @@ import { Telephone } from "@/components/vitrine/telephone";
  */
 type Appareil = "iphone" | "android";
 const DUREE_ETAPE = 3400;
-const ADRESSE_PAR_DEFAUT = "af-pro-three.vercel.app";
+const ADRESSE_PAR_DEFAUT = "my-cadet.vercel.app";
 
 const rien = () => () => {};
 const lireAdresse = () => window.location.host;
