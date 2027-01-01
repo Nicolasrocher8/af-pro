@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { IconeIA } from "@/components/icone-ia";
 import { Bouton, Message } from "@/components/ui";
 import { analyser, type EtatAnalyse } from "./actions-analyse";
 
@@ -31,8 +32,8 @@ export function AnalyseIA({
   return (
     <section className="flex flex-col gap-4 rounded-lg border border-filet bg-carte p-5" aria-labelledby="titre-analyse">
       <div className="flex flex-col gap-1">
-        <h2 id="titre-analyse" className="font-serif text-xl font-medium">
-          Analyse de tes résultats par l&apos;IA
+        <h2 id="titre-analyse" className="flex flex-wrap items-center gap-x-2 gap-y-1 font-serif text-xl font-medium">
+          <span>Analyse de tes résultats par l&apos;IA</span><IconeIA />
         </h2>
         {derniere ? (
           <p className="text-xs text-doux">
