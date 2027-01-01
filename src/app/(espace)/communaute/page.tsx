@@ -68,13 +68,19 @@ export default async function Communaute({ searchParams }: { searchParams: Promi
             <p className="text-xs font-bold tracking-wider text-ocre uppercase">La communauté se prépare</p>
             <p className="mt-1 text-xs text-doux">Portraits fictifs en attendant les premiers profils publics</p>
           </div>
-          <ul className="flex min-w-0 items-center gap-2 overflow-x-auto py-1" aria-label="Dix portraits fictifs">
-            {PORTRAITS_FICTIFS.map((photo, index) => (
-              <li key={index} className="size-12 shrink-0 overflow-hidden rounded-full border-2 border-carte ring-1 ring-filet sm:size-14">
-                <img src={photo} alt="" className="size-full object-cover" />
-              </li>
-            ))}
-          </ul>
+          <div className="communaute-defilement min-w-0 flex-1 py-1" role="group" aria-label="Défilement des seize portraits fictifs">
+            <div className="communaute-portraits">
+              {Array.from({ length: 3 }, (_, groupe) => (
+                <ul key={groupe} className="flex shrink-0 items-center gap-2 pr-2" aria-hidden={groupe > 0}>
+                  {PORTRAITS_FICTIFS.map((photo, index) => (
+                    <li key={photo} className="size-12 shrink-0 overflow-hidden rounded-full border-2 border-carte ring-1 ring-filet sm:size-14">
+                      <img src={photo} alt="" className="size-full object-cover" loading={index > 6 ? "lazy" : "eager"} />
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </div>
+          </div>
         </section>
       ) : null}
 

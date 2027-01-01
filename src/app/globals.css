@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* Les trois copies assurent un défilement continu, même sur un grand écran. */
+.communaute-defilement { overflow-x: auto; scrollbar-width: thin; }
+.communaute-portraits { display: flex; width: max-content; }
+@media (prefers-reduced-motion: no-preference) {
+  .communaute-defilement { overflow: hidden; }
+  .communaute-portraits { animation: defilement-portraits 42s linear infinite; }
+  .communaute-defilement:hover .communaute-portraits { animation-play-state: paused; }
+}
+@keyframes defilement-portraits { to { transform: translateX(-33.333333%); } }
+
 /* Palette et formes reprises des planches fournies. */
 :root {
   --papier: #fbf6e9;
