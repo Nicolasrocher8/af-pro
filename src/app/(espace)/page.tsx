@@ -76,10 +76,7 @@ export default async function Carnet() {
           <>
             <CompteARebours cible={premiereEpreuve.date_cible} />
             <div className="flex items-center gap-3 border-t border-encre/15 pt-3">
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-8 shrink-0 text-encre" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M6 3h12M6 21h12M7 3c0 3.5 2 6.2 5 9-3 2.8-5 5.5-5 9m10-18c0 3.5-2 6.2-5 9 3 2.8 5 5.5 5 9" />
-                <path d="M9 7h6M9 17h6" />
-              </svg>
+              <span aria-hidden="true" className="shrink-0 text-[1.75rem] leading-none">⏳</span>
               <div>
                 <h2 id="titre-compte-rebours" className="text-sm font-bold tracking-wide text-encre uppercase">
                   {premiereEpreuve.nature === "personnelle" ? "Compte à rebours vers ta session PSY0 visée" : "Temps restant avant les PSY0 des Cadets Air France"}

@@ -6,7 +6,6 @@ import { Logo, Message } from "@/components/ui";
 import { IconeAnglais, IconeCarnet, IconeCours, IconeProfil, IconeProgramme, IconeResultats } from "@/components/icones-nav";
 import { useGelNavigation } from "@/components/navigation";
 import { CarnetHero } from "@/components/carnet-hero";
-import { CopiloteFlottant } from "@/components/copilote";
 import type { Teint } from "@/components/personnage-pilote";
 
 const ONGLETS = [
@@ -85,7 +84,6 @@ export function DemoInvite() {
         </main>
       </div>
       <Navigation onglet={onglet} choisir={setOnglet} />
-      <CopiloteFlottant ia={false} demo />
     </div>
   );
 }

@@ -17,7 +17,7 @@ export function CarnetHero({
   bulle,
   pilote,
   teint,
-  lienCopilote = "/copilote",
+  lienCopilote = null,
   pose = "coucou",
   tenue,
 }: {
