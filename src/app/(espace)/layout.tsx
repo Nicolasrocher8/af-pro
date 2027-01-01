@@ -18,7 +18,7 @@ export default async function LayoutEspace({ children }: { children: React.React
   return (
     <div className="flex min-h-dvh w-full">
       <EcranLancement />
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-8 border-r border-filet px-5 py-8 md:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r border-filet px-4 py-6 lg:w-72 lg:px-5 lg:py-8 md:flex">
         <Link href="/" className="flex items-center gap-2.5 px-2">
           <Logo taille={28} />
           <span className="font-serif text-xl font-medium">{t.appli.nom}</span>

@@ -6,6 +6,7 @@ import { useLayoutEffect, useRef } from "react";
 import { textes } from "@/i18n";
 import {
   IconeAdmin,
+  IconeAnglais,
   IconeCarnet,
   IconeCours,
   IconeProfil,
@@ -24,7 +25,60 @@ export const ENTREES = [
   { href: "/profil", nom: t.nav.profil, mobile: true, Icone: IconeProfil },
 ] as const;
 
-const actif = (chemin: string, href: string) => (href === "/" ? chemin === "/" : chemin === href || chemin.startsWith(href + "/"));
+const actif = (chemin: string, href: string, exact = false) => href === "/"
+  ? chemin === "/"
+  : exact ? chemin === href : chemin === href || chemin.startsWith(href + "/");
+
+const GROUPES_LATERAUX = [
+  {
+    titre: "Général",
+    entrees: [
+      { href: "/", nom: t.nav.carnet, Icone: IconeCarnet, exact: true },
+      { href: "/programme", nom: t.nav.programme, Icone: IconeProgramme },
+      { href: "/resultats", nom: t.nav.resultats, Icone: IconeResultats },
+      { href: "/communaute", nom: "Communauté", Icone: IconeProfil },
+    ],
+  },
+  {
+    titre: "Préparation",
+    entrees: [
+      {
+        href: "/cours", nom: t.nav.cours, Icone: IconeCours, exact: true,
+        sousEntrees: [
+          { href: "/cours/psy0", nom: "PSY0" },
+          { href: "/cours/psy1", nom: "PSY1" },
+          { href: "/cours/psy2", nom: "PSY2" },
+          { href: "/cours/culture", nom: "Culture aéronautique" },
+          { href: "/cours/histoire-air-france", nom: "Histoire Air France" },
+        ],
+      },
+      {
+        href: "/anglais", nom: "Anglais", Icone: IconeAnglais, exact: true,
+        sousEntrees: [
+          { href: "/anglais/test", nom: "Test de niveau" },
+          { href: "/anglais/vocabulaire", nom: "Vocabulaire" },
+          { href: "/anglais/ecoute", nom: "Compréhension orale" },
+          { href: "/anglais/oral", nom: "Expression orale" },
+        ],
+      },
+    ],
+  },
+  {
+    titre: "Outils",
+    entrees: [
+      { href: "/copilote", nom: "Copilote", Icone: IconeProfil },
+      {
+        href: "/profil", nom: t.nav.profil, Icone: IconeProfil, exact: true,
+        sousEntrees: [
+          { href: "/profil#profil-aeronautique", nom: "Profil aéronautique" },
+          { href: "/profil#identite", nom: "Identité et visibilité" },
+          { href: "/profil#preparation", nom: "Préférences" },
+          { href: "/profil#compte", nom: "Compte et abonnement" },
+        ],
+      },
+    ],
+  },
+] as const;
 
 export function useGelNavigation(conteneurRef: { current: HTMLElement | null }, cleActive: string) {
   const gel = useRef<HTMLSpanElement>(null);
@@ -38,6 +92,7 @@ export function useGelNavigation(conteneurRef: { current: HTMLElement | null }, 
     const placer = (autoriserAnimation: boolean) => {
       const lienActif = conteneur.querySelector<HTMLElement>('[aria-current="page"]');
       if (!lienActif) return;
+        lienActif.scrollIntoView({ block: "nearest" });
       const cadre = conteneur.getBoundingClientRect();
       const cibleCadre = lienActif.getBoundingClientRect();
       const bordureGauche = Number.parseFloat(getComputedStyle(conteneur).borderLeftWidth) || 0;
@@ -141,21 +196,49 @@ export function NavigationLaterale({ admin }: { admin: boolean }) {
   const chemin = usePathname();
   const navigationRef = useRef<HTMLElement>(null);
   const gel = useGelNavigation(navigationRef, chemin);
-  const entrees = admin ? [...ENTREES, { href: "/admin", nom: t.nav.admin, mobile: false, Icone: IconeAdmin }] : ENTREES;
   return (
     <nav ref={navigationRef} aria-label={t.nav.navigationPrincipale} className="navigation-laterale">
       <span ref={gel} aria-hidden="true" className="navigation__gel" />
-      {entrees.map((e) => (
-        <Link
-          key={e.href}
-          href={e.href}
-          aria-current={actif(chemin, e.href) ? "page" : undefined}
-          className="navigation-laterale__lien gap-3 rounded-full px-4 py-2 text-sm"
-        >
-          <e.Icone taille={20} />
-          <span>{e.nom}</span>
-        </Link>
+      {GROUPES_LATERAUX.map((g) => (
+        <section key={g.titre} className="navigation-laterale__groupe">
+          <h2 className="navigation-laterale__titre">{g.titre}</h2>
+          {g.entrees.map((e) => (
+            <div key={e.href} className="navigation-laterale__bloc">
+              <Link
+                href={e.href}
+                aria-current={actif(chemin, e.href, "exact" in e && e.exact) ? "page" : undefined}
+                className="navigation-laterale__lien gap-3 rounded-full px-3 py-2 text-sm"
+              >
+                <e.Icone taille={19} />
+                <span>{e.nom}</span>
+              </Link>
+              {"sousEntrees" in e ? (
+                <ul className="navigation-laterale__sous-nav">
+                  {e.sousEntrees.map((s) => (
+                    <li key={s.href}>
+                      <Link href={s.href} aria-current={actif(chemin, s.href) ? "page" : undefined} className="navigation-laterale__sous-lien">
+                        <span aria-hidden="true" className="navigation-laterale__repere" />{s.nom}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ))}
+        </section>
       ))}
+      {admin ? (
+        <section className="navigation-laterale__groupe">
+          <h2 className="navigation-laterale__titre">Administration</h2>
+          <Link href="/admin" aria-current={actif(chemin, "/admin", true) ? "page" : undefined} className="navigation-laterale__lien gap-3 rounded-full px-3 py-2 text-sm">
+            <IconeAdmin taille={19} /><span>{t.nav.admin}</span>
+          </Link>
+          <ul className="navigation-laterale__sous-nav">
+            <li><Link href="/admin/contenus" aria-current={actif(chemin, "/admin/contenus") ? "page" : undefined} className="navigation-laterale__sous-lien"><span aria-hidden="true" className="navigation-laterale__repere" />Contenus</Link></li>
+            <li><Link href="/admin/premium" aria-current={actif(chemin, "/admin/premium") ? "page" : undefined} className="navigation-laterale__sous-lien"><span aria-hidden="true" className="navigation-laterale__repere" />Premium</Link></li>
+          </ul>
+        </section>
+      ) : null}
     </nav>
   );
 }
