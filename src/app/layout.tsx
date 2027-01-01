@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import Script from "next/script";
 import { textes } from "@/i18n";
 import "./globals.css";
 
@@ -29,8 +30,9 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" data-theme="clair" className={inter.variable}>
+    <html lang="fr" data-theme="clair" className={inter.variable} suppressHydrationWarning>
       <body className="min-h-dvh antialiased">
+        <Script id="theme-initial" strategy="beforeInteractive">{`try{var t=localStorage.getItem('mycadet-theme');var d=t==='sombre'||(t!=='clair'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'sombre':'clair'}catch{}`}</Script>
         {children}
       </body>
     </html>

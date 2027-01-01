@@ -66,7 +66,6 @@ export default async function Communaute({ searchParams }: { searchParams: Promi
         <section aria-label="Aperçu des profils de la communauté" className="flex flex-col gap-3 rounded-xl border border-filet bg-carte p-4 sm:flex-row sm:items-center sm:gap-6 sm:px-5">
           <div className="shrink-0">
             <p className="text-xs font-bold tracking-wider text-ocre uppercase">La communauté se prépare</p>
-            <p className="mt-1 text-xs text-doux">Portraits fictifs en attendant les premiers profils publics</p>
           </div>
           <div className="communaute-defilement min-w-0 flex-1 py-1" role="group" aria-label="Défilement des seize portraits fictifs">
             <div className="communaute-portraits">

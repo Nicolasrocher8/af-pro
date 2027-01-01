@@ -32,6 +32,30 @@
   color-scheme: light;
 }
 
+:root[data-theme="sombre"] {
+  --papier: #11141e;
+  --carte: #1b2030;
+  --encre: #f4f2eb;
+  --doux: #b7b5c5;
+  --filet: #383d50;
+  --vert: #a8b2ff;
+  --bleu: #a8b2ff;
+  --ocre: #e0c36c;
+  --jaune: #ffe16a;
+  --corail: #ff806d;
+  --cyan: #8bd7e8;
+  --surligneur: #292e3e;
+  --sur-encre: #fff;
+  --erreur: #ff9387;
+  --stanine-bas: #ff806d;
+  --stanine-moyen: #ffe16a;
+  --stanine-haut: #a8b2ff;
+  color-scheme: dark;
+}
+
+:root[data-theme="sombre"] .bg-bleu { background-color: #303cda; }
+:root[data-theme="sombre"] .bg-white { background-color: var(--carte); color: var(--encre); }
+
 @theme inline {
   --color-papier: var(--papier);
   --color-carte: var(--carte);

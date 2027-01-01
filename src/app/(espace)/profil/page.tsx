@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { CarteIndice } from "@/components/indice";
 import { CarteTempsPilotest } from "@/components/temps-pilotest";
+import { ChoixApparence } from "@/components/choix-apparence";
 import { Message } from "@/components/ui";
 import { textes } from "@/i18n";
 import { type Echeance } from "@/lib/programme/echeances";
@@ -14,6 +15,7 @@ import { SectionAbonnement } from "./abonnement";
 import { FormulaireAvatar, FormulaireAvionPrefere, FormulaireProfil, FormulairePseudo, FormulaireSuppression, FormulaireVisibilite } from "./formulaires";
 import { InvitationInstallation } from "./installation";
 import { ReglagesNotifications } from "./notifications";
+import { ProfilAeronautique } from "./profil-aeronautique";
 
 const t = textes();
 
@@ -116,6 +118,8 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
         <AccesRapide href="#compte" titre="Ton compte" texte="Rappels, abonnement et données personnelles." numero="03" couleur="bg-bleu/10 text-bleu" accent="text-bleu" />
       </nav>
 
+      <ProfilAeronautique />
+
       <section id="identite" className="scroll-mt-6 flex flex-col gap-4" aria-labelledby="titre-identite">
         <div className="flex flex-col gap-1">
           <p className="text-xs font-bold tracking-wider text-ocre uppercase">Tes informations</p>
@@ -172,6 +176,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
           <p className="max-w-2xl text-sm leading-6 text-doux">Gère les rappels, l’installation et ton accès Premium.</p>
         </div>
         {ageCompteEnJours < 7 ? <InvitationInstallation /> : null}
+        <ChoixApparence />
         <ReglagesNotifications initialActif={rappelsActifs === true} />
         {portail === "indisponible" ? <Message type="erreur">La page de gestion de l&apos;abonnement n&apos;a pas pu s&apos;ouvrir. Réessaie dans un instant.</Message> : null}
         <SectionAbonnement />
