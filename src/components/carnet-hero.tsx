@@ -38,15 +38,11 @@ export function CarnetHero({
       <span aria-hidden="true" className="carnet-hero__nuage bottom-10 left-[46%] h-5 w-16 opacity-50" />
       <div className="relative flex min-w-0 flex-1 flex-col gap-4 self-stretch pb-6 sm:gap-5 sm:pb-8">
         <div className="flex items-center gap-4" aria-label="Air France et Pilotest">
-          <svg
-            aria-label="Air France"
-            role="img"
-            viewBox="0 0 105 16"
-            className="h-5 w-[7.5rem] shrink-0"
-          >
-            <text x="0" y="12" fill="#00205b" fontFamily="Arial, sans-serif" fontSize="11" fontWeight="700" letterSpacing=".45">AIRFRANCE</text>
-            <path d="M91 3h12l-4 3H87z" fill="#ed1c24" />
-          </svg>
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/4/44/Air_France_Logo.svg"
+            alt="Air France"
+            className="h-auto w-[9rem] shrink-0"
+          />
           <img
             src="https://www.pilotest.com/images/selections/logopilotest.svg"
             alt="Pilotest"
