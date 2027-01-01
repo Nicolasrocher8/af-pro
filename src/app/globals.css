@@ -379,6 +379,40 @@ a[aria-current="page"]:is(:hover, :focus, :active) { color: var(--sur-encre); }
   filter: drop-shadow(0 1px 2px rgb(255 255 255 / 85%));
 }
 .navigation-bas__lien:focus-visible { outline-color: #fff; outline-offset: -3px; }
+:root[data-theme="sombre"] .navigation-bas {
+  border-color: rgb(173 182 220 / 24%);
+  background:
+    linear-gradient(110deg, rgb(35 41 59 / 96%), rgb(27 32 48 / 96%) 48%, rgb(35 41 59 / 96%)),
+    var(--carte);
+  color: var(--encre);
+  box-shadow: 0 13px 36px rgb(0 0 0 / 42%), inset 0 1px 1px rgb(255 255 255 / 9%);
+}
+:root[data-theme="sombre"] .navigation-bas::before { background: linear-gradient(115deg, rgb(255 255 255 / 7%), transparent 38%, rgb(139 215 232 / 5%) 68%, rgb(255 255 255 / 3%)); }
+:root[data-theme="sombre"] .navigation-bas__lien { color: #c3c5d2; }
+:root[data-theme="sombre"] .navigation-bas__lien[aria-current="page"] { color: #fff; }
+:root[data-theme="sombre"] .navigation-bas .navigation-bas__lien[aria-current="page"]:is(:hover, :focus, :active) { color: #fff; }
+:root[data-theme="sombre"] .navigation-bas__lien[aria-current="page"] svg,
+:root[data-theme="sombre"] .navigation-bas__lien[aria-current="page"] .navigation-bas__libelle { filter: none; }
+:root[data-theme="sombre"] .navigation-bas .navigation__gel {
+  border-color: rgb(189 198 255 / 24%);
+  background: linear-gradient(145deg, #4452d8, #303caa);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 25%), inset 0 1px 1px rgb(255 255 255 / 20%);
+}
+:root[data-theme="sombre"] .navigation-bas .navigation__gel::after { opacity: .22; }
+:root[data-theme="sombre"] .navigation-bas .navigation-bas__lien:not([aria-current="page"]):hover { background: rgb(255 255 255 / 9%); color: #fff; }
+:root[data-theme="sombre"] .navigation-laterale {
+  border-color: rgb(173 182 220 / 22%);
+  background: linear-gradient(145deg, rgb(35 41 59 / 97%), rgb(27 32 48 / 97%));
+  box-shadow: 0 10px 28px rgb(0 0 0 / 28%), inset 0 1px 1px rgb(255 255 255 / 7%);
+}
+:root[data-theme="sombre"] .navigation-laterale .navigation__gel {
+  border-color: rgb(189 198 255 / 24%);
+  background: linear-gradient(145deg, #3a468f, #2c355f);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 14%);
+}
+:root[data-theme="sombre"] .navigation-laterale__lien[aria-current="page"] { color: #fff; }
+:root[data-theme="sombre"] .navigation-laterale .navigation-laterale__lien[aria-current="page"]:is(:hover, :focus, :active) { color: #fff; }
+:root[data-theme="sombre"] .navigation-laterale__lien:hover { background: rgb(255 255 255 / 8%); color: #fff; }
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .navigation-bas { background: rgb(255 252 241 / 96%); }
 }
