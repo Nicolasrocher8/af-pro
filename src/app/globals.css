@@ -404,8 +404,7 @@ a[aria-current="page"]:is(:hover, :focus, :active) { color: var(--sur-encre); }
   .navigation-laterale { background: rgb(255 252 241 / 96%); }
 }
 
-/* Intro au lancement de l'appli connectée : avion de ligne vu de dessus qui se décompose en « MyCadet » sur un ciel bleu.
-   Aucun filtre de flou sur les grandes surfaces (coûteux sur téléphone) : nuages en dégradés, ombres dessinées. */
+/* Intro au lancement de l'appli connectée : « MyCadet » s'écrit sur un fond bleu. */
 .lancement {
   position: fixed;
   z-index: 1000;
@@ -413,59 +412,23 @@ a[aria-current="page"]:is(:hover, :focus, :active) { color: var(--sur-encre); }
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: linear-gradient(180deg, #0b4cc8 0%, #2a7ef0 40%, #74b6ff 74%, #d4ebff 100%);
-  animation: lancement-sortie .6s cubic-bezier(.4,0,.2,1) 2.9s forwards;
+  background: linear-gradient(145deg, #173bb5 0%, #303cda 55%, #4b63ed 100%);
+  animation: lancement-sortie .5s cubic-bezier(.4,0,.2,1) 1.45s forwards;
 }
 .lancement-vu .lancement { display: none; }
-.lancement__scene { position: relative; width: min(94vw, 600px); overflow: visible; animation: lancement-scene-sortie .6s cubic-bezier(.4,0,.2,1) 2.9s forwards; }
-@keyframes lancement-scene-sortie { to { transform: translate3d(0, -14px, 0) scale(1.04); } }
-.lancement__voile-haut { position: absolute; inset: 0 0 auto; height: 40%; background: linear-gradient(180deg, rgb(4 30 110 / 35%), transparent); }
-.lancement__soleil { position: absolute; top: 2%; right: 4%; width: 52vmin; height: 52vmin; border-radius: 50%; background: radial-gradient(circle, #fffef8 0 9%, rgb(255 250 228 / 80%) 14%, rgb(255 240 200 / 28%) 30%, rgb(255 236 190 / 8%) 50%, transparent 68%); animation: lancement-soleil 3.4s ease-out both; }
-@keyframes lancement-soleil { from { transform: scale(.85); opacity: .6; } to { transform: none; opacity: 1; } }
-.lancement__nuage { position: absolute; border-radius: 50%; will-change: transform; animation: lancement-nuage 5s linear both; }
-.lancement__nuage::before, .lancement__nuage::after { content: ""; position: absolute; border-radius: 50%; background: inherit; }
-.lancement__nuage { background: radial-gradient(closest-side, #fff 55%, rgb(255 255 255 / 0%)); }
-.lancement__nuage::before { width: 60%; height: 130%; left: 12%; top: -55%; }
-.lancement__nuage::after { width: 45%; height: 110%; right: 8%; top: -35%; }
-.lancement__nuage--loin { top: 58%; left: -10%; width: 120vmin; height: 12vmin; opacity: .55; animation-duration: 9s; }
-.lancement__nuage--1 { top: 66%; left: 2%; width: 70vmin; height: 16vmin; opacity: .95; }
-.lancement__nuage--2 { top: 80%; left: 44%; width: 90vmin; height: 20vmin; animation-duration: 3.6s; }
-.lancement__nuage--3 { top: 16%; left: -14%; width: 50vmin; height: 9vmin; opacity: .5; animation-duration: 7s; }
-@keyframes lancement-nuage { from { transform: translate3d(14vw, 0, 0); } to { transform: translate3d(-24vw, 0, 0); } }
-.lancement__avion { fill: url(#lancement-coque); stroke: rgb(30 70 150 / 22%); stroke-width: .5; animation: lancement-arrivee 1.12s cubic-bezier(.16,1,.3,1) both; }
-@keyframes lancement-arrivee { from { transform: translate(-360px, 40px) rotate(-9deg); } 65% { transform: translate(4px, -1px) rotate(.8deg); } to { transform: none; } }
-.lancement__ombre { fill: rgb(10 50 140 / 22%); animation: lancement-ombre 1.6s cubic-bezier(.16,1,.3,1) both; }
-@keyframes lancement-ombre { 0% { transform: translateX(-360px); opacity: 0; } 50% { opacity: 1; } 70% { transform: none; opacity: 1; } 100% { opacity: 0; } }
-.lancement__ombre-piece { fill: #9fb2cf; stroke: none; }
-.lancement__vitres { fill: #1d3f86; stroke: none; }
-.lancement__lisere { fill: #ffd84a; stroke: none; }
-.lancement__marine { fill: #00205b; stroke: none; }
-.lancement__rouge { fill: #e2001a; stroke: none; }
-.lancement__aile-details { fill: none; stroke: #91a1bb; stroke-width: .8; opacity: .8; }
-.lancement__moteur-interieur { fill: #00205b; stroke: none; }
-.lancement__moteur { fill: #283b60; stroke: #d7e1ef; stroke-width: .65; }
-.lancement__fenetre-cockpit { fill: #00205b; stroke: none; }
-.lancement__hublots { fill: none; stroke: #263d6b; stroke-width: 1.65; stroke-linecap: round; }
-.lancement__marque { fill: #00205b; stroke: none; font-size: 3.8px; font-weight: 800; letter-spacing: .13px; }
-.lancement__trainee { stroke: none; animation: lancement-trainee 1.5s ease both; }
-@keyframes lancement-trainee { 0% { opacity: 0; } 30%, 70% { opacity: 1; } 100% { opacity: 0; } }
-.lancement__piece { transform-box: fill-box; transform-origin: center; animation: lancement-piece .75s cubic-bezier(.65,0,.25,1) both; }
-@keyframes lancement-piece { 0% { transform: none; opacity: 1; } 35% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(.25); opacity: 0; } }
+.lancement__scene { position: relative; width: min(88vw, 560px); overflow: visible; }
 .lancement__lettre, .lancement__lettre-forme { font-family: var(--police-inter), system-ui, sans-serif; font-size: 58px; font-weight: 800; letter-spacing: -1px; }
 .lancement__lettre { fill: #fff; transform-box: fill-box; transform-origin: 50% 80%; animation: lancement-lettre .7s cubic-bezier(.16,1,.3,1) both; }
 .lancement__nom { filter: drop-shadow(0 4px 10px rgb(8 40 120 / 30%)); }
 .lancement__my { fill: #ffe16a; }
 @keyframes lancement-lettre { 0% { opacity: 0; transform: translateY(14px) scale(.4); } 55% { opacity: 1; transform: translateY(-3px) scale(1.06); } 100% { opacity: 1; transform: none; } }
-.lancement__balayage { opacity: .75; transform: translateX(-60px); animation: lancement-balayage .9s cubic-bezier(.4,0,.2,1) 2s both; }
+.lancement__balayage { opacity: .75; transform: translateX(-60px); animation: lancement-balayage .65s cubic-bezier(.4,0,.2,1) .7s both; }
 @keyframes lancement-balayage { to { transform: translateX(320px); } }
-.lancement__trait { fill: none; stroke: rgb(255 255 255 / 85%); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; animation: lancement-trait .7s cubic-bezier(.16,1,.3,1) 1.9s forwards; }
-@keyframes lancement-trait { from { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
 @keyframes lancement-sortie { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) {
-  .lancement { animation-delay: 1.2s; }
-  .lancement__avion, .lancement__nuage, .lancement__ombre, .lancement__balayage { display: none; }
-  .lancement__scene, .lancement__soleil { animation: none; }
-  .lancement__lettre, .lancement__trait { animation: none; stroke-dashoffset: 0; opacity: 1; }
+  .lancement { animation-delay: .65s; }
+  .lancement__balayage { display: none; }
+  .lancement__lettre { animation: none; opacity: 1; }
 }
 
 /* Vitrine : apparition au défilement (le contenu n'est masqué que si JavaScript tourne). */
