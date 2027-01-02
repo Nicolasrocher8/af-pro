@@ -33,8 +33,8 @@ const GROUPES_LATERAUX = [
     titre: "Général",
     entrees: [
       { href: "/", nom: t.nav.carnet, Icone: IconeCarnet, exact: true },
-      { href: "/programme", nom: t.nav.programme, Icone: IconeProgramme },
       { href: "/resultats", nom: t.nav.resultats, Icone: IconeResultats },
+      { href: "/programme", nom: t.nav.programme, Icone: IconeProgramme },
       { href: "/communaute", nom: "Communauté", Icone: IconeProfil },
     ],
   },
