@@ -696,6 +696,15 @@ html, body { overflow-x: clip; }
 @keyframes tuto-sous-titre { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .tuto-sous-titre { animation: none; } }
 
+/* Tutoriel d’export Pilotest dans l’import des résultats. */
+.import-tuto-etape { animation: import-tuto-etape 4.2s ease-in-out infinite; }
+.import-tuto-etape--csv { animation-delay: 1.4s; }
+.import-tuto-etape--mycadet { animation-delay: 2.8s; }
+.import-tuto-fichier { display: inline-block; animation: import-tuto-fichier 1.4s ease-in-out infinite; }
+@keyframes import-tuto-etape { 0%, 22% { border-color: var(--bleu); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bleu) 12%, transparent); transform: translateY(-2px); } 28%, 100% { border-color: var(--filet); box-shadow: none; transform: translateY(0); } }
+@keyframes import-tuto-fichier { 0%, 100% { opacity: .45; transform: translateX(-2px); } 50% { opacity: 1; transform: translateX(2px); } }
+@media (prefers-reduced-motion: reduce) { .import-tuto-etape, .import-tuto-fichier { animation: none; } }
+
 /* Personnage pilote : léger balancement, clignement des yeux, coucou de la main. */
 .personnage { overflow: visible; }
 .personnage__corps { transform-box: view-box; transform-origin: 150px 548px; animation: personnage-balance 6s ease-in-out infinite; }
