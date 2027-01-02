@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ProgressionTheme } from "@/components/progression-cours";
 import { EXERCICES_PSY0 } from "@/lib/contenus/psy0-exercices";
 import { EXERCICES_PSY1 } from "@/lib/contenus/psy1-exercices";
+import { chargerStats } from "@/lib/stats/donnees";
+import type { IndicePhase } from "@/lib/stats/indice";
 
 export const metadata: Metadata = { title: "Cours" };
 
@@ -12,6 +14,7 @@ const COURS = [
     titre: "PSY0",
     texte: "Épreuves en ligne : comprendre les formats et s'organiser",
     categorie: "Épreuves en ligne",
+    phase: "psy0",
     image:
       "https://images.unsplash.com/photo-1713006616127-39b9c0ddaf26?auto=format&fit=crop&w=1600&q=80",
   },
@@ -20,6 +23,7 @@ const COURS = [
     titre: "PSY1",
     texte: "Journée d'épreuves : déroulé et préparation",
     categorie: "Tests psychotechniques",
+    phase: "psy1",
     image:
       "https://images.unsplash.com/photo-1721646907778-ee40a69414ef?auto=format&fit=crop&w=1000&q=80",
   },
@@ -28,6 +32,7 @@ const COURS = [
     titre: "PSY2",
     texte: "Entretien, inventaires de personnalité, épreuve de groupe",
     categorie: "Entretien et recrutement",
+    phase: "psy2",
     image: "/images/cours/psy2.png",
     imageAlt: "Deux pilotes en formation dans le cockpit d'un avion Air France",
   },
@@ -49,8 +54,27 @@ const COURS = [
   },
 ] as const;
 
-export default function Cours() {
+function IndiceTheme({ phaseId, phases }: { phaseId: IndicePhase["id"]; phases: IndicePhase[] }) {
+  const phase = phases.find((item) => item.id === phaseId);
+  const valeur = phase?.valeur ?? null;
+  const couleurs = ["#c7331c", "#dc431f", "#e75d1b", "#ed7b19", "#e89b12", "#c2a20d", "#91a91a", "#639e2e", "#32844a", "#17664a"];
+  const couleur = valeur === null ? "var(--doux)" : couleurs[Math.min(9, Math.floor(Math.max(0, Math.min(100, valeur)) / 10))];
+
+  return (
+    <span className="flex items-center gap-3 rounded-xl bg-surligneur px-3 py-2.5" aria-label={`Indice ${phaseId.toUpperCase()} : ${valeur === null ? "pas encore mesuré" : `${valeur} sur 100`}`}>
+      <span className="shrink-0 text-xs font-semibold text-doux">Indice {phaseId.toUpperCase()}</span>
+      <span className="h-1.5 min-w-8 flex-1 overflow-hidden rounded-full bg-filet/70" aria-hidden="true">
+        <span className="block h-full rounded-full" style={{ width: `${valeur ?? 0}%`, backgroundColor: couleur }} />
+      </span>
+      <span className="shrink-0 font-mono text-sm font-bold" style={{ color: couleur }}>{valeur === null ? "—" : `${valeur}/100`}</span>
+    </span>
+  );
+}
+
+export default async function Cours() {
   const [psy0, ...autresCours] = COURS;
+  const stats = await chargerStats();
+  const phases = stats?.indice.phases ?? [];
 
   return (
     <section className="flex flex-col gap-7 sm:gap-9">
@@ -76,6 +100,7 @@ export default function Cours() {
           <span className="absolute bottom-6 left-6 text-xs font-bold tracking-[.16em] text-white/90 uppercase sm:bottom-9 sm:left-9">{psy0.categorie}</span>
         </span>
         <span className="flex flex-col gap-3 p-4 sm:p-6">
+          <IndiceTheme phaseId={psy0.phase} phases={phases} />
           <ProgressionTheme theme="psy0" total={EXERCICES_PSY0.length} />
           <span className="font-serif text-3xl font-medium sm:text-4xl">{psy0.titre}</span>
           <span className="max-w-xl text-sm leading-6 text-doux sm:text-base">{psy0.texte}</span>
@@ -105,6 +130,7 @@ export default function Cours() {
                 <span className="absolute bottom-4 left-5 text-xs font-bold tracking-[.14em] text-white uppercase">{cours.categorie}</span>
               </span>
               <span className="flex flex-1 flex-col gap-2 p-5">
+                {"phase" in cours ? <IndiceTheme phaseId={cours.phase} phases={phases} /> : null}
                 {cours.href === "/cours/psy1" ? <ProgressionTheme theme="psy1" total={EXERCICES_PSY1.length} /> : null}
                 <span className="font-serif text-2xl font-medium text-encre">{cours.titre}</span>
                 <span className="text-sm leading-6 text-doux">{cours.texte}</span>
