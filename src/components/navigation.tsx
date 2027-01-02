@@ -231,7 +231,7 @@ export function NavigationLaterale({ admin }: { admin: boolean }) {
   );
 }
 
-export function NavigationBas() {
+export function NavigationBas({ avatarUrl }: { avatarUrl: string | null }) {
   const chemin = usePathname();
   const liste = useRef<HTMLUListElement>(null);
   const gel = useGelNavigation(liste, chemin);
@@ -252,7 +252,11 @@ export function NavigationBas() {
               aria-current={actif(chemin, e.href) ? "page" : undefined}
               className="navigation-bas__lien group flex min-h-[4.25rem] flex-col items-center justify-center gap-1 text-[9px] font-semibold sm:text-[10px]"
             >
-              <e.Icone taille={22} />
+              {e.href === "/profil" && avatarUrl ? (
+                <img src={avatarUrl} alt="" className="size-6 rounded-full border border-filet object-cover" />
+              ) : (
+                <e.Icone taille={22} />
+              )}
               <span className="navigation-bas__libelle">{e.nom}</span>
             </Link>
           </li>

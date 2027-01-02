@@ -14,12 +14,18 @@ export default async function LayoutEspace({ children }: { children: React.React
   let admin = false;
   let importAncien: boolean | null = null;
   let jamaisImporte = false;
+  let avatarUrl: string | null = null;
   if (supabase && user) {
-    const [{ data: adminData }, { data: dernierImport, error: erreurImport }] = await Promise.all([
+    const [{ data: adminData }, { data: dernierImport, error: erreurImport }, { data: profil }] = await Promise.all([
       supabase.rpc("est_admin"),
       supabase.from("imports").select("created_at").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+      supabase.from("profiles").select("avatar_path").eq("id", user.id).maybeSingle(),
     ]);
     admin = adminData === true;
+    if (profil?.avatar_path) {
+      const { data: avatar } = await supabase.storage.from("avatars").createSignedUrl(profil.avatar_path, 60 * 60);
+      avatarUrl = avatar?.signedUrl ?? null;
+    }
     if (!erreurImport) {
       jamaisImporte = !dernierImport;
       importAncien = !dernierImport || Date.now() - new Date(dernierImport.created_at).getTime() > 14 * 24 * 60 * 60 * 1000;
@@ -51,7 +57,7 @@ export default async function LayoutEspace({ children }: { children: React.React
           {children}
         </main>
       </div>
-      <NavigationBas />
+      <NavigationBas avatarUrl={avatarUrl} />
     </div>
   );
 }
