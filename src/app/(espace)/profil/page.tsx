@@ -223,7 +223,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
             />
             <div className="flex flex-col gap-2">
               <div><h3 className="font-serif text-lg font-medium">Nicolas Rocher</h3><p className="text-xs font-semibold tracking-wide text-ocre uppercase">Founder</p></div>
-              <p className="text-sm leading-6 text-doux">Nicolas a {ageNicolas} ans et est né le 30 avril 2008. Étudiant en Bachelor systèmes aéronautiques et spatiaux à l&apos;ESME Bordeaux, il prépare les sélections Cadets Air France. Candidat lui-même, il a lancé MyCadet pour aider d&apos;autres aspirants pilotes à s&apos;entraîner et à suivre leurs progrès.</p>
+              <p className="text-sm leading-6 text-doux">Nicolas a {ageNicolas} ans et est né le 30 avril 2008. Étudiant en bachelor systèmes aéronautiques et spatiaux à l&apos;ESME Bordeaux et élève pilote de planeur au LFCS, il prépare les sélections Cadets Air France ainsi que l&apos;ENAC par la voie EPL(U). Candidat lui-même, il a lancé MyCadet pour aider d&apos;autres aspirants pilotes à s&apos;entraîner et à suivre leurs progrès, avec un objectif simple : donner les mêmes chances à chacun de rejoindre le cockpit&nbsp;!</p>
             </div>
           </article>
           <article className="flex flex-col gap-4 rounded-3xl border border-encre/5 bg-carte p-4 sm:flex-row sm:items-start sm:p-5">
