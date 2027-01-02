@@ -1,7 +1,7 @@
 import type { ExercicePsy1 } from "@/lib/contenus/psy1-exercices";
 
 const IMAGES_PILOTEST: Record<string, string> = {
-  "psychomoteur-enac": "psychomot0",
+  "psychomoteur-enac": "psychomot",
   "calcul-mental-1": "calcul_mental1",
   "calcul-mental-2": "calcul_mental2",
   "calcul-mental-3": "calcul_mental3",
