@@ -6,6 +6,7 @@ import { TendanceTexte, nombre } from "@/components/stats";
 import { PositionStanine } from "@/components/position-stanine";
 import { AnalyseAuto } from "./analyse-auto";
 import { AnalyseIA, type AnalyseEnregistree } from "./analyse";
+import { OngletsResultats, PanneauResultats } from "./onglets";
 import { ImportPilotest } from "./import";
 import { iaConfiguree } from "@/lib/analyse/ia";
 import { redigerSansIA } from "@/lib/analyse/redaction";
@@ -256,14 +257,8 @@ export function DashboardResultats({ stats, imports, derniereAnalyse, premierExp
         <a href="#import-pilotest" className="rounded-full bg-bleu px-5 py-3 text-sm font-semibold text-white hover:opacity-90">Actualiser mes données ↗</a>
       </header>
 
-      <nav aria-label="Sections des résultats" className="flex gap-2 overflow-x-auto border-b border-filet pb-2 text-sm">
-        <a href="#synthese" className="whitespace-nowrap rounded-full bg-surligneur px-3 py-2 font-semibold">Synthèse</a>
-        <a href="#phases" className="whitespace-nowrap rounded-full px-3 py-2 text-doux hover:bg-surligneur">Phases</a>
-        <a href="#aptitudes" className="whitespace-nowrap rounded-full px-3 py-2 text-doux hover:bg-surligneur">Aptitudes</a>
-        <a href="#epreuves" className="whitespace-nowrap rounded-full px-3 py-2 text-doux hover:bg-surligneur">Chaque épreuve</a>
-        <a href="#activite" className="whitespace-nowrap rounded-full px-3 py-2 text-doux hover:bg-surligneur">Activité</a>
-        <a href="#imports" className="whitespace-nowrap rounded-full px-3 py-2 text-doux hover:bg-surligneur">Exports</a>
-      </nav>
+      <OngletsResultats>
+      <PanneauResultats id="synthese">
 
       <section id="synthese" className="scroll-mt-8" aria-labelledby="titre-synthese">
         <div className="grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
@@ -333,7 +328,9 @@ export function DashboardResultats({ stats, imports, derniereAnalyse, premierExp
           <div><div className="flex items-baseline justify-between gap-3"><span className="font-serif text-3xl font-semibold">{medailles} <span className="text-base font-normal text-doux">/ {TOTAL_MEDAILLES}</span></span><span className="text-xs text-doux">{medaillesPct}%</span></div><Progression valeur={medaillesPct} titre="Médailles obtenues" /><span className="mt-3 inline-block text-sm font-semibold text-bleu">Ouvrir la collection →</span></div>
         </Link>
       </section>
+      </PanneauResultats>
 
+      <PanneauResultats id="phases">
       <section id="phases" className="scroll-mt-8 flex flex-col gap-3" aria-labelledby="titre-phases">
         <div><p className="text-xs font-bold tracking-[.14em] text-ocre uppercase">Préparation par étape</p><h2 id="titre-phases" className="mt-1 font-serif text-2xl font-medium">PSY0, PSY1 et PSY2</h2><p className="mt-1 text-sm text-doux">Chaque score est accompagné de sa couverture : un résultat partiel ne vaut pas mesure complète.</p></div>
         <div className="grid gap-3 lg:grid-cols-3">{stats.indice.phases.map((phase) => <BandeauPhase key={phase.id} phase={phase} />)}</div>
@@ -351,7 +348,9 @@ export function DashboardResultats({ stats, imports, derniereAnalyse, premierExp
           <p className="text-xs leading-5 text-doux">Une Stanine compare une performance à l’étalonnage Pilotest. Les résultats de tests différents ne sont pas des pourcentages de réussite à la sélection.</p>
         </section>
       </section>
+      </PanneauResultats>
 
+      <PanneauResultats id="aptitudes">
       <section id="aptitudes" className="scroll-mt-8 flex flex-col gap-4" aria-labelledby="titre-aptitudes">
         <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold tracking-[.14em] text-ocre uppercase">Couverture et niveau</p><h2 id="titre-aptitudes" className="mt-1 font-serif text-2xl font-medium">Cartographie des aptitudes</h2><p className="mt-1 text-sm text-doux">Le niveau est calculé uniquement sur les épreuves mesurées ; la barre montre les épreuves du référentiel déjà commencées.</p></div><span className="text-sm font-semibold">{testsCommences} / {totalAttendu || testsCommences} commencées</span></div>
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -364,13 +363,17 @@ export function DashboardResultats({ stats, imports, derniereAnalyse, premierExp
           ))}
         </div>
       </section>
+      </PanneauResultats>
 
+      <PanneauResultats id="epreuves">
       <section id="epreuves" className="scroll-mt-8 flex flex-col gap-4" aria-labelledby="titre-epreuves">
         <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold tracking-[.14em] text-ocre uppercase">Analyse détaillée</p><h2 id="titre-epreuves" className="mt-1 font-serif text-2xl font-medium">Chaque épreuve, essai par essai</h2><p className="mt-1 text-sm text-doux">Stanine récente, score, meilleur résultat, tendance et historique des 12 dernières lignes de chaque épreuve.</p></div><span className="text-sm text-doux">{stats.epreuves.length} épreuve{stats.epreuves.length > 1 ? "s" : ""} importée{stats.epreuves.length > 1 ? "s" : ""}</span></div>
         {stats.epreuves.length ? <div className="grid gap-3 xl:grid-cols-2">{stats.epreuves.map((e) => <CarteEpreuve key={e.epreuve} epreuve={e} aptitude={aptitudeParEpreuve.get(e.epreuve) ?? "Non classée"} />)}</div> : <p className="rounded-xl border border-filet bg-carte p-5 text-sm text-doux">Aucune épreuve n’est encore présente dans les exports importés.</p>}
         {nonMesurees.length ? <div className="rounded-xl border border-filet bg-surligneur p-4 text-sm leading-5"><strong>Lecture des petits historiques :</strong> {nonMesurees.length} épreuve{nonMesurees.length > 1 ? "s" : ""} n’a pas encore 5 tentatives. Les résultats restent visibles, mais aucune médiane récente ni tendance n’est affichée avant le seuil.</div> : null}
       </section>
+      </PanneauResultats>
 
+      <PanneauResultats id="activite">
       <section id="activite" className="scroll-mt-8 flex flex-col gap-4" aria-labelledby="titre-activite">
         <div><p className="text-xs font-bold tracking-[.14em] text-ocre uppercase">Régularité</p><h2 id="titre-activite" className="mt-1 font-serif text-2xl font-medium">Quand tu t’entraînes</h2><p className="mt-1 text-sm text-doux">Les dates proviennent des tentatives importées ; les durées restent des estimations par format.</p></div>
         <div className="grid gap-4 xl:grid-cols-[1.15fr_.85fr]">
@@ -397,7 +400,9 @@ export function DashboardResultats({ stats, imports, derniereAnalyse, premierExp
           {iaConfiguree() ? <AnalyseIA derniere={derniereAnalyse} disponible analysable={analysable(stats.epreuves)} nouvelles={derniereAnalyse?.tentatives !== g.tentatives} tendance={tendanceFactuelle(stats.epreuves)} /> : <AnalyseAuto tendance={tendanceFactuelle(stats.epreuves)} analyse={analysable(stats.epreuves) ? redigerSansIA(construireResume(stats.epreuves, stats.aptitudes, g, stats.indice)) : null} />}
         </div>
       </section>
+      </PanneauResultats>
 
+      <PanneauResultats id="exports">
       <section id="imports" className="scroll-mt-8 flex flex-col gap-4" aria-labelledby="titre-imports">
         <div><p className="text-xs font-bold tracking-[.14em] text-ocre uppercase">Traçabilité</p><h2 id="titre-imports" className="mt-1 font-serif text-2xl font-medium">Tes exports et leur historique</h2><p className="mt-1 text-sm text-doux">Chaque fichier reste rattaché à ton compte ; les lignes rejetées sont détaillées pour faciliter la correction.</p></div>
         <CalendrierImports imports={imports} />
@@ -405,6 +410,8 @@ export function DashboardResultats({ stats, imports, derniereAnalyse, premierExp
         <div className="flex flex-wrap items-baseline justify-between gap-2"><h3 className="font-serif text-xl font-semibold">Historique des imports</h3><span className="text-xs text-doux">{totalImports} fichier{totalImports === 1 ? "" : "s"} récent{totalImports === 1 ? "" : "s"} affiché{totalImports === 1 ? "" : "s"}</span></div>
         {!imports.length ? <p className="rounded-xl border border-filet bg-carte p-4 text-sm text-doux">Aucun export enregistré pour l’instant.</p> : <ul className="flex flex-col divide-y divide-filet rounded-xl border border-filet bg-carte px-4">{imports.map((item) => { const rejets = Array.isArray(item.rejets) ? item.rejets as { ligne: number; raison: string }[] : []; return <li key={item.id} className="py-3"><div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"><span className="font-semibold">{dateHeure.format(new Date(item.created_at))}</span><span className="max-w-full truncate text-xs text-doux">{item.fichier_nom}</span></div><p className="mt-1 text-xs leading-5"><span className="font-semibold text-vert">{item.nouvelles} nouvelles</span> · {item.lignes_lues} lues · {item.deja_importees} déjà importées · {item.rejetees} rejetées{item.identiques_dans_fichier ? ` · ${item.identiques_dans_fichier} doublons dans le fichier` : ""}</p>{rejets.length ? <details className="mt-2 text-xs"><summary className="cursor-pointer text-doux">Voir {rejets.length} ligne{rejets.length > 1 ? "s" : ""} rejetée{rejets.length > 1 ? "s" : ""}</summary><ul className="mt-2 flex flex-col gap-1 font-mono">{rejets.slice(0, 50).map((rejet) => <li key={`${item.id}-${rejet.ligne}`}>Ligne {rejet.ligne} : {rejet.raison}</li>)}</ul></details> : null}</li>; })}</ul>}
       </section>
+      </PanneauResultats>
+      </OngletsResultats>
     </div>
   );
 }
