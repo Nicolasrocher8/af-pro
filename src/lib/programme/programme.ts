@@ -53,7 +53,7 @@ function besoin(e: EpreuveProgramme): { score: number; pourquoi: string } {
     return { score: 5, pourquoi: `${e.tentatives} tentative${e.tentatives > 1 ? "s" : ""} : encore trop peu pour mesurer ton niveau` };
   }
   if (e.tendance === "baisse") return { score: 11 - e.mediane5, pourquoi: `en baisse, médiane ${e.mediane5}` };
-  if (e.mediane5 <= 4) return { score: 9 - e.mediane5, pourquoi: `médiane ${e.mediane5}, à faire progresser` };
+  if (e.mediane5 <= 4) return { score: 9 - e.mediane5, pourquoi: `Objectif classe ${e.mediane5}` };
   return { score: 9 - e.mediane5, pourquoi: `médiane ${e.mediane5}, à entretenir` };
 }
 
