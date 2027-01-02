@@ -4,20 +4,31 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
 const CLE = "mycadet-mini-cours-termines-v1";
-type Theme = "psy0" | "psy1";
+type Theme = "psy0" | "psy1" | "psy2" | "culture" | "histoire";
 type Suivi = Record<Theme, string[]>;
+
+const NOMS: Record<Theme, string> = {
+  psy0: "PSY0",
+  psy1: "PSY1",
+  psy2: "PSY2",
+  culture: "Culture aéronautique",
+  histoire: "Histoire Air France",
+};
 
 function lireSuivi(): Suivi {
   try {
     const valeur: unknown = JSON.parse(localStorage.getItem(CLE) ?? "{}");
-    if (!valeur || typeof valeur !== "object") return { psy0: [], psy1: [] };
+    if (!valeur || typeof valeur !== "object") return { psy0: [], psy1: [], psy2: [], culture: [], histoire: [] };
     const suivi = valeur as Partial<Suivi>;
     return {
       psy0: Array.isArray(suivi.psy0) ? suivi.psy0.filter((slug): slug is string => typeof slug === "string") : [],
       psy1: Array.isArray(suivi.psy1) ? suivi.psy1.filter((slug): slug is string => typeof slug === "string") : [],
+      psy2: Array.isArray(suivi.psy2) ? suivi.psy2.filter((slug): slug is string => typeof slug === "string") : [],
+      culture: Array.isArray(suivi.culture) ? suivi.culture.filter((slug): slug is string => typeof slug === "string") : [],
+      histoire: Array.isArray(suivi.histoire) ? suivi.histoire.filter((slug): slug is string => typeof slug === "string") : [],
     };
   } catch {
-    return { psy0: [], psy1: [] };
+    return { psy0: [], psy1: [], psy2: [], culture: [], histoire: [] };
   }
 }
 
@@ -46,20 +57,20 @@ export function ProgressionTheme({ theme, total }: { theme: Theme; total: number
   return (
     <span className="flex w-full flex-col gap-1.5 rounded-lg border border-filet bg-carte/95 px-3 py-2 text-encre">
       <span className="flex items-center justify-between gap-3 text-xs font-semibold">
-        <span>{theme.toUpperCase()} · cours terminés</span>
-        <span className="tabular-nums">{compte}/{total}</span>
+        <span>{NOMS[theme]} · cours terminés</span>
+        <span className="tabular-nums">{total > 0 ? `${compte}/${total} · ${Math.round(pourcentage)} %` : "Aucun cours publié"}</span>
       </span>
-      <span
+      {total > 0 ? <span
         className="block h-1.5 overflow-hidden rounded-full bg-surligneur"
         role="progressbar"
-        aria-label={`${theme.toUpperCase()} : cours terminés`}
+        aria-label={`${NOMS[theme]} : cours terminés`}
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={compte}
         aria-valuetext={`${compte} cours terminés sur ${total}`}
       >
         <span className="block h-full rounded-full bg-bleu transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${pourcentage}%` }} />
-      </span>
+      </span> : null}
     </span>
   );
 }

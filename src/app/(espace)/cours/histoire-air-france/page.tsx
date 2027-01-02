@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { EnteteRubrique } from "@/components/fiches";
+import { MarquerCoursTermine } from "@/components/progression-cours";
 import { QuizHistoire } from "./quiz";
 
 export const metadata: Metadata = { title: "Air France : histoire, flotte et réseau" };
@@ -166,6 +167,7 @@ export default function HistoireAirFrance() {
           ))}
         </ul>
       </BlocCours>
+      <MarquerCoursTermine theme="histoire" slug="histoire-air-france" />
     </article>
   );
 }

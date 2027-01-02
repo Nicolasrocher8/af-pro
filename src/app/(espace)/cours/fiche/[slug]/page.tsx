@@ -5,6 +5,7 @@ import { RetourCours } from "@/components/fiches";
 import { TexteRiche } from "@/components/texte-riche";
 import { BadgePremium, InvitationPremium } from "@/components/premium";
 import { PastilleFiabilite } from "@/components/ui";
+import { MarquerCoursTermine } from "@/components/progression-cours";
 import { estAdmin, ficheParSlug } from "@/lib/contenus/donnees";
 import { Signalement } from "./signalement";
 import { SuiviTempsPsy2 } from "./suivi-temps";
@@ -77,6 +78,9 @@ export default async function PageFiche({ params }: { params: Promise<{ slug: st
           </Link>
         ) : null}
       </footer>
+      {fiche.publie && fiche.corps !== null && (fiche.rubrique === "psy2" || fiche.rubrique === "culture") ? (
+        <MarquerCoursTermine theme={fiche.rubrique} slug={fiche.slug} />
+      ) : null}
     </article>
   );
 }

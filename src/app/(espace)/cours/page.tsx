@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ProgressionTheme } from "@/components/progression-cours";
 import { EXERCICES_PSY0 } from "@/lib/contenus/psy0-exercices";
 import { EXERCICES_PSY1 } from "@/lib/contenus/psy1-exercices";
+import { fichesDe } from "@/lib/contenus/donnees";
 import { chargerStats } from "@/lib/stats/donnees";
 import type { IndicePhase } from "@/lib/stats/indice";
 
@@ -15,6 +16,7 @@ const COURS = [
     texte: "Épreuves en ligne : comprendre les formats et s'organiser",
     categorie: "Épreuves en ligne",
     phase: "psy0",
+    suivi: "psy0",
     image:
       "https://images.unsplash.com/photo-1713006616127-39b9c0ddaf26?auto=format&fit=crop&w=1600&q=80",
   },
@@ -24,6 +26,7 @@ const COURS = [
     texte: "Journée d'épreuves : déroulé et préparation",
     categorie: "Tests psychotechniques",
     phase: "psy1",
+    suivi: "psy1",
     image:
       "https://images.unsplash.com/photo-1721646907778-ee40a69414ef?auto=format&fit=crop&w=1000&q=80",
   },
@@ -33,6 +36,7 @@ const COURS = [
     texte: "Entretien, inventaires de personnalité, épreuve de groupe",
     categorie: "Entretien et recrutement",
     phase: "psy2",
+    suivi: "psy2",
     image: "/images/cours/psy2.png",
     imageAlt: "Deux pilotes en formation dans le cockpit d'un avion Air France",
   },
@@ -41,6 +45,7 @@ const COURS = [
     titre: "Culture aéronautique",
     texte: "Fiches sourcées pour mieux connaître le monde de l'aéronautique",
     categorie: "Le monde de l'aviation",
+    suivi: "culture",
     image:
       "https://images.unsplash.com/photo-1741617804096-2359e67d49ae?auto=format&fit=crop&w=1000&q=80",
   },
@@ -49,6 +54,7 @@ const COURS = [
     titre: "Air France : 90 ans et plus d'histoire",
     texte: "Des pionniers du Bourget au réseau mondial et aux avions qui ont marqué la compagnie",
     categorie: "Histoire de la compagnie",
+    suivi: "histoire",
     image: "/images/cours/histoire-air-france.png",
     imageAlt: "Gros plan du nez d'un avion Air France",
   },
@@ -80,8 +86,19 @@ function IndiceTheme({ phaseId, phases }: { phaseId: IndicePhase["id"]; phases: 
 
 export default async function Cours() {
   const [psy0, ...autresCours] = COURS;
-  const stats = await chargerStats();
+  const [stats, fichesPsy2, fichesCulture] = await Promise.all([
+    chargerStats(),
+    fichesDe("psy2"),
+    fichesDe("culture"),
+  ]);
   const phases = stats?.indice.phases ?? [];
+  const totaux = {
+    psy0: EXERCICES_PSY0.length,
+    psy1: EXERCICES_PSY1.length,
+    psy2: fichesPsy2.filter((fiche) => fiche.publie).length,
+    culture: fichesCulture.filter((fiche) => fiche.publie).length,
+    histoire: 1,
+  };
 
   return (
     <section className="flex flex-col gap-7 sm:gap-9">
@@ -108,7 +125,7 @@ export default async function Cours() {
         </span>
         <span className="flex flex-col gap-3 p-4 sm:p-6">
           <IndiceTheme phaseId={psy0.phase} phases={phases} />
-          <ProgressionTheme theme="psy0" total={EXERCICES_PSY0.length} />
+          <ProgressionTheme theme={psy0.suivi} total={totaux[psy0.suivi]} />
           <span className="font-serif text-3xl font-medium sm:text-4xl">{psy0.titre}</span>
           <span className="max-w-xl text-sm leading-6 text-doux sm:text-base">{psy0.texte}</span>
           <span className="mt-1 inline-flex items-center gap-2 text-sm font-bold text-bleu">
@@ -138,7 +155,7 @@ export default async function Cours() {
               </span>
               <span className="flex flex-1 flex-col gap-2 p-5">
                 {"phase" in cours ? <IndiceTheme phaseId={cours.phase} phases={phases} /> : null}
-                {cours.href === "/cours/psy1" ? <ProgressionTheme theme="psy1" total={EXERCICES_PSY1.length} /> : null}
+                <ProgressionTheme theme={cours.suivi} total={totaux[cours.suivi]} />
                 <span className="font-serif text-2xl font-medium text-encre">{cours.titre}</span>
                 <span className="text-sm leading-6 text-doux">{cours.texte}</span>
                 <span className="mt-3 text-sm font-bold text-bleu group-hover:underline">Découvrir le cours →</span>
