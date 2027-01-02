@@ -65,6 +65,8 @@ export function construireProgramme(
   faites: Set<number>,
   aujourdhui: string,
   joursPersonnalises: Map<number, string> = new Map(),
+  /** Une séance a déjà été faite aujourd'hui : les suivantes sont proposées à partir de demain. */
+  faiteAujourdhui = false,
 ): Programme {
   const semaine = lundiDe(aujourdhui);
   const n = Math.min(7, Math.max(1, reglages.seancesParSemaine));
@@ -117,10 +119,14 @@ export function construireProgramme(
   // à partir d'aujourd'hui. S'il reste plus de séances que de jours, les dernières deviennent facultatives.
   const semaineEntiere = Array.from({ length: 7 }, (_, i) => ajouterJours(semaine, i));
   const theoriques = etaler(n, semaineEntiere);
-  const restants = semaineEntiere.filter((j) => j >= aujourdhui);
+  const restants = semaineEntiere.filter((j) => (faiteAujourdhui ? j > aujourdhui : j >= aujourdhui));
   const aFaire = seances.filter((s) => !s.faite);
   const places = etaler(Math.min(aFaire.length, restants.length), restants);
-  aFaire.forEach((s, i) => (s.jour = joursPersonnalises.get(s.numero) ?? places[i] ?? null));
+  aFaire.forEach((s, i) => {
+    // Un jour choisi mais déjà passé ne compte plus : la séance est reproposée dans les jours restants.
+    const choisi = joursPersonnalises.get(s.numero);
+    s.jour = choisi && choisi >= aujourdhui ? choisi : places[i] ?? null;
+  });
   seances.filter((s) => s.faite).forEach((s) => (s.jour = joursPersonnalises.get(s.numero) ?? theoriques[s.numero - 1]));
   return { semaine, seances };
 }

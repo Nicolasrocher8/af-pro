@@ -2,6 +2,7 @@ import Link from "next/link";
 import { fichesDe } from "@/lib/contenus/donnees";
 import type { Rubrique } from "@/lib/contenus/fiche";
 import { BadgePremium } from "./premium";
+import { PastilleTermine } from "./progression-cours";
 
 const NOM_NIVEAU = { N1: "officiel", N2: "témoignage", N3: "consensus", N4: "méthode MyCadet" } as const;
 
@@ -20,6 +21,7 @@ export async function ListeFiches({ rubrique }: { rubrique: Rubrique }) {
                 {f.niveau_fiabilite} · {NOM_NIVEAU[f.niveau_fiabilite]}
               </span>
               {f.premium ? <BadgePremium /> : null}
+              {rubrique === "psy2" || rubrique === "culture" ? <PastilleTermine theme={rubrique} slug={f.slug} /> : null}
               {f.publie ? null : <span className="text-xs font-semibold tracking-wider text-ocre uppercase">Brouillon</span>}
             </span>
             {f.resume ? <span className="text-sm text-doux">{f.resume}</span> : null}

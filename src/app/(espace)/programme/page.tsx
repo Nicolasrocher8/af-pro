@@ -35,7 +35,7 @@ export default async function Programme() {
   const aDecouvrir = stats?.aDecouvrir ?? [];
   const lundi = construireProgramme([], [], reglages, new Set(), aujourdhui).semaine;
   const [faites, planifiees] = await Promise.all([
-    supabase.from("seances_faites").select("numero").eq("semaine", lundi),
+    supabase.from("seances_faites").select("numero, faite_le").eq("semaine", lundi),
     supabase.from("seances_planifiees").select("numero, jour").eq("semaine", lundi),
   ]);
   const joursPersonnalises = new Map((planifiees.data ?? []).map((s) => [s.numero as number, s.jour as string]));
@@ -46,6 +46,7 @@ export default async function Programme() {
     new Set((faites.data ?? []).map((f) => f.numero as number)),
     aujourdhui,
     joursPersonnalises,
+    (faites.data ?? []).some((f) => jourParis(new Date(f.faite_le as string)) === aujourdhui),
   );
   const nbFaites = programme.seances.filter((s) => s.faite).length;
   return (

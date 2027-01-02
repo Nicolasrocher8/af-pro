@@ -18,6 +18,7 @@ export async function cocherSeance(semaine: string, numero: number, faite: boole
     : await supabase.from("seances_faites").delete().eq("semaine", semaine).eq("numero", numero);
   if (error) console.error("cocherSeance", { code: error.code, message: error.message });
   revalidatePath("/programme");
+  revalidatePath("/");
   return !error;
 }
 
@@ -52,6 +53,7 @@ export async function deplacerSeance(semaine: string, numero: number, jour: stri
     return false;
   }
   revalidatePath("/programme");
+  revalidatePath("/");
   return true;
 }
 
@@ -72,6 +74,7 @@ export async function enregistrerReglages(_: EtatFormulaire, f: FormData): Promi
     return { erreur: ERREUR };
   }
   revalidatePath("/programme");
+  revalidatePath("/");
   return { info: "Disponibilités enregistrées : le programme est mis à jour." };
 }
 

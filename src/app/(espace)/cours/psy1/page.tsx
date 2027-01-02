@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { EnteteRubrique, ListeFiches } from "@/components/fiches";
 import Link from "next/link";
+import { PastilleTermine } from "@/components/progression-cours";
 import { EXERCICES_PSY1 } from "@/lib/contenus/psy1-exercices";
 import { SchemaPsy1 } from "@/components/schema-psy1";
 
@@ -30,7 +31,7 @@ export default function CoursPsy1() {
                   <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-surligneur text-sm font-bold text-bleu">{String(index + 1).padStart(2, "0")}</span>
                 </span>
                 <span className="text-sm leading-6 text-doux">{exercice.resume}</span>
-                <span className="text-sm font-bold text-bleu group-hover:underline">Ouvrir la fiche →</span>
+                <span className="mt-auto flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-bleu"><span className="group-hover:underline">Ouvrir la fiche →</span><PastilleTermine theme="psy1" slug={exercice.slug} /></span>
               </Link>
             </li>
           ))}

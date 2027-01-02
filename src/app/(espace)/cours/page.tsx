@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProgressionTheme } from "@/components/progression-cours";
+import { RechercheCours, type CoursCherche } from "./recherche-cours";
 import { EXERCICES_PSY0 } from "@/lib/contenus/psy0-exercices";
 import { EXERCICES_PSY1 } from "@/lib/contenus/psy1-exercices";
 import { fichesDe } from "@/lib/contenus/donnees";
@@ -86,8 +87,10 @@ function IndiceTheme({ phaseId, phases }: { phaseId: IndicePhase["id"]; phases: 
 
 export default async function Cours() {
   const [psy0, ...autresCours] = COURS;
-  const [stats, fichesPsy2, fichesCulture] = await Promise.all([
+  const [stats, fichesPsy0, fichesPsy1, fichesPsy2, fichesCulture] = await Promise.all([
     chargerStats(),
+    fichesDe("psy0"),
+    fichesDe("psy1"),
     fichesDe("psy2"),
     fichesDe("culture"),
   ]);
@@ -99,6 +102,19 @@ export default async function Cours() {
     culture: fichesCulture.filter((fiche) => fiche.publie).length,
     histoire: 1,
   };
+  const depuisFiches = (fiches: typeof fichesPsy0, rubrique: string, theme?: "psy2" | "culture"): CoursCherche[] =>
+    fiches
+      .filter((fiche) => fiche.publie)
+      .map((fiche) => ({ href: `/cours/fiche/${fiche.slug}`, titre: fiche.titre, resume: fiche.resume ?? "", rubrique, premium: fiche.premium, suivi: theme ? { theme, slug: fiche.slug } : undefined }));
+  const catalogue: CoursCherche[] = [
+    ...EXERCICES_PSY0.map((e): CoursCherche => ({ href: `/cours/psy0/exercices/${e.slug}`, titre: e.titre, resume: e.resume, rubrique: "PSY0", mots: e.famille, suivi: { theme: "psy0", slug: e.slug } })),
+    ...depuisFiches(fichesPsy0, "PSY0"),
+    ...EXERCICES_PSY1.map((e): CoursCherche => ({ href: `/cours/psy1/exercices/${e.slug}`, titre: e.titre, resume: e.resume, rubrique: "PSY1", mots: e.famille, suivi: { theme: "psy1", slug: e.slug } })),
+    ...depuisFiches(fichesPsy1, "PSY1"),
+    ...depuisFiches(fichesPsy2, "PSY2", "psy2"),
+    ...depuisFiches(fichesCulture, "Culture aéronautique", "culture"),
+    { href: "/cours/histoire-air-france", titre: "Air France : 90 ans et plus d'histoire", resume: "Des pionniers du Bourget au réseau mondial", rubrique: "Histoire", suivi: { theme: "histoire", slug: "histoire-air-france" } },
+  ];
 
   return (
     <section className="flex flex-col gap-7 sm:gap-9">
@@ -108,6 +124,8 @@ export default async function Cours() {
           Prépare chaque étape des sélections à ton rythme.
         </p>
       </div>
+
+      <RechercheCours catalogue={catalogue} />
 
       <Link
         href={psy0.href}

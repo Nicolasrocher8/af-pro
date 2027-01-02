@@ -108,6 +108,8 @@ export function TutorielImport({ onChoisirFichier }: { onChoisirFichier: () => v
                   controls
                   playsInline
                   preload="metadata"
+                  muted
+                  poster="/images/tutoriel-import-pilotest.jpg"
                   onTimeUpdate={(event) => {
                     const lecteur = event.currentTarget;
                     if (lecteur.currentTime >= ETAPES[etape].fin) lecteur.pause();
@@ -115,7 +117,7 @@ export function TutorielImport({ onChoisirFichier }: { onChoisirFichier: () => v
                   className="aspect-[16/10] w-full bg-black object-contain"
                   aria-label={`Extrait ${etape + 1} sur 4 : ${ETAPES[etape].titre}`}
                 >
-                  <source src="/videos/tutoriel-import-pilotest.mov" type="video/quicktime" />
+                  <source src="/videos/tutoriel-import-pilotest.mp4" type="video/mp4" />
                   Ton navigateur ne peut pas lire cette vidéo.
                 </video>
                 <div className="flex items-center justify-between gap-3 px-4 py-3 text-xs text-white/70">
