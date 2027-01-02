@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { RetourCours } from "@/components/fiches";
 import { TexteRiche } from "@/components/texte-riche";
 import { BadgePremium, InvitationPremium } from "@/components/premium";
 import { PastilleFiabilite } from "@/components/ui";
 import { estAdmin, ficheParSlug } from "@/lib/contenus/donnees";
-import { RUBRIQUES } from "@/lib/contenus/fiche";
 import { Signalement } from "./signalement";
 import { SuiviTempsPsy2 } from "./suivi-temps";
 
@@ -22,14 +22,10 @@ export default async function PageFiche({ params }: { params: Promise<{ slug: st
   const [fiche, admin] = await Promise.all([ficheParSlug(slug), estAdmin()]);
   if (!fiche) notFound();
   if (fiche.rubrique === "anglais") redirect("/cours");
-  const retour = `/cours/${fiche.rubrique}`;
-
   return (
     <article className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
-        <Link href={retour} className="text-sm text-doux underline underline-offset-2">
-          {RUBRIQUES[fiche.rubrique]}
-        </Link>
+        <RetourCours />
         <h1 className="font-serif text-3xl font-medium leading-tight sm:text-4xl">{fiche.titre}</h1>
         {fiche.premium ? <BadgePremium /> : null}
         {fiche.publie ? null : <p className="text-xs font-semibold tracking-wider text-ocre uppercase">Brouillon : visible des administrateurs seulement</p>}

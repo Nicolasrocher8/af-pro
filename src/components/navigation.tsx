@@ -20,7 +20,6 @@ export const ENTREES = [
   { href: "/resultats", nom: t.nav.resultats, mobile: true, Icone: IconeResultats },
   { href: "/programme", nom: t.nav.programme, mobile: true, Icone: IconeProgramme },
   { href: "/cours", nom: t.nav.cours, mobile: true, Icone: IconeCours },
-  { href: "/communaute", nom: "Communauté", mobile: false, Icone: IconeProfil },
   { href: "/profil", nom: t.nav.profil, mobile: true, Icone: IconeProfil },
 ] as const;
 

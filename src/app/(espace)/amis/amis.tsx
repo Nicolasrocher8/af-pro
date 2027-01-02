@@ -73,7 +73,7 @@ export function AmisCarnet({ tableau, indisponible = false }: { tableau: Tableau
         <h2 id="titre-amis" className="mt-1 font-serif text-2xl font-medium">Tes amis et votre classement</h2>
         <p className="mt-1 text-sm leading-6 text-doux">Compare tes indices PSY0, PSY1 et PSY2. En mode privé, seuls tes amis acceptés les voient ; en mode public, les membres connectés peuvent aussi te trouver dans l’annuaire. Tes séries détaillées restent privées.</p>
       </header>
-      <Link href="/communaute" className="self-start rounded-full border border-filet px-4 py-2 text-sm font-semibold text-vert underline underline-offset-2">Découvrir les profils publics et le classement général</Link>
+      <Link href="/communaute" className="self-start inline-flex min-h-10 items-center gap-2 rounded-full bg-bleu px-4 py-2 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:shadow-md">Ouvrir la Communauté <span aria-hidden="true">→</span></Link>
       {!tableau ? (
         <div className="rounded-md bg-fond p-4 text-sm leading-6 text-doux">
           {indisponible

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { RetourCours } from "@/components/fiches";
 import { InvitationPremium } from "@/components/premium";
 import { tirerAuSort } from "@/lib/contenus/quiz";
 import { accesPremium } from "@/lib/premium/donnees";
@@ -22,9 +22,7 @@ export default async function PageQuiz() {
   return (
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
-        <Link href="/cours/culture" className="text-sm text-doux underline underline-offset-2">
-          Culture aéronautique
-        </Link>
+        <RetourCours />
         <h1 className="font-serif text-3xl font-medium leading-tight sm:text-4xl">Quiz</h1>
         <p className="max-w-prose text-base leading-7">
           {questions.length} questions tirées des fiches publiées. Chaque réponse est corrigée tout de suite, avec sa fiche

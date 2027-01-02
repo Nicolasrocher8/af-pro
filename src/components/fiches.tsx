@@ -30,13 +30,19 @@ export async function ListeFiches({ rubrique }: { rubrique: Rubrique }) {
   );
 }
 
+export function RetourCours() {
+  return (
+    <Link href="/cours" className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-filet bg-carte px-4 py-2 text-sm font-semibold text-bleu shadow-sm transition hover:-translate-y-0.5 hover:border-bleu hover:shadow-md">
+      <span aria-hidden="true" className="text-lg leading-none">←</span> Tous les cours
+    </Link>
+  );
+}
+
 /** En-tête commun aux pages de rubrique. */
 export function EnteteRubrique({ titre, children }: { titre: string; children: React.ReactNode }) {
   return (
     <header className="flex flex-col gap-3">
-      <Link href="/cours" className="text-sm text-doux underline underline-offset-2">
-        Cours
-      </Link>
+      <RetourCours />
       <h1 className="font-serif text-3xl font-medium leading-tight sm:text-4xl">{titre}</h1>
       <div className="max-w-prose text-base leading-7">{children}</div>
     </header>

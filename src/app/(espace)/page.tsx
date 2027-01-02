@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { IconeProfil } from "@/components/icones-nav";
 import { CarnetHero } from "@/components/carnet-hero";
 import { CompteARebours } from "@/components/compte-a-rebours";
 import { Salutation } from "@/components/salutation";
@@ -58,18 +57,6 @@ export default async function Carnet() {
       <CarnetHero
         titre={<Salutation texte={salutation(instant, prenom)} />}
       />
-
-      <Link href="/communaute" className="group flex items-center gap-4 rounded-3xl bg-bleu p-5 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-6">
-        <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-white/15 sm:size-14">
-          <IconeProfil taille={27} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-xs font-bold tracking-wider text-white/75 uppercase">Entraîne-toi à plusieurs</span>
-          <span className="mt-1 block font-serif text-xl font-semibold sm:text-2xl">Retrouve la communauté</span>
-          <span className="mt-1 block text-sm leading-5 text-white/85">Retrouve tes amis et compare vos indices de préparation.</span>
-        </span>
-        <span aria-hidden="true" className="shrink-0 text-2xl font-bold transition-transform group-hover:translate-x-1">→</span>
-      </Link>
 
       <section className="flex flex-col gap-4 rounded-lg border-0 bg-jaune p-5 sm:p-6" aria-labelledby="titre-compte-rebours">
         {premiereEpreuve ? (

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { RetourCours } from "@/components/fiches";
 import { SchemaPsy0 } from "@/components/schema-psy0";
 import { MarquerCoursTermine } from "@/components/progression-cours";
 import { BoutonEntrainement } from "@/components/bouton-entrainement";
@@ -26,7 +27,7 @@ export default async function PageExercicePsy1({ params }: { params: Promise<{ s
   return (
     <article className="mx-auto flex w-full max-w-5xl flex-col gap-7">
       <header className="flex flex-col gap-3">
-        <Link href="/cours/psy1" className="w-fit text-sm font-semibold text-doux underline underline-offset-2">← Tous les cours PSY1</Link>
+        <RetourCours />
         <p className="text-xs font-bold tracking-wider text-ocre uppercase">PSY1 · {exercice.famille}</p>
         <h1 className="max-w-4xl text-4xl leading-tight">{exercice.titre}</h1>
         <p className="max-w-3xl text-lg leading-7 text-doux">{exercice.resume}</p>
