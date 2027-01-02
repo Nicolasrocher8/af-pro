@@ -58,7 +58,7 @@ export default async function Carnet() {
         titre={<Salutation texte={salutation(instant, prenom)} />}
       />
 
-      <section className="flex flex-col gap-4 rounded-lg border-0 bg-jaune p-5 sm:p-6" aria-labelledby="titre-compte-rebours">
+      <section className="compte-rebours-section flex flex-col gap-4 rounded-lg border-0 bg-jaune p-5 sm:p-6" aria-labelledby="titre-compte-rebours">
         {premiereEpreuve ? (
           <>
             <CompteARebours cible={premiereEpreuve.date_cible} />

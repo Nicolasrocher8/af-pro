@@ -65,6 +65,8 @@
 }
 
 :root[data-theme="sombre"] .bg-bleu { background-color: #303cda; }
+:root[data-theme="sombre"] .bg-vert { background-color: #303cda; color: #fff; }
+:root[data-theme="sombre"] .bg-corail { background-color: #b83d31; color: #fff; }
 :root[data-theme="sombre"] .bg-white { background-color: var(--carte); color: var(--encre); }
 
 @theme inline {
@@ -169,6 +171,12 @@ a[aria-current="page"]:is(:hover, :focus, :active) { color: var(--sur-encre); }
   color: #fff;
   box-shadow: 0 4px 0 rgb(29 29 50 / 18%), inset 0 1px 0 rgb(255 255 255 / 10%);
   animation: compte-rebours-bascule .34s cubic-bezier(.2,.7,.25,1) both;
+}
+:root[data-theme="sombre"] .compte-rebours-section,
+:root[data-theme="sombre"] .compte-rebours-section .text-encre,
+:root[data-theme="sombre"] .compte-rebours-section .text-encre\/70,
+:root[data-theme="sombre"] .compte-rebours-section .text-vert {
+  color: #1d1d32 !important;
 }
 .compte-rebours__chiffres::after {
   position: absolute;
@@ -726,6 +734,7 @@ html, body { overflow-x: clip; }
 @keyframes personnage-pouce { 0%, 55%, 100% { transform: translateY(0) rotate(0); } 18% { transform: translateY(-5px) rotate(-4deg); } 34% { transform: translateY(0) rotate(2deg); } }
 
 .carnet-hero { position: relative; overflow: hidden; background: linear-gradient(160deg, #cfeefa 0%, #a7e7f6 55%, #fbf6e9 100%); }
+.carnet-hero h1 { color: #1d1d32; }
 .carnet-hero__nuage { position: absolute; border-radius: 999px; background: rgb(255 255 255 / 85%); }
 .personnage-carnet { display: block; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 1.5rem; -webkit-tap-highlight-color: transparent; }
 .personnage-carnet:focus-visible { outline: 3px solid var(--bleu); outline-offset: 4px; }
