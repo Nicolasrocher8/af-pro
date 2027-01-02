@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { IconeProfil } from "@/components/icones-nav";
+import { CarnetHero } from "@/components/carnet-hero";
 import { CompteARebours } from "@/components/compte-a-rebours";
+import { Salutation } from "@/components/salutation";
 import { CarteIndice } from "@/components/indice";
 import { CarteTempsPilotest } from "@/components/temps-pilotest";
 import { prochaine, type Echeance } from "@/lib/programme/echeances";
@@ -53,41 +55,9 @@ export default async function Carnet() {
   const restantes = programme.seances.filter((s) => !s.faite).length;
   return (
     <>
-      <header className="flex min-h-10 items-center justify-between gap-3">
-        <div className="min-w-0">
-          <div className="inline-flex h-12 items-center gap-3 rounded-xl border border-filet/60 bg-white px-3" aria-label="Air France et Pilotest">
-            <img src="https://upload.wikimedia.org/wikipedia/commons/4/44/Air_France_Logo.svg" alt="Air France" className="h-auto w-28 shrink-0" />
-            <span aria-hidden="true" className="h-6 w-px bg-[#dedede]" />
-            <img src="https://www.pilotest.com/images/selections/logopilotest.svg" alt="Pilotest" className="h-6 w-auto shrink-0" />
-          </div>
-          <p className="text-[0.68rem] font-bold tracking-[.16em] text-ocre uppercase">Mon carnet</p>
-          <p role="heading" aria-level={1} className="mt-1 truncate text-xl font-bold tracking-tight sm:text-2xl">{salutation(instant, prenom)}</p>
-        </div>
-        <Link href="/profil" aria-label="Ouvrir mon profil" className="grid size-10 shrink-0 place-items-center rounded-full border border-filet bg-carte text-doux transition hover:border-bleu hover:text-bleu">
-          <IconeProfil taille={20} />
-        </Link>
-      </header>
-
-      <Link href="/programme" className="group flex flex-col gap-3 rounded-2xl bg-bleu p-5 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:flex-row sm:items-center sm:justify-between sm:p-6">
-        <span className="min-w-0">
-          <span className="block text-xs font-bold tracking-wider text-white/75 uppercase">Séance du jour</span>
-          {duJour ? (
-            <>
-              <span className="mt-1 block font-serif text-xl font-semibold sm:text-2xl">{duJour.minutes} min · {duJour.epreuves.map((e) => e.nom).join(", ")}</span>
-              <span className="mt-1 block text-sm text-white/80">Sur Pilotest · coche-la dans Programme une fois faite</span>
-            </>
-          ) : (
-            <span className="mt-1 block text-sm text-white/85">
-              {restantes === 0
-                ? "Toutes les séances de la semaine sont faites."
-                : `Pas de séance prévue aujourd'hui · ${restantes} à venir cette semaine`}
-            </span>
-          )}
-        </span>
-        <span aria-hidden="true" className="inline-flex min-h-10 shrink-0 items-center gap-2 self-start rounded-full bg-white px-4 text-sm font-bold text-bleu transition group-hover:gap-3 sm:self-auto">
-          Ouvrir le Programme <span>→</span>
-        </span>
-      </Link>
+      <CarnetHero
+        titre={<Salutation texte={salutation(instant, prenom)} />}
+      />
 
       <Link href="/communaute" className="group flex items-center gap-4 rounded-3xl bg-bleu p-5 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-6">
         <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-white/15 sm:size-14">
@@ -128,6 +98,24 @@ export default async function Carnet() {
           </p>
         )}
       </section>
+
+      <Link href="/programme" className="flex flex-col gap-1 rounded-lg border-0 bg-bleu p-6 text-white hover:text-white hover:brightness-95">
+        <span className="text-xs font-bold tracking-wider text-white/80 uppercase">Séance du jour</span>
+        {duJour ? (
+          <>
+            <span className="font-serif text-xl">
+              {duJour.minutes} min : {duJour.epreuves.map((e) => e.nom).join(", ")}
+            </span>
+            <span className="text-xs text-white/80">Sur Pilotest · coche-la dans Programme une fois faite</span>
+          </>
+        ) : (
+          <span className="text-sm text-white/85">
+            {restantes === 0
+              ? "Toutes les séances de la semaine sont faites."
+              : `Pas de séance prévue aujourd'hui · ${restantes} à venir cette semaine`}
+          </span>
+        )}
+      </Link>
 
       {stats ? <CarteIndice indice={stats.indice} /> : null}
 
