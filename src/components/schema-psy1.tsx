@@ -14,7 +14,7 @@ const IMAGES_PILOTEST: Record<string, string> = {
   "piece-3d-rotations": "room_rotation",
   "memoire-de-travail-i": "working_memory1",
   "memoire-de-travail-ii": "working_memory2",
-  "matrices-de-raven": "raven",
+  "matrices-de-raven": "apm",
   "angles-a-saisir": "angles2",
   "suites-numeriques": "number_sequences",
   "lecture-de-textes-courts": "text_reading",
