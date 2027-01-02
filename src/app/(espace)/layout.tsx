@@ -47,7 +47,7 @@ export default async function LayoutEspace({ children }: { children: React.React
       <div className="mx-auto flex min-w-0 w-full max-w-6xl flex-1 flex-col">
         <main className="flex flex-1 flex-col gap-8 px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-28 md:px-12 md:py-12">
           {!supabase ? <Message type="erreur">{t.comptes.nonConfigure}</Message> : null}
-          {importAncien !== null && user ? <RappelImport ancien={importAncien} jamais={jamaisImporte} utilisateurId={user.id} /> : null}
+          {importAncien !== null && user ? <RappelImport ancien={importAncien} jamais={jamaisImporte} /> : null}
           {children}
         </main>
       </div>
