@@ -66,7 +66,6 @@ const GROUPES_LATERAUX = [
   {
     titre: "Outils",
     entrees: [
-      { href: "/copilote", nom: "Copilote", Icone: IconeProfil },
       {
         href: "/profil", nom: t.nav.profil, Icone: IconeProfil, exact: true,
         sousEntrees: [
