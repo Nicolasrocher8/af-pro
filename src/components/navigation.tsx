@@ -231,7 +231,23 @@ export function NavigationLaterale({ admin }: { admin: boolean }) {
   );
 }
 
-export function NavigationBas({ avatarUrl }: { avatarUrl: string | null }) {
+const TEINTS_AVATAR: Record<string, string> = {
+  clair: "🏻",
+  clair_moyen: "🏼",
+  moyen: "🏽",
+  fonce_moyen: "🏾",
+  fonce: "🏿",
+};
+
+export function NavigationBas({
+  avatarUrl,
+  avatarPilote,
+  avatarPiloteTeint,
+}: {
+  avatarUrl: string | null;
+  avatarPilote: string;
+  avatarPiloteTeint: string;
+}) {
   const chemin = usePathname();
   const liste = useRef<HTMLUListElement>(null);
   const gel = useGelNavigation(liste, chemin);
@@ -253,7 +269,11 @@ export function NavigationBas({ avatarUrl }: { avatarUrl: string | null }) {
               className="navigation-bas__lien group flex min-h-[4.25rem] flex-col items-center justify-center gap-1 text-[9px] font-semibold sm:text-[10px]"
             >
               {e.href === "/profil" && avatarUrl ? (
-                <img src={avatarUrl} alt="" className="size-6 rounded-full border border-filet object-cover" />
+                <img src={avatarUrl} alt="" className="size-7 rounded-full border-2 border-carte object-cover shadow-sm" />
+              ) : e.href === "/profil" ? (
+                <span aria-hidden="true" className="grid size-7 place-items-center rounded-full border-2 border-carte bg-surligneur text-base leading-none shadow-sm">
+                  {`${avatarPilote === "homme" ? "👨" : "👩"}${TEINTS_AVATAR[avatarPiloteTeint] ?? ""}\u200d✈️`}
+                </span>
               ) : (
                 <e.Icone taille={22} />
               )}

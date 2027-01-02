@@ -15,13 +15,17 @@ export default async function LayoutEspace({ children }: { children: React.React
   let importAncien: boolean | null = null;
   let jamaisImporte = false;
   let avatarUrl: string | null = null;
+  let avatarPilote = "femme";
+  let avatarPiloteTeint = "defaut";
   if (supabase && user) {
     const [{ data: adminData }, { data: dernierImport, error: erreurImport }, { data: profil }] = await Promise.all([
       supabase.rpc("est_admin"),
       supabase.from("imports").select("created_at").order("created_at", { ascending: false }).limit(1).maybeSingle(),
-      supabase.from("profiles").select("avatar_path").eq("id", user.id).maybeSingle(),
+      supabase.from("profiles").select("avatar_path, avatar_pilote, avatar_pilote_teint").eq("id", user.id).maybeSingle(),
     ]);
     admin = adminData === true;
+    avatarPilote = profil?.avatar_pilote ?? "femme";
+    avatarPiloteTeint = profil?.avatar_pilote_teint ?? "defaut";
     if (profil?.avatar_path) {
       const { data: avatar } = await supabase.storage.from("avatars").createSignedUrl(profil.avatar_path, 60 * 60);
       avatarUrl = avatar?.signedUrl ?? null;
@@ -57,7 +61,7 @@ export default async function LayoutEspace({ children }: { children: React.React
           {children}
         </main>
       </div>
-      <NavigationBas avatarUrl={avatarUrl} />
+      <NavigationBas avatarUrl={avatarUrl} avatarPilote={avatarPilote} avatarPiloteTeint={avatarPiloteTeint} />
     </div>
   );
 }

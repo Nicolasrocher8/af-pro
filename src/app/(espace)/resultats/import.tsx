@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import { useRouter } from "next/navigation";
 import { Bouton, Message } from "@/components/ui";
 import { signalerImportEnregistre } from "@/components/rappel-import";
+import { TutorielImport } from "./tutoriel-import";
 import { traiterImport, type EtatImport } from "./actions";
 
 const jour = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
@@ -186,15 +187,10 @@ export function ImportPilotest() {
         <a href="https://www.pilotest.com/fr/results" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-full bg-bleu px-5 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:shadow-md">
           Ouvrir mes résultats Pilotest <span aria-hidden="true">↗</span>
         </a>
-        <video controls playsInline preload="metadata" className="max-h-[70vh] w-full rounded-xl border border-filet bg-encre" aria-label="Tutoriel vidéo : exporter les résultats Pilotest et importer le CSV dans MyCadet">
-          <source src="/videos/tutoriel-import-pilotest.mov" type="video/quicktime" />
-          Ton navigateur ne peut pas lire cette vidéo. Télécharge le CSV avec le bouton Pilotest ci-dessus, puis sélectionne-le ici.
-        </video>
-        <ol className="grid gap-2 text-sm leading-5 sm:grid-cols-3">
-          <li><strong>1.</strong> Ouvre la page Pilotest avec le bouton ci-dessus.</li>
-          <li><strong>2.</strong> Télécharge le fichier de résultats au format CSV.</li>
-          <li><strong>3.</strong> Reviens ici et choisis ce fichier.</li>
-        </ol>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+          <TutorielImport onChoisirFichier={() => champ.current?.click()} />
+          <span className="text-xs text-doux">Les étapes vidéo sont découpées pour aller droit au bon moment.</span>
+        </div>
       </section>
       <label htmlFor="fichier" className="flex flex-col gap-2">
         <span className="font-serif text-xl font-medium">Importer un export Pilotest</span>
