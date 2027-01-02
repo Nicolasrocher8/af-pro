@@ -175,7 +175,7 @@ a[aria-current="page"]:is(:hover, :focus, :active) { color: var(--sur-encre); }
 :root[data-theme="sombre"] .compte-rebours-section,
 :root[data-theme="sombre"] .compte-rebours-section .text-encre,
 :root[data-theme="sombre"] .compte-rebours-section .text-encre\/70,
-:root[data-theme="sombre"] .compte-rebours-section .text-vert {
+:root[data-theme="sombre"] .compte-rebours-section .compte-rebours-lien {
   color: #1d1d32 !important;
 }
 .compte-rebours__chiffres::after {

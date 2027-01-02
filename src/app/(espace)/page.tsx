@@ -79,7 +79,7 @@ export default async function Carnet() {
         ) : (
           <p className="text-sm text-encre">
             Choisis la session PSY0 que tu vises dans ton programme pour lancer le compte à rebours.{" "}
-            <Link href="/programme#echeances" className="text-vert underline underline-offset-2">
+            <Link href="/programme#echeances" className="compte-rebours-lien text-vert underline underline-offset-2">
               Choisir ma session
             </Link>{" "}
           </p>
