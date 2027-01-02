@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SchemaPsy0 } from "@/components/schema-psy0";
 import { MarquerCoursTermine } from "@/components/progression-cours";
+import { BoutonEntrainement } from "@/components/bouton-entrainement";
 import { EXERCICES_PSY1, exercicePsy1 } from "@/lib/contenus/psy1-exercices";
 
 export function generateStaticParams() {
@@ -83,8 +84,9 @@ export default async function PageExercicePsy1({ params }: { params: Promise<{ s
       <section className="rounded-xl border border-filet bg-carte p-5 sm:p-6" aria-labelledby="sources">
         <h2 id="sources" className="text-lg">Sources et limites</h2>
         <p className="mt-2 max-w-prose text-sm leading-6 text-doux">Air France ne publie pas la liste détaillée de ses tests à l&apos;avance. Les formats décrits proviennent du catalogue de préparation Pilotest et, pour les nouveautés, du compte rendu de la session cadets d&apos;octobre 2026. Les conseils sont des méthodes d&apos;entraînement MyCadet. Le programme, l&apos;ordre, les consignes et le barème de la prochaine session peuvent différer; le jour J, les instructions affichées font foi.</p>
-        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
-          <a href={exercice.source} target="_blank" rel="noopener noreferrer" className="text-bleu underline underline-offset-2">Voir la fiche Pilotest ↗</a>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <BoutonEntrainement theme="psy1" slug={slug} source={exercice.source} />
+          <a href={exercice.source} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-doux underline underline-offset-2">Voir la source ↗</a>
           <a href="https://corporate.airfrance.com/fr/pilote-de-ligne" target="_blank" rel="noopener noreferrer" className="text-bleu underline underline-offset-2">Sélection pilote Air France ↗</a>
         </div>
       </section>

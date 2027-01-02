@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SchemaPsy0 } from "@/components/schema-psy0";
 import { MarquerCoursTermine } from "@/components/progression-cours";
+import { BoutonEntrainement } from "@/components/bouton-entrainement";
 import { EXERCICES_PSY0, exercicePsy0 } from "@/lib/contenus/psy0-exercices";
 
 export function generateStaticParams() {
@@ -82,7 +83,10 @@ export default async function PageExercicePsy0({ params }: { params: Promise<{ s
       <section className="rounded-xl border border-filet bg-carte p-5 sm:p-6" aria-labelledby="sources">
         <h2 id="sources" className="text-lg">Sources et limites</h2>
         <p className="mt-2 max-w-prose text-sm leading-6 text-doux">Les formats mentionnés sont ceux du catalogue de préparation Pilotest, susceptible d&apos;évoluer. Cela ne constitue pas une confirmation de la composition de la prochaine session Air France. Les méthodes sont des conseils d&apos;entraînement MyCadet; vérifie toujours les consignes officielles affichées le jour de l&apos;épreuve.</p>
-        <a href={exercice.source} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-semibold text-bleu underline underline-offset-2">Voir la source Pilotest ou Air France ↗</a>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <BoutonEntrainement theme="psy0" slug={slug} source={exercice.source} />
+          <a href={exercice.source} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-doux underline underline-offset-2">Voir la source ↗</a>
+        </div>
       </section>
 
       <nav className="grid gap-3 border-t border-filet pt-5 sm:grid-cols-2" aria-label="Navigation entre les fiches">
