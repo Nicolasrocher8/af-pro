@@ -17,10 +17,6 @@ import type { chargerStats } from "@/lib/stats/donnees";
 type Stats = NonNullable<Awaited<ReturnType<typeof chargerStats>>>;
 type ImportLigne = { id: string; fichier_nom: string; lignes_lues: number; nouvelles: number; deja_importees: number; rejetees: number; identiques_dans_fichier: number; rejets: unknown; created_at: string };
 
-function LogoAirFrance() {
-  return <img src="https://upload.wikimedia.org/wikipedia/commons/4/44/Air_France_Logo.svg" alt="Air France" className="h-10 w-24 rounded-lg border border-filet/60 bg-white p-1.5 object-contain" />;
-}
-
 const dateLongue = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "Europe/Paris" });
 const dateHeure = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Paris" });
 const moisParis = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", timeZone: "Europe/Paris" });
@@ -163,7 +159,7 @@ export function DashboardResultats({ stats, imports, derniereAnalyse, premierExp
       <div className="flex flex-col gap-6">
         <header className="flex flex-col gap-2">
           <p className="text-xs font-bold tracking-[.16em] text-ocre uppercase">Dossier de préparation</p>
-          <div className="flex flex-wrap items-center gap-3"><h1 className="font-serif text-3xl font-medium sm:text-4xl">Mes résultats</h1><LogoAirFrance /></div>
+          <h1 className="font-serif text-3xl font-medium sm:text-4xl">Mes résultats</h1>
           <p className="max-w-2xl text-sm leading-6 text-doux">Ton espace de suivi personnel s&apos;active avec ton premier export Pilotest.</p>
         </header>
 
@@ -208,7 +204,7 @@ export function DashboardResultats({ stats, imports, derniereAnalyse, premierExp
   }
 
   if (!stats) {
-    return <><header className="flex flex-col gap-2"><p className="text-xs font-bold tracking-[.16em] text-ocre uppercase">Dossier de préparation</p><div className="flex flex-wrap items-center gap-3"><h1 className="font-serif text-3xl font-medium sm:text-4xl">Mes résultats</h1><LogoAirFrance /></div><p className="max-w-2xl text-sm leading-6 text-doux">Retrouve ici ton niveau, tes tendances et le détail de chaque exercice.</p></header><ImportPilotest /></>;
+    return <><header className="flex flex-col gap-2"><p className="text-xs font-bold tracking-[.16em] text-ocre uppercase">Dossier de préparation</p><h1 className="font-serif text-3xl font-medium sm:text-4xl">Mes résultats</h1><p className="max-w-2xl text-sm leading-6 text-doux">Retrouve ici ton niveau, tes tendances et le détail de chaque exercice.</p></header><ImportPilotest /></>;
   }
 
   const g = stats.global;
@@ -254,10 +250,7 @@ export function DashboardResultats({ stats, imports, derniereAnalyse, premierExp
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
           <p className="text-xs font-bold tracking-[.16em] text-ocre uppercase">Dossier de préparation · données personnelles</p>
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-serif text-3xl font-medium sm:text-4xl">Mes résultats</h1>
-            <LogoAirFrance />
-          </div>
+          <h1 className="font-serif text-3xl font-medium sm:text-4xl">Mes résultats</h1>
           <p className="max-w-2xl text-sm leading-6 text-doux">Le détail de ton entraînement, analysé à partir des exports Pilotest et de tes activités MyCadet.</p>
         </div>
         <a href="#import-pilotest" className="rounded-full bg-bleu px-5 py-3 text-sm font-semibold text-white hover:opacity-90">Actualiser mes données ↗</a>
