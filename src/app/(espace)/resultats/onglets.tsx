@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import styles from "./resultats.module.css";
 
 const ONGLETS = [
   { id: "synthese", label: "Synthèse" },
@@ -79,7 +80,7 @@ export function PanneauResultats({ id, children }: { id: IdOnglet; children: Rea
   const actif = useContext(OngletActif);
   if (actif === null) throw new Error("PanneauResultats doit être placé dans OngletsResultats.");
   return (
-    <div id={`panneau-resultats-${id}`} role="tabpanel" aria-labelledby={`onglet-resultats-${id}`} tabIndex={0} hidden={actif !== id} className="pt-1 outline-none">
+    <div id={`panneau-resultats-${id}`} role="tabpanel" aria-labelledby={`onglet-resultats-${id}`} tabIndex={0} hidden={actif !== id} className={`pt-1 outline-none ${actif === id ? styles.panneauActif : ""}`}>
       {children}
     </div>
   );

@@ -1,0 +1,69 @@
+.panneauActif > section,
+.panneauActif > div {
+  animation: entree-panneau 440ms cubic-bezier(.2, .75, .25, 1) both;
+}
+
+.panneauActif > :nth-child(2) { animation-delay: 55ms; }
+.panneauActif > :nth-child(3) { animation-delay: 100ms; }
+.panneauActif > :nth-child(4) { animation-delay: 145ms; }
+
+.panneauActif :global([data-resultat-entree]) {
+  animation: entree-donnee 520ms cubic-bezier(.2, .75, .25, 1) both;
+}
+
+.panneauActif :global([data-resultat-entree]:nth-child(2)) { animation-delay: 55ms; }
+.panneauActif :global([data-resultat-entree]:nth-child(3)) { animation-delay: 100ms; }
+.panneauActif :global([data-resultat-entree]:nth-child(4)) { animation-delay: 145ms; }
+
+.panneauActif :global([role="progressbar"] [data-resultat-jauge]) {
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: remplissage-jauge 780ms cubic-bezier(.2, .75, .25, 1) both;
+}
+
+.panneauActif :global([data-resultat-barre]) {
+  transform: scaleY(.08);
+  transform-origin: center bottom;
+  animation: apparition-barre 480ms cubic-bezier(.2, .75, .25, 1) both;
+}
+
+.panneauActif :global(svg[data-resultat-courbe]) {
+  transform-origin: center;
+  animation: apparition-courbe 620ms cubic-bezier(.2, .75, .25, 1) both;
+}
+
+@keyframes entree-panneau {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes entree-donnee {
+  from { opacity: 0; transform: translateY(7px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes remplissage-jauge {
+  to { transform: scaleX(1); }
+}
+
+@keyframes apparition-barre {
+  to { transform: scaleY(1); }
+}
+
+@keyframes apparition-courbe {
+  from { opacity: 0; transform: scale(.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panneauActif > section,
+  .panneauActif > div,
+  .panneauActif :global([data-resultat-entree]),
+  .panneauActif :global([role="progressbar"] [data-resultat-jauge]),
+  .panneauActif :global([data-resultat-barre]),
+  .panneauActif :global(svg[data-resultat-courbe]) {
+    animation: none;
+    transform: none;
+    opacity: 1;
+  }
+}

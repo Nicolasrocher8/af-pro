@@ -54,7 +54,7 @@ function Progression({ valeur, couleur = "bg-bleu", titre }: { valeur: number; c
   const bornee = Math.max(0, Math.min(100, valeur));
   return (
     <div className="h-2 overflow-hidden rounded-full bg-surligneur" role="progressbar" aria-label={titre} aria-valuemin={0} aria-valuemax={100} aria-valuenow={bornee}>
-      <div className={`h-full rounded-full ${couleur}`} style={{ width: `${bornee}%` }} />
+      <div data-resultat-jauge="" className={`h-full rounded-full ${couleur}`} style={{ width: `${bornee}%` }} />
     </div>
   );
 }
@@ -64,7 +64,7 @@ function Anneau({ valeur, taille = 108, couleur = "var(--bleu)", label }: { vale
   const circonference = 2 * Math.PI * rayon;
   const affiche = valeur === null ? 0 : Math.max(0, Math.min(100, valeur));
   return (
-    <svg width={taille} height={taille} viewBox="0 0 100 100" role="img" aria-label={valeur === null ? `${label} : pas encore mesuré` : `${label} : ${valeur} sur 100`}>
+    <svg data-resultat-courbe="" width={taille} height={taille} viewBox="0 0 100 100" role="img" aria-label={valeur === null ? `${label} : pas encore mesuré` : `${label} : ${valeur} sur 100`}>
       <circle cx="50" cy="50" r={rayon} fill="none" stroke="var(--filet)" strokeWidth="9" />
       <circle cx="50" cy="50" r={rayon} fill="none" stroke={valeur === null ? "var(--filet)" : couleur} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${circonference * affiche / 100} ${circonference}`} transform="rotate(-90 50 50)" />
       <text x="50" y="48" textAnchor="middle" fill="var(--encre)" fontSize="23" fontWeight="700">{valeur ?? "—"}</text>
@@ -79,7 +79,7 @@ function MiniHistogramme({ points, titre }: { points: { stanine: number; scorePc
   return (
     <div className="flex h-14 items-end gap-1 rounded-lg bg-surligneur px-2 py-1" role="img" aria-label={`${titre} : ${visibles.length} derniers résultats, Stanine de 1 à 9`}>
       {visibles.map((point, index) => (
-        <span key={`${point.faiteLe}-${index}`} className={`min-w-1 flex-1 rounded-t-sm ${index >= visibles.length - 5 ? "bg-bleu" : "bg-bleu/35"}`} style={{ height: `${Math.max(10, (point.stanine / 9) * 100)}%` }} title={`${dateLongue.format(new Date(point.faiteLe))} · ${point.scorePct}% · Stanine ${point.stanine}`} />
+        <span data-resultat-barre="" key={`${point.faiteLe}-${index}`} className={`min-w-1 flex-1 rounded-t-sm ${index >= visibles.length - 5 ? "bg-bleu" : "bg-bleu/35"}`} style={{ height: `${Math.max(10, (point.stanine / 9) * 100)}%`, animationDelay: `${Math.min(index, 9) * 35}ms` }} title={`${dateLongue.format(new Date(point.faiteLe))} · ${point.scorePct}% · Stanine ${point.stanine}`} />
       ))}
     </div>
   );
@@ -87,7 +87,7 @@ function MiniHistogramme({ points, titre }: { points: { stanine: number; scorePc
 
 function Metric({ label, value, note, tone = "" }: { label: string; value: string; note: string; tone?: string }) {
   return (
-    <div className="flex min-h-28 flex-col justify-between gap-3 rounded-xl border border-filet bg-carte p-4">
+    <div data-resultat-entree="" className="flex min-h-28 flex-col justify-between gap-3 rounded-xl border border-filet bg-carte p-4">
       <p className="text-xs font-medium text-doux">{label}</p>
       <div>
         <p className={`font-serif text-2xl font-semibold tabular-nums sm:text-3xl ${tone}`}>{value}</p>
@@ -100,7 +100,7 @@ function Metric({ label, value, note, tone = "" }: { label: string; value: strin
 function CarteEpreuve({ epreuve, aptitude }: { epreuve: Stats["epreuves"][number]; aptitude: string }) {
   const couleur = epreuve.tendance === "hausse" ? "text-vert" : epreuve.tendance === "baisse" ? "text-corail" : "text-doux";
   return (
-    <article className="flex flex-col gap-4 rounded-xl border border-filet bg-carte p-4 sm:p-5">
+    <article data-resultat-entree="" className="flex flex-col gap-4 rounded-xl border border-filet bg-carte p-4 sm:p-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[0.68rem] font-bold tracking-[.12em] text-ocre uppercase">{aptitude}</p>
@@ -160,7 +160,7 @@ export function DashboardResultats({ stats, imports, derniereAnalyse, premierExp
       <div className="flex flex-col gap-6">
         <header className="flex flex-col gap-2">
           <p className="text-xs font-bold tracking-[.16em] text-ocre uppercase">Dossier de préparation</p>
-          <h1 className="font-serif text-3xl font-medium sm:text-4xl">Mes résultats</h1>
+          <h1 className="font-serif text-2xl font-medium leading-tight tracking-tight sm:text-3xl">Mes résultats</h1>
           <p className="max-w-2xl text-sm leading-6 text-doux">Ton espace de suivi personnel s&apos;active avec ton premier export Pilotest.</p>
         </header>
 
@@ -205,7 +205,7 @@ export function DashboardResultats({ stats, imports, derniereAnalyse, premierExp
   }
 
   if (!stats) {
-    return <><header className="flex flex-col gap-2"><p className="text-xs font-bold tracking-[.16em] text-ocre uppercase">Dossier de préparation</p><h1 className="font-serif text-3xl font-medium sm:text-4xl">Mes résultats</h1><p className="max-w-2xl text-sm leading-6 text-doux">Retrouve ici ton niveau, tes tendances et le détail de chaque exercice.</p></header><ImportPilotest /></>;
+    return <><header className="flex flex-col gap-2"><p className="text-xs font-bold tracking-[.16em] text-ocre uppercase">Dossier de préparation</p><h1 className="font-serif text-2xl font-medium leading-tight tracking-tight sm:text-3xl">Mes résultats</h1><p className="max-w-2xl text-sm leading-6 text-doux">Retrouve ici ton niveau, tes tendances et le détail de chaque exercice.</p></header><ImportPilotest /></>;
   }
 
   const g = stats.global;
@@ -251,7 +251,7 @@ export function DashboardResultats({ stats, imports, derniereAnalyse, premierExp
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
           <p className="text-xs font-bold tracking-[.16em] text-ocre uppercase">Dossier de préparation · données personnelles</p>
-          <h1 className="font-serif text-3xl font-medium sm:text-4xl">Mes résultats</h1>
+          <h1 className="font-serif text-2xl font-medium leading-tight tracking-tight sm:text-3xl">Mes résultats</h1>
           <p className="max-w-2xl text-sm leading-6 text-doux">Le détail de ton entraînement, analysé à partir des exports Pilotest et de tes activités MyCadet.</p>
         </div>
         <a href="#import-pilotest" className="rounded-full bg-bleu px-5 py-3 text-sm font-semibold text-white hover:opacity-90">Actualiser mes données ↗</a>

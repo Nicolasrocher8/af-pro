@@ -90,7 +90,7 @@ export function EvolutionResultats({ jours, tentatives }: { jours: Jour[]; tenta
       </div>
 
       <div className="overflow-x-auto">
-        <svg role="img" aria-labelledby="evolution-svg-titre evolution-svg-description" viewBox="0 0 700 205" className="block min-w-[36rem] w-full">
+        <svg data-resultat-courbe="" role="img" aria-labelledby="evolution-svg-titre evolution-svg-description" viewBox="0 0 700 205" className="block min-w-[36rem] w-full">
           <title id="evolution-svg-titre">Temps estimé sur Pilotest et évolution des Stanines</title>
           <desc id="evolution-svg-description">Les barres représentent le temps estimé chaque semaine. La ligne représente la moyenne des Stanines des résultats importés.</desc>
           {[0, 0.5, 1].map((fraction) => {
