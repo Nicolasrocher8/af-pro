@@ -197,7 +197,7 @@ Ordre : 6a vérifications (0 €) · 6b nom de domaine et e-mails · 6c bêta fe
 - Améliorations de fonctions (2 janvier 2027, demande de Nicolas) :
   Accueil : la séance du jour se coche directement (« J'ai fait cette séance », « Annuler »), la prochaine séance proposée s'affiche avec son jour (`seance-accueil.tsx`, `bouton-seance.tsx`). Corrigé : l'accueil ignorait les séances déplacées dans le Programme ; une séance faite en faisait réapparaître une autre le jour même ; une séance déplacée puis manquée n'était plus reproposée.
   Cours : recherche dans tous les cours (sans accents ni majuscules), raccourci « À suivre » vers le prochain cours non terminé, pastille « Terminé » sur les cartes (suivi gardé sur l'appareil, comme avant).
-  Guide d'import : vidéo passée de .mov (9 Mo, refusée par certains navigateurs) à .mp4 (environ 1 Mo), avec les scores, les dates et le nom du fichier floutés. ⚠️ L'ancien fichier `public/videos/tutoriel-import-pilotest.mov`, non flouté, n'est plus utilisé mais reste accessible aux comptes connectés : à retirer avec l'accord de Nicolas.
+  Guide d'import : vidéo passée de .mov (9 Mo, refusée par certains navigateurs) à .mp4 (environ 1 Mo), avec les scores, les dates et le nom du fichier floutés. L'ancien fichier .mov, non flouté, est retiré du site avec l'accord de Nicolas (il reste dans l'historique du dépôt).
   Vérifié : types, construction, aperçu PC et iPhone avec des données d'exemple. Non vérifié : enregistrement réel dans un compte connecté ; `npm test` non lancé.
 - Prochaine séance : traiter les retours de la bêta ; puis 6d (démarches de Nicolas) et 6e (passage au payant, chaque dépense avec son accord).
 
