@@ -186,22 +186,10 @@ export function ImportPilotest() {
         <a href="https://www.pilotest.com/fr/results" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-full bg-bleu px-5 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:shadow-md">
           Ouvrir mes résultats Pilotest <span aria-hidden="true">↗</span>
         </a>
-        <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-2" role="img" aria-label="Tutoriel animé : ouvrir Pilotest, télécharger le fichier CSV, puis le déposer dans MyCadet">
-          <div className="import-tuto-etape import-tuto-etape--pilotest flex min-h-20 flex-col items-center justify-center gap-1 rounded-xl border border-filet bg-carte p-2 text-center">
-            <span className="grid size-8 place-items-center rounded-full bg-bleu/10 text-lg font-bold text-bleu">P</span>
-            <span className="text-[0.68rem] font-semibold">Pilotest</span>
-          </div>
-          <span aria-hidden="true" className="import-tuto-fichier text-vert">→</span>
-          <div className="import-tuto-etape import-tuto-etape--csv flex min-h-20 flex-col items-center justify-center gap-1 rounded-xl border border-filet bg-carte p-2 text-center">
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-8 text-ocre" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10z"/><path d="M13 3v7h7M8 15h8M8 18h6"/></svg>
-            <span className="text-[0.68rem] font-semibold">Ton fichier CSV</span>
-          </div>
-          <span aria-hidden="true" className="import-tuto-fichier text-vert">→</span>
-          <div className="import-tuto-etape import-tuto-etape--mycadet flex min-h-20 flex-col items-center justify-center gap-1 rounded-xl border border-filet bg-carte p-2 text-center">
-            <span className="grid size-8 place-items-center rounded-full bg-jaune text-sm font-black text-encre">M</span>
-            <span className="text-[0.68rem] font-semibold">MyCadet</span>
-          </div>
-        </div>
+        <video controls playsInline preload="metadata" className="max-h-[70vh] w-full rounded-xl border border-filet bg-encre" aria-label="Tutoriel vidéo : exporter les résultats Pilotest et importer le CSV dans MyCadet">
+          <source src="/videos/tutoriel-import-pilotest.mov" type="video/quicktime" />
+          Ton navigateur ne peut pas lire cette vidéo. Télécharge le CSV avec le bouton Pilotest ci-dessus, puis sélectionne-le ici.
+        </video>
         <ol className="grid gap-2 text-sm leading-5 sm:grid-cols-3">
           <li><strong>1.</strong> Ouvre la page Pilotest avec le bouton ci-dessus.</li>
           <li><strong>2.</strong> Télécharge le fichier de résultats au format CSV.</li>
