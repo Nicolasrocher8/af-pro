@@ -68,6 +68,7 @@ export async function chargerStats() {
   const global = statsGlobales(tentatives, epreuves);
   return {
     epreuves,
+    referentiel: (referentiel.data ?? []).map((r) => ({ epreuve: r.nom_pilotest, aptitudeId: r.aptitude_id, phases: r.phases ?? [] })),
     calendrier: calendrierEntrainement(tentatives),
     aptitudes: parAptitude,
     global,
@@ -78,6 +79,8 @@ export async function chargerStats() {
       phasesParEpreuve: Object.fromEntries((referentiel.data ?? []).map((r) => [r.nom_pilotest, r.phases ?? []])),
     }),
     culture,
+    anglais,
+    tempsCoursPsy2Secondes,
     aDecouvrir,
   };
 }

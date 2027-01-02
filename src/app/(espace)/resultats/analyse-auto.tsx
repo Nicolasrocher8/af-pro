@@ -1,12 +1,11 @@
 import type { ReponseAnalyse } from "@/lib/analyse/controle";
-import { IconeIA } from "@/components/icone-ia";
 
 /** Analyse rédigée par l'appli à partir des chiffres (sans IA), recalculée à chaque affichage. */
 export function AnalyseAuto({ analyse, tendance }: { analyse: ReponseAnalyse | null; tendance: string }) {
   return (
     <section className="flex flex-col gap-4 rounded-lg border border-filet bg-carte p-5" aria-labelledby="titre-analyse">
       <h2 id="titre-analyse" className="flex flex-wrap items-center gap-x-2 gap-y-1 font-serif text-xl font-medium">
-        <span>Analyse de tes résultats par l&apos;IA</span><IconeIA />
+        <span>Synthèse automatique de tes résultats</span>
       </h2>
       <p className="rounded bg-surligneur px-3 py-2.5 text-sm leading-5">{tendance}</p>
       {analyse ? (
