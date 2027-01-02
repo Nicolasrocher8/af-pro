@@ -272,9 +272,9 @@ export function DashboardResultats({ stats, imports, derniereAnalyse, premierExp
         <a href="#imports" className="whitespace-nowrap rounded-full px-3 py-2 text-doux hover:bg-surligneur">Exports</a>
       </nav>
 
-      <section id="synthese" className="scroll-mt-8 overflow-hidden rounded-2xl border border-filet bg-carte" aria-labelledby="titre-synthese">
-        <div className="grid gap-6 bg-surligneur/60 p-5 sm:p-7 lg:grid-cols-[1.15fr_.85fr]">
-          <div className="flex flex-col justify-between gap-6">
+      <section id="synthese" className="scroll-mt-8" aria-labelledby="titre-synthese">
+        <div className="grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
+          <div className="flex flex-col gap-6 rounded-2xl border border-filet bg-surligneur/60 p-5 sm:p-7">
             <div>
               <p className="text-xs font-bold tracking-[.14em] text-bleu uppercase">Indice de préparation</p>
               <h2 id="titre-synthese" className="mt-2 font-serif text-2xl font-medium">Une lecture d’ensemble de tes acquis</h2>
@@ -290,7 +290,7 @@ export function DashboardResultats({ stats, imports, derniereAnalyse, premierExp
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 rounded-xl border border-filet bg-carte p-4 sm:p-5">
+          <div className="flex flex-col gap-3 rounded-2xl border border-filet bg-carte p-4 sm:p-5">
             <div className="flex items-baseline justify-between gap-3"><h3 className="font-serif text-xl font-semibold">Ce qui compose l’indice</h3><span className="text-xs text-doux">poids de base</span></div>
             {stats.indice.composantes.map((composante) => (
               <div key={composante.id} className="flex flex-col gap-1.5 border-t border-filet pt-3 first:border-0 first:pt-0">
