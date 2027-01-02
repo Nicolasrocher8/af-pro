@@ -9,6 +9,8 @@ const SLUGS: Record<string, string> = {
   "formes et couleurs": "formes",
   "memory 2 back couleurs": "m2back_color",
   "m2 back numerique": "m2back_numerique",
+  "empilements": "empilements",
+  "formes glissees i": "formes_glissees",
   "billes": "billes",
   "cubes 2d 3d": "cubes_psy0",
   "cubes 2d 3d psy0 air france": "cubes_psy0",
@@ -17,6 +19,7 @@ const SLUGS: Record<string, string> = {
   "boites a mots": "boxes",
   "mots en etoile": "mots_en_etoile",
   "lecture de textes": "francais",
+  "trouvez l intrus air france": "intrus_air_france",
   "lecture de textes courts": "francais",
   "psychomoteur psy0": "psychomot0",
   "psychomoteur psy0 af cadet": "psychomot0",
@@ -43,6 +46,8 @@ const SLUGS: Record<string, string> = {
   "matrices de raven": "raven",
   "angles a saisir": "angles2",
   "suites numeriques": "number_sequences",
+  "series logiques": "series_psy0_af",
+  "un mot sur deux": "un_mot_sur_deux",
 };
 
 function normaliser(nom: string) {

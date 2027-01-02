@@ -5,6 +5,7 @@ import { getUtilisateur } from "@/lib/supabase/server";
 import { FormulaireReglages } from "./formulaires";
 import { Seances } from "./seances";
 import { SeanceLibre } from "./seance-libre";
+import { CatalogueEpreuves } from "./catalogue-epreuves";
 
 export const metadata: Metadata = { title: "Programme" };
 
@@ -76,6 +77,8 @@ export default async function Programme() {
           aptitudes pas encore travaillées sont proposées. Il se met à jour après chaque import.
         </p>
       </section>
+
+      <CatalogueEpreuves />
 
       <section className="flex flex-col gap-3">
         <div>
