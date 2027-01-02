@@ -26,9 +26,6 @@ const SLUGS: Record<string, string> = {
   "pilapt suivi ils": "cross",
   "pilapt pilotage ils": "cross",
   "culture aeronautique psy0 cadets air france": "culture_generale_aero_cadet_air_france",
-  "anglais preselection cadets air france": "vtest_psy0_af",
-  "anglais preselection cadets air france vtest": "vtest_psy0_af",
-  "anglais cadets af": "vtest_psy0_af",
   "psychomoteur enac": "psychomot",
   "calcul mental 1": "calcul_mental1",
   "calcul mental 2": "calcul_mental2",
@@ -90,12 +87,22 @@ function normaliser(nom: string) {
     .trim();
 }
 
+const ANCIENS_TESTS_ANGLAIS_CADETS = new Set([
+  "anglais preselection cadets air france",
+  "anglais preselection cadets air france vtest",
+  "anglais cadets af",
+]);
+
+export function estAncienTestAnglaisCadets(nom: string) {
+  return ANCIENS_TESTS_ANGLAIS_CADETS.has(normaliser(nom));
+}
+
 export function lienPilotest(epreuve: string) {
   const slug = SLUGS[normaliser(epreuve)];
   if (!slug) return { href: SELECTION, action: "Voir les tests sur Pilotest", image: null };
   return {
     href: `${BASE}${slug}`,
-    action: slug === "vtest_psy0_af" ? "Voir la page du test" : "Ouvrir l’exercice",
+    action: "Ouvrir l’exercice",
     image: IMAGES[slug] ? (slug === "pair_ou_impair" ? "/images/psy0/pair-ou-impair.png" : `https://www.pilotest.com/images/tests_img/${IMAGES[slug]}/fr-640.png`) : null,
   };
 }

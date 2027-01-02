@@ -4,6 +4,7 @@
  * Le programme est recalculé à chaque affichage à partir des statistiques : il s'adapte après chaque import.
  */
 import type { StatsEpreuve } from "../stats/calculs";
+import { estAncienTestAnglaisCadets } from "./liens-pilotest";
 
 /** Épreuve du référentiel jamais tentée, rattachée à une aptitude pas encore travaillée. */
 export type ADecouvrir = { epreuve: string; aptitudeId: string; aptitude: string };
@@ -75,8 +76,8 @@ export function construireProgramme(
   const nouvelles = new Map<string, ADecouvrir>();
   for (const d of aDecouvrir) if (!nouvelles.has(d.aptitudeId)) nouvelles.set(d.aptitudeId, d); // une épreuve par aptitude
   const triees: Candidat[] = [
-    ...epreuves.map((e) => ({ nom: e.epreuve, aptitudeId: e.aptitudeId, tentatives: e.tentatives, ...besoin(e) })),
-    ...[...nouvelles.values()].map((d) => ({
+    ...epreuves.filter((e) => !estAncienTestAnglaisCadets(e.epreuve)).map((e) => ({ nom: e.epreuve, aptitudeId: e.aptitudeId, tentatives: e.tentatives, ...besoin(e) })),
+    ...[...nouvelles.values()].filter((d) => !estAncienTestAnglaisCadets(d.epreuve)).map((d) => ({
       nom: d.epreuve,
       aptitudeId: d.aptitudeId,
       tentatives: 0,

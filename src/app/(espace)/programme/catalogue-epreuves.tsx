@@ -9,11 +9,9 @@ const GROUPES = [
   { nom: "Connaissances aéronautiques", symbole: "✈", epreuves: ["Culture aéronautique psy0 cadets Air France"] },
   { nom: "Verbale", symbole: "▤", epreuves: ["Boîtes à mots"] },
   { nom: "Mémorisation", symbole: "▣", epreuves: ["Memory 2 Back couleurs"] },
-  { nom: "Anglais", symbole: "◎", epreuves: ["Anglais présélection cadets Air France (VTest)"] },
 ] as const;
 
 const RETIREES = [
-  "Anglais présélection cadets Air France",
   "Empilements",
   "Formes glissées - I",
   "M2 Back numérique",
