@@ -6,7 +6,6 @@ import { useLayoutEffect, useRef } from "react";
 import { textes } from "@/i18n";
 import {
   IconeAdmin,
-  IconeAnglais,
   IconeCarnet,
   IconeCours,
   IconeProfil,
@@ -50,15 +49,6 @@ const GROUPES_LATERAUX = [
           { href: "/cours/psy2", nom: "PSY2" },
           { href: "/cours/culture", nom: "Culture aéronautique" },
           { href: "/cours/histoire-air-france", nom: "Histoire Air France" },
-        ],
-      },
-      {
-        href: "/anglais", nom: "Anglais", Icone: IconeAnglais, exact: true,
-        sousEntrees: [
-          { href: "/anglais/test", nom: "Test de niveau" },
-          { href: "/anglais/vocabulaire", nom: "Vocabulaire" },
-          { href: "/anglais/ecoute", nom: "Compréhension orale" },
-          { href: "/anglais/oral", nom: "Expression orale" },
         ],
       },
     ],
