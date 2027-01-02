@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { Bouton, Message } from "@/components/ui";
+import { signalerImportEnregistre } from "@/components/rappel-import";
 import { traiterImport, type EtatImport } from "./actions";
 
 const jour = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
@@ -20,6 +21,10 @@ export function ImportPilotest() {
   const [fichier, setFichier] = useState<File | null>(null);
   const [, demarrer] = useTransition();
   const champ = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (etat.etape === "fait") signalerImportEnregistre();
+  }, [etat.etape]);
 
   // Le fichier reste en mémoire dans la page entre l'aperçu et la confirmation ; le serveur le relit à chaque étape.
   const lancer = (mode: "apercu" | "importer" | "annuler") => {

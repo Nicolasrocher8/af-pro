@@ -2,6 +2,7 @@ import Link from "next/link";
 import { EcranLancement } from "@/components/ecran-lancement";
 import { NavigationBas, NavigationLaterale } from "@/components/navigation";
 import { Logo, Message } from "@/components/ui";
+import { RappelImport } from "@/components/rappel-import";
 import { textes } from "@/i18n";
 import { getUtilisateur } from "@/lib/supabase/server";
 import { seDeconnecter } from "../(compte)/actions";
@@ -11,9 +12,18 @@ const t = textes();
 export default async function LayoutEspace({ children }: { children: React.ReactNode }) {
   const { supabase, user } = await getUtilisateur();
   let admin = false;
+  let importAncien: boolean | null = null;
+  let jamaisImporte = false;
   if (supabase && user) {
-    const { data } = await supabase.rpc("est_admin");
-    admin = data === true;
+    const [{ data: adminData }, { data: dernierImport, error: erreurImport }] = await Promise.all([
+      supabase.rpc("est_admin"),
+      supabase.from("imports").select("created_at").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    ]);
+    admin = adminData === true;
+    if (!erreurImport) {
+      jamaisImporte = !dernierImport;
+      importAncien = !dernierImport || Date.now() - new Date(dernierImport.created_at).getTime() > 14 * 24 * 60 * 60 * 1000;
+    }
   }
   return (
     <div className="flex min-h-dvh w-full">
@@ -37,6 +47,7 @@ export default async function LayoutEspace({ children }: { children: React.React
       <div className="mx-auto flex min-w-0 w-full max-w-6xl flex-1 flex-col">
         <main className="flex flex-1 flex-col gap-8 px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-28 md:px-12 md:py-12">
           {!supabase ? <Message type="erreur">{t.comptes.nonConfigure}</Message> : null}
+          {importAncien !== null && user ? <RappelImport ancien={importAncien} jamais={jamaisImporte} utilisateurId={user.id} /> : null}
           {children}
         </main>
       </div>
