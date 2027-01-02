@@ -50,6 +50,37 @@ const SLUGS: Record<string, string> = {
   "un mot sur deux": "un_mot_sur_deux",
 };
 
+const IMAGES: Record<string, string> = {
+  dominos: "dominos",
+  grille_calculs: "grille_calculs",
+  pair_ou_impair: "pair_ou_impair",
+  airways: "airways",
+  formes: "formes",
+  m2back_color: "m2back_color",
+  billes: "billes",
+  cubes_psy0: "cubes_psy0",
+  formes_glissees2: "formes_glissees2",
+  objets3d: "objets3d",
+  boxes: "boxes",
+  psychomot0: "psychomot0",
+  psychomot: "psychomot",
+  calcul_mental1: "calcul_mental1",
+  calcul_mental2: "calcul_mental2",
+  calcul_mental3: "calcul_mental3",
+  calcul_mental4: "calcul_mental4",
+  changing_matrix: "changing_matrix",
+  efg: "efg",
+  cubes_psy1_cadets: "cubes_psy1_cadets",
+  compteurs: "compteurs",
+  room_rotation: "room_rotation",
+  working_memory1: "working_memory1",
+  working_memory2: "working_memory2",
+  raven: "apm",
+  angles2: "angles2",
+  number_sequences: "number_sequences",
+  text_reading: "text_reading",
+};
+
 function normaliser(nom: string) {
   return nom
     .normalize("NFD")
@@ -61,9 +92,10 @@ function normaliser(nom: string) {
 
 export function lienPilotest(epreuve: string) {
   const slug = SLUGS[normaliser(epreuve)];
-  if (!slug) return { href: SELECTION, action: "Voir les tests sur Pilotest" };
+  if (!slug) return { href: SELECTION, action: "Voir les tests sur Pilotest", image: null };
   return {
     href: `${BASE}${slug}`,
     action: slug === "vtest_psy0_af" ? "Voir la page du test" : "Ouvrir l’exercice",
+    image: IMAGES[slug] ? (slug === "pair_ou_impair" ? "/images/psy0/pair-ou-impair.png" : `https://www.pilotest.com/images/tests_img/${IMAGES[slug]}/fr-640.png`) : null,
   };
 }

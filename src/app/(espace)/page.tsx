@@ -5,6 +5,7 @@ import { Salutation } from "@/components/salutation";
 import { CarteIndice } from "@/components/indice";
 import { CarteTempsPilotest } from "@/components/temps-pilotest";
 import { prochaine, type Echeance } from "@/lib/programme/echeances";
+import { lienPilotest } from "@/lib/programme/liens-pilotest";
 import { construireProgramme, jourParis, lundiDe } from "@/lib/programme/programme";
 import { estSessionPsy0Choisie } from "@/lib/programme/sessions-psy0";
 import { chargerStats } from "@/lib/stats/donnees";
@@ -86,23 +87,63 @@ export default async function Carnet() {
         )}
       </section>
 
-      <Link href="/programme" className="flex flex-col gap-1 rounded-lg border-0 bg-bleu p-6 text-white hover:text-white hover:brightness-95">
-        <span className="text-xs font-bold tracking-wider text-white/80 uppercase">Séance du jour</span>
-        {duJour ? (
-          <>
-            <span className="font-serif text-xl">
-              {duJour.minutes} min : {duJour.epreuves.map((e) => e.nom).join(", ")}
-            </span>
-            <span className="text-xs text-white/80">Sur Pilotest · coche-la dans Programme une fois faite</span>
-          </>
+      <section className="flex flex-col gap-5 rounded-xl border border-filet bg-carte p-5 sm:p-6" aria-labelledby="titre-seance-accueil">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold tracking-[.14em] text-ocre uppercase">Ton entraînement</p>
+            <h2 id="titre-seance-accueil" className="mt-1 font-serif text-2xl font-semibold">Séance du jour</h2>
+            <p className="mt-1 text-sm text-doux">Les exercices prévus et leur accès direct sur Pilotest.</p>
+          </div>
+          {duJour ? (
+            <div className="flex shrink-0 items-center gap-2 rounded-full bg-surligneur px-3 py-2 text-sm font-semibold text-encre" aria-label={`${duJour.minutes} minutes, ${duJour.epreuves.length} exercices`}>
+              <span aria-hidden="true">◷</span> {duJour.minutes} min · {duJour.epreuves.length} exercice{duJour.epreuves.length === 1 ? "" : "s"}
+            </div>
+          ) : null}
+        </div>
+
+        {duJour?.epreuves.length ? (
+          <ol className="grid gap-3 sm:grid-cols-2">
+            {duJour.epreuves.map((epreuve, index) => {
+              const lien = lienPilotest(epreuve.nom);
+              return (
+                <li key={`${epreuve.nom}-${index}`} className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-filet bg-papier/50">
+                  {lien.image ? (
+                    <img src={lien.image} alt={`Aperçu de l’exercice ${epreuve.nom}`} loading="lazy" className="aspect-[16/9] w-full bg-surligneur object-cover" />
+                  ) : (
+                    <div className="grid aspect-[16/9] place-items-center bg-surligneur text-3xl text-bleu" aria-hidden="true">✈</div>
+                  )}
+                  <div className="flex flex-1 flex-col items-start gap-2 p-4">
+                    <p className="text-[.65rem] font-bold tracking-wider text-ocre uppercase">Exercice {index + 1}</p>
+                    <h3 className="text-lg font-semibold leading-tight">{epreuve.nom}</h3>
+                    <p className="text-xs leading-5 text-doux">{epreuve.pourquoi}</p>
+                    <a href={lien.href} target="_blank" rel="noopener noreferrer" className="mt-auto inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-bleu px-4 py-2 text-sm font-semibold text-white transition hover:brightness-95">
+                      {lien.action} <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
         ) : (
-          <span className="text-sm text-white/85">
-            {restantes === 0
-              ? "Toutes les séances de la semaine sont faites."
-              : `Pas de séance prévue aujourd'hui · ${restantes} à venir cette semaine`}
-          </span>
+          <div className="flex flex-col items-start gap-3 rounded-lg bg-surligneur p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm leading-6 text-doux">
+              {restantes === 0
+                ? "Toutes les séances prévues cette semaine sont faites. Bien joué !"
+                : `Pas de séance prévue aujourd’hui · ${restantes} séance${restantes === 1 ? "" : "s"} à venir cette semaine.`}
+            </p>
+            <Link href="/programme" className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full border border-bleu/30 px-4 py-2 text-sm font-semibold text-bleu hover:bg-bleu/5">
+              Voir mon programme <span aria-hidden="true" className="ml-2">→</span>
+            </Link>
+          </div>
         )}
-      </Link>
+
+        {duJour ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-filet pt-4">
+            <p className="text-xs leading-5 text-doux">Après l’entraînement, coche cette séance dans ton programme pour garder ton suivi à jour.</p>
+            <Link href="/programme" className="shrink-0 text-sm font-semibold text-bleu underline underline-offset-4">Ouvrir mon programme →</Link>
+          </div>
+        ) : null}
+      </section>
 
       {stats ? <CarteIndice indice={stats.indice} /> : null}
 
