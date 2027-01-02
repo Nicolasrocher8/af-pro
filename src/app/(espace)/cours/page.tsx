@@ -28,8 +28,8 @@ const COURS = [
     titre: "PSY2",
     texte: "Entretien, inventaires de personnalité, épreuve de groupe",
     categorie: "Entretien et recrutement",
-    image:
-      "https://images.unsplash.com/photo-1690264580544-43446f552c43?auto=format&fit=crop&w=1000&q=80",
+    image: "/images/cours/psy2.png",
+    imageAlt: "Deux pilotes en formation dans le cockpit d'un avion Air France",
   },
   {
     href: "/cours/culture",
@@ -44,8 +44,8 @@ const COURS = [
     titre: "Air France : 90 ans et plus d'histoire",
     texte: "Des pionniers du Bourget au réseau mondial et aux avions qui ont marqué la compagnie",
     categorie: "Histoire de la compagnie",
-    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Air_France_Boeing_777.jpg/1280px-Air_France_Boeing_777.jpg",
-    imageAlt: "Boeing 777 d'Air France à Los Angeles",
+    image: "/images/cours/histoire-air-france.png",
+    imageAlt: "Gros plan du nez d'un avion Air France",
   },
 ] as const;
 
