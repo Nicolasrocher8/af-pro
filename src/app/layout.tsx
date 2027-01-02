@@ -14,8 +14,8 @@ export const metadata: Metadata = {
     appleWebApp: { capable: true, title: t.appli.nom, statusBarStyle: "default" },
     robots: { index: false, follow: false },
     icons: {
-      icon: "/icones/af-pro-light-v3-64.png",
-      apple: "/icones/af-pro-light-v3-180.png",
+      icon: "/icones/af-pro-light-v3-64.png?v=4",
+      apple: "/icones/af-pro-light-v3-180.png?v=4",
     },
   };
 
