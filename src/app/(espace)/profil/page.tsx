@@ -204,54 +204,47 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
         </div>
       </section>
 
-      <section id="a-propos-mycadet" className="scroll-mt-6 flex flex-col gap-5 rounded-3xl bg-jaune p-5 sm:p-8" aria-labelledby="a-propos-af-pro">
-        <div className="flex flex-col gap-1">
-          <p className="text-xs font-bold tracking-wider text-encre/70 uppercase">Une équipe de candidats, au service des candidats</p>
-          <h2 id="a-propos-af-pro" className="font-serif text-2xl font-semibold sm:text-3xl">Qui sommes-nous&nbsp;?</h2>
-        </div>
-        <p className="max-w-prose text-sm leading-6 text-encre/75">
-          Nous préparons nous-mêmes les sélections Cadets Air France. MyCadet est née de cette expérience : nous construisons, avec passion, les outils que nous aurions aimé avoir pour nous entraîner et progresser. Notre objectif est d&apos;accompagner chaque candidat avec des ressources concrètes, pensées par des candidats.
+      <section id="a-propos-mycadet" className="scroll-mt-6 flex flex-col gap-5 rounded-3xl bg-surligneur p-5 sm:gap-6 sm:p-8" aria-labelledby="a-propos-af-pro">
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="text-xs font-bold tracking-[.14em] text-ocre uppercase">Des candidats derrière MyCadet</p>
+            <h2 id="a-propos-af-pro" className="mt-1 font-serif text-4xl font-extrabold leading-none tracking-tight sm:text-5xl">Qui sommes-nous&nbsp;?</h2>
+          </div>
+          <a href="https://www.instagram.com/mycadet_/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 w-fit shrink-0 items-center gap-3 rounded-full bg-bleu px-4 py-2.5 text-sm font-bold text-white transition hover:brightness-95 sm:px-5 sm:text-base">
+            <span className="flex shrink-0 items-center pl-1" aria-hidden="true">
+              <Image src="/nicolas-rocher.jpg" alt="" width={72} height={72} className="size-9 rounded-full border-2 border-white object-cover object-[50%_25%]" />
+              <Image src="/raphael-gobert.jpg" alt="" width={72} height={72} className="-ml-3 size-9 rounded-full border-2 border-white object-cover object-[50%_25%]" />
+            </span>
+            <span>Nous suivre sur Instagram&nbsp;↗</span>
+          </a>
+        </header>
+        <p className="max-w-3xl text-sm leading-6 text-doux sm:text-base sm:leading-7">
+          Nous préparons nous-mêmes les sélections Cadets Air France. MyCadet est née de cette expérience : nous construisons les outils que nous aurions aimé avoir pour nous entraîner et progresser, avec un objectif simple : donner à chaque candidat des ressources concrètes et les mêmes chances de rejoindre le cockpit.
         </p>
-        <div className="grid gap-4 md:grid-cols-2">
-          <article className="flex flex-col gap-4 rounded-3xl border border-encre/5 bg-carte p-4 sm:flex-row sm:items-start sm:p-5">
-            <Image
-              src="/nicolas-rocher.jpg"
-              alt="Portrait de Nicolas Rocher, fondateur de MyCadet"
-              width={1400}
-              height={1867}
-              className="size-24 shrink-0 rounded-full object-cover object-[50%_25%]"
-            />
-            <div className="flex flex-col gap-2">
-              <div><h3 className="font-serif text-lg font-medium">Nicolas Rocher</h3><p className="text-xs font-semibold tracking-wide text-ocre uppercase">Fondateur</p></div>
-              <p className="text-sm leading-6 text-doux">Nicolas a {ageNicolas} ans et est né le 30 avril 2008. Étudiant en bachelor systèmes aéronautiques et spatiaux à l&apos;ESME Bordeaux et élève pilote de planeur au LFCS, il prépare les sélections Cadets Air France ainsi que l&apos;ENAC par la voie EPL(U). Candidat lui-même, il a lancé MyCadet pour aider d&apos;autres aspirants pilotes à s&apos;entraîner et à suivre leurs progrès, avec un objectif simple : donner les mêmes chances à chacun de rejoindre le cockpit&nbsp;!</p>
-              <a href="https://www.linkedin.com/in/nicolas-rocher-7562b9374/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 w-fit items-center gap-2 rounded-full border border-bleu/25 bg-bleu/5 px-3.5 py-2 text-sm font-semibold text-bleu transition hover:border-bleu hover:bg-bleu/10">
-                <span aria-hidden="true" className="grid size-5 place-items-center rounded-sm bg-bleu text-[.65rem] font-extrabold text-white">in</span>
-                LinkedIn <span aria-hidden="true">↗</span>
+        <div className="flex flex-col gap-3">
+          <article className="flex min-w-0 items-start gap-3 rounded-3xl border border-filet bg-carte p-3 sm:items-center sm:gap-5 sm:p-5">
+            <Image src="/nicolas-rocher.jpg" alt="Portrait de Nicolas Rocher, fondateur de MyCadet" width={1400} height={1867} className="size-16 shrink-0 rounded-full border-4 border-surligneur object-cover object-[50%_25%] sm:size-24" />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-bold tracking-wider text-ocre uppercase">Fondateur</p>
+              <h3 className="mt-1 font-serif text-xl font-bold sm:text-2xl">Nicolas Rocher</h3>
+              <p className="mt-2 text-sm leading-6 text-doux">Nicolas a {ageNicolas} ans et est né le 30 avril 2008. Étudiant en bachelor systèmes aéronautiques et spatiaux à l&apos;ESME Bordeaux et élève pilote de planeur au LFCS, il prépare les sélections Cadets Air France ainsi que l&apos;ENAC par la voie EPL(U). Candidat lui-même, il a lancé MyCadet pour aider d&apos;autres aspirants pilotes à s&apos;entraîner et à suivre leurs progrès.</p>
+              <a href="https://www.linkedin.com/in/nicolas-rocher-7562b9374/" target="_blank" rel="noopener noreferrer" aria-label="Voir le profil LinkedIn de Nicolas Rocher" className="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-bleu/25 px-3.5 py-2 text-sm font-bold text-bleu transition hover:bg-bleu/5">
+                <span aria-hidden="true" className="grid size-5 place-items-center rounded-sm bg-bleu text-[.65rem] font-extrabold text-white">in</span> LinkedIn ↗
               </a>
             </div>
           </article>
-          <article className="flex flex-col gap-4 rounded-3xl border border-encre/5 bg-carte p-4 sm:flex-row sm:items-start sm:p-5">
-            <Image
-              src="/raphael-gobert.jpg"
-              alt="Portrait de Raphaël Gobert, co-fondateur de MyCadet"
-              width={1146}
-              height={1373}
-              className="size-24 shrink-0 rounded-full object-cover object-[50%_25%]"
-            />
-            <div className="flex flex-col gap-2">
-              <div><h3 className="font-serif text-lg font-medium">Raphaël Gobert</h3><p className="text-xs font-semibold tracking-wide text-ocre uppercase">Co-fondateur</p></div>
-              <p className="text-sm leading-6 text-doux">Âgé de 18 ans et né à Bordeaux, Raphaël étudie en Bachelor systèmes aéronautiques et spatiaux à l&apos;ESME Bordeaux. Élève pilote à LFCH, il prépare les sélections Cadets Air France et se destine au pilotage de ligne. Il a aussi créé l&apos;Academic Padel Cup, le plus grand tournoi de padel étudiant de France. Passionné d&apos;aviation et d&apos;entrepreneuriat, il aime relever des défis et mener des projets de A à Z.</p>
-              <a href="https://www.linkedin.com/in/raphael-gobert-4a722b389/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 w-fit items-center gap-2 rounded-full border border-bleu/25 bg-bleu/5 px-3.5 py-2 text-sm font-semibold text-bleu transition hover:border-bleu hover:bg-bleu/10">
-                <span aria-hidden="true" className="grid size-5 place-items-center rounded-sm bg-bleu text-[.65rem] font-extrabold text-white">in</span>
-                LinkedIn <span aria-hidden="true">↗</span>
+          <article className="flex min-w-0 items-start gap-3 rounded-3xl border border-filet bg-carte p-3 sm:items-center sm:gap-5 sm:p-5">
+            <Image src="/raphael-gobert.jpg" alt="Portrait de Raphaël Gobert, co-fondateur de MyCadet" width={1146} height={1373} className="size-16 shrink-0 rounded-full border-4 border-surligneur object-cover object-[50%_25%] sm:size-24" />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-bold tracking-wider text-ocre uppercase">Co-fondateur</p>
+              <h3 className="mt-1 font-serif text-xl font-bold sm:text-2xl">Raphaël Gobert</h3>
+              <p className="mt-2 text-sm leading-6 text-doux">Âgé de 18 ans et né à Bordeaux, Raphaël étudie en Bachelor systèmes aéronautiques et spatiaux à l&apos;ESME Bordeaux. Élève pilote à LFCH, il prépare les sélections Cadets Air France et se destine au pilotage de ligne. Il a aussi créé l&apos;Academic Padel Cup et aime mener des projets de A à Z.</p>
+              <a href="https://www.linkedin.com/in/raphael-gobert-4a722b389/" target="_blank" rel="noopener noreferrer" aria-label="Voir le profil LinkedIn de Raphaël Gobert" className="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-bleu/25 px-3.5 py-2 text-sm font-bold text-bleu transition hover:bg-bleu/5">
+                <span aria-hidden="true" className="grid size-5 place-items-center rounded-sm bg-bleu text-[.65rem] font-extrabold text-white">in</span> LinkedIn ↗
               </a>
             </div>
           </article>
         </div>
-        <a href="https://www.instagram.com/mycadet_/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 w-fit items-center gap-3 rounded-full bg-bleu px-5 py-3 text-sm font-bold text-white transition hover:brightness-95">
-          <span aria-hidden="true" className="text-lg leading-none">◎</span>
-          Suivre MyCadet sur Instagram <span aria-hidden="true">↗</span>
-        </a>
       </section>
       <section className="flex flex-col gap-3 rounded-3xl border border-erreur/30 bg-carte p-5 sm:p-6" aria-labelledby="titre-suppression">
         <h2 id="titre-suppression" className="font-serif text-xl font-semibold text-erreur">{t.profil.suppressionTitre}</h2>
