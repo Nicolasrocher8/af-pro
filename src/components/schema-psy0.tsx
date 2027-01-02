@@ -6,6 +6,7 @@ const BLOCS: Record<string, { etapes: string[]; couleurs: string[] }> = {
   "grilles": { etapes: ["Lire", "Calculer", "Valider"], couleurs: ["#a7e7f6", "#ffe16a", "#ffb3a8"] },
   "pair": { etapes: ["Nombre", "Unité", "Réponse"], couleurs: ["#f0eadb", "#ffe16a", "#a7e7f6"] },
   "airways": { etapes: ["Balayer", "Comparer", "Agir"], couleurs: ["#a7e7f6", "#ffe16a", "#ffb3a8"] },
+  "billes": { etapes: ["Observer", "Planifier", "Déplacer"], couleurs: ["#a7e7f6", "#ffe16a", "#ffb3a8"] },
   "formes": { etapes: ["Sélecteur", "Règle", "Touche"], couleurs: ["#ffe16a", "#a7e7f6", "#f0eadb"] },
   "memory": { etapes: ["t − 2", "t − 1", "maintenant"], couleurs: ["#a7e7f6", "#f0eadb", "#ffe16a"] },
   "spatial": { etapes: ["Repère", "Transformer", "Contrôler"], couleurs: ["#ffe16a", "#a7e7f6", "#ffb3a8"] },
@@ -24,20 +25,49 @@ function TypeVisuel({ type }: { type: string }) {
   return <g><rect x="24" y="50" width="72" height="63" rx="18" fill="#fff" stroke="#e3dccb" /><text x="60" y="87" textAnchor="middle" fill="#1d1d32" fontSize="13" fontWeight="700">{type === "pair" ? "58" : "A B"}</text><path d="M103 81h36m0 0-9-9m9 9-9 9" stroke="#303cda" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" /><rect x="148" y="50" width="72" height="63" rx="18" fill="#ffe16a" /><text x="184" y="87" textAnchor="middle" fill="#1d1d32" fontSize="13" fontWeight="700">{type === "pair" ? "8" : "?"}</text><path d="M226 81h34m0 0-9-9m9 9-9 9" stroke="#303cda" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" /><circle cx="282" cy="81" r="18" fill="#a7e7f6" /></g>;
 }
 
-/** Schémas d'apprentissage faits pour MyCadet; ils ne reprennent aucune capture de test. */
-export function SchemaPsy0({ exercice }: { exercice: ExercicePsy0 }) {
-  const type = exercice.slug.includes("grilles") || exercice.slug.includes("matrice-changeante") || exercice.slug.includes("raven") || exercice.slug.includes("efg") ? "grilles" : exercice.slug.includes("memory") || exercice.slug.includes("memoire") || exercice.slug.includes("suite-inversee") ? "memory" : exercice.slug === "airways" ? "airways" : ["billes", "cubes-2d-3d", "formes-glissees-ii", "objets-3d", "patrons-de-cubes-psy1", "piece-3d-rotations", "angles-a-saisir"].includes(exercice.slug) ? "spatial" : exercice.slug.includes("psychomoteur") ? "moteur" : exercice.slug.includes("formes-et-couleurs") ? "formes" : exercice.slug.includes("boites") || exercice.slug.includes("lecture-de-textes") ? "mots" : exercice.slug.includes("pair") ? "pair" : "flow";
+const IMAGES_PILOTEST: Record<string, string> = {
+  dominos: "https://www.pilotest.com/images/tests_img/dominos/fr-640.png?v=tpwh2s",
+  "grilles-de-calculs": "https://www.pilotest.com/images/tests_img/grille_calculs/fr-640.png?v=tpwh2t",
+  "pair-ou-impair": "/images/psy0/pair-ou-impair.png",
+  airways: "https://www.pilotest.com/images/tests_img/airways/fr-640.png?v=tpwh2s",
+  "formes-et-couleurs": "https://www.pilotest.com/images/tests_img/formes/fr-640.png?v=tpwh2s",
+  "memory-2-back-couleurs": "https://www.pilotest.com/images/tests_img/m2back_color/fr-640.png?v=tpwh2t",
+  billes: "https://www.pilotest.com/images/tests_img/billes/fr-640.png?v=tpwgnv",
+  "cubes-2d-3d": "https://www.pilotest.com/images/tests_img/cubes_psy0/fr-640.png?v=tpwgnv",
+  "formes-glissees-ii": "https://www.pilotest.com/images/tests_img/formes_glissees2/fr-640.png?v=tqz5so",
+  "objets-3d": "https://www.pilotest.com/images/tests_img/objets3d/fr-640.png?v=tpwh2s",
+  "boites-a-mots": "https://www.pilotest.com/images/tests_img/boxes/fr-640.png?v=tpwgnv",
+  "psychomoteur-psy0": "https://www.pilotest.com/images/tests_img/psychomot0/fr-640.png?v=tpwgnw",
+};
+
+/** Affiche la capture Pilotest associée à chaque exercice PSY0. */
+export function SchemaPsy0({ exercice, compact = false }: { exercice: ExercicePsy0; compact?: boolean }) {
+  const type = exercice.slug.includes("grilles") || exercice.slug.includes("matrice-changeante") || exercice.slug.includes("raven") || exercice.slug.includes("efg") ? "grilles" : exercice.slug.includes("memory") || exercice.slug.includes("memoire") || exercice.slug.includes("suite-inversee") ? "memory" : exercice.slug === "airways" ? "airways" : exercice.slug === "billes" ? "billes" : ["cubes-2d-3d", "formes-glissees-ii", "objets-3d", "patrons-de-cubes-psy1", "piece-3d-rotations", "angles-a-saisir"].includes(exercice.slug) ? "spatial" : exercice.slug.includes("psychomoteur") ? "moteur" : exercice.slug.includes("formes-et-couleurs") ? "formes" : exercice.slug.includes("boites") || exercice.slug.includes("lecture-de-textes") ? "mots" : exercice.slug.includes("pair") ? "pair" : "flow";
   const config = BLOCS[type] ?? BLOCS.flow;
+  const image = IMAGES_PILOTEST[exercice.slug];
   return (
-    <figure className="overflow-hidden rounded-xl border border-filet bg-carte p-4 sm:p-6">
-      <figcaption className="mb-3 text-xs font-bold tracking-wider text-ocre uppercase">Le schéma de la méthode</figcaption>
-      <svg viewBox="0 0 320 170" role="img" aria-label={`Schéma illustratif de la méthode pour ${exercice.titre}`} className="h-auto w-full">
-        <TypeVisuel type={type} />
-      </svg>
-      <ol className="mt-3 grid grid-cols-3 gap-2">
-        {config.etapes.map((etape, i) => <li key={etape} className="rounded-lg px-2 py-2 text-center text-xs font-bold sm:text-sm" style={{ backgroundColor: config.couleurs[i] }}>{String(i + 1).padStart(2, "0")} · {etape}</li>)}
-      </ol>
-      <p className="mt-3 text-xs leading-5 text-doux">Illustration pédagogique créée pour MyCadet. Elle montre une démarche, pas une question d&apos;examen.</p>
+    <figure className={`${compact ? "overflow-hidden rounded-lg bg-surligneur p-2" : "overflow-hidden rounded-xl border border-filet bg-carte p-4 sm:p-6"}`}>
+      {!compact ? <figcaption className="mb-3 text-xs font-bold tracking-wider text-ocre uppercase">Exemple visuel · Pilotest</figcaption> : null}
+      {image ? (
+        <img
+          src={image}
+          alt={`Capture d’exemple du test ${exercice.titre}`}
+          loading="lazy"
+          className={`w-full rounded-md object-contain ${compact ? "aspect-[16/9]" : "max-h-[28rem]"}`}
+        />
+      ) : (
+        <svg viewBox="0 0 320 170" role="img" aria-label={`Schéma illustratif de la méthode pour ${exercice.titre}`} className={`h-auto w-full ${compact ? "max-h-24" : ""}`}>
+          <TypeVisuel type={type} />
+        </svg>
+      )}
+      {!compact ? <>
+        {image ? <p className="mt-3 text-xs leading-5 text-doux">Capture d’exemple du test. Les consignes Pilotest peuvent évoluer.</p> : <>
+          <ol className="mt-3 grid grid-cols-3 gap-2">
+            {config.etapes.map((etape, i) => <li key={etape} className="rounded-lg px-2 py-2 text-center text-xs font-bold sm:text-sm" style={{ backgroundColor: config.couleurs[i] }}>{String(i + 1).padStart(2, "0")} · {etape}</li>)}
+          </ol>
+          <p className="mt-3 text-xs leading-5 text-doux">Illustration pédagogique créée pour MyCadet. Elle montre une démarche, pas une question d&apos;examen.</p>
+        </>}
+      </> : null}
     </figure>
   );
 }

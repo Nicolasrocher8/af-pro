@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { EnteteRubrique, ListeFiches } from "@/components/fiches";
 import Link from "next/link";
 import { EXERCICES_PSY0 } from "@/lib/contenus/psy0-exercices";
+import { SchemaPsy0 } from "@/components/schema-psy0";
 
 export const metadata: Metadata = { title: "PSY0" };
 
@@ -19,7 +20,8 @@ export default function CoursPsy0() {
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {EXERCICES_PSY0.map((exercice, index) => (
             <li key={exercice.slug}>
-              <Link href={`/cours/psy0/exercices/${exercice.slug}`} className="group flex h-full min-h-36 flex-col justify-between gap-5 rounded-xl border border-filet bg-carte p-5 transition hover:-translate-y-0.5 hover:border-bleu">
+              <Link href={`/cours/psy0/exercices/${exercice.slug}`} className="group flex h-full flex-col gap-3 rounded-xl border border-filet bg-carte p-4 transition hover:-translate-y-0.5 hover:border-bleu sm:p-5">
+                <SchemaPsy0 exercice={exercice} compact />
                 <span className="flex items-start justify-between gap-3">
                   <span className="flex flex-col gap-2">
                     <span className="text-xs font-bold tracking-wider text-ocre uppercase">{exercice.famille}</span>
