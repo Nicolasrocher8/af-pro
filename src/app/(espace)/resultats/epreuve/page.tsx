@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CourbeStanine } from "@/components/courbe-stanine";
 import { Niveau, TendanceVisuelle, Tuile, nombre } from "@/components/stats";
 import { JaugeStanine } from "@/components/ui";
+import { PositionStanine } from "@/components/position-stanine";
 import { SEUIL_TENTATIVES } from "@/lib/stats/calculs";
 import { chargerStats } from "@/lib/stats/donnees";
 
@@ -39,6 +40,8 @@ export default async function Epreuve({ searchParams }: PageProps<"/resultats/ep
         <Tuile libelle="Meilleure Stanine" valeur={String(e.meilleureStanine)} />
         <Tuile libelle="Score moyen (5 dernières)" valeur={e.scoreMoyen5 === null ? "—" : `${nombre(e.scoreMoyen5)} %`} />
       </section>
+
+      <PositionStanine stanine={e.derniereStanine} />
 
       <section className="flex flex-col gap-3">
         <div>

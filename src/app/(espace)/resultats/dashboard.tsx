@@ -3,6 +3,7 @@ import { CalendrierEntrainement } from "@/components/calendrier-entrainement";
 import { CalendrierImports } from "@/components/calendrier-imports";
 import { EvolutionResultats } from "@/components/evolution-resultats";
 import { TendanceTexte, nombre } from "@/components/stats";
+import { PositionStanine } from "@/components/position-stanine";
 import { AnalyseAuto } from "./analyse-auto";
 import { AnalyseIA, type AnalyseEnregistree } from "./analyse";
 import { ImportPilotest } from "./import";
@@ -109,6 +110,7 @@ function CarteEpreuve({ epreuve, aptitude }: { epreuve: Stats["epreuves"][number
         </span>
       </header>
       <MiniHistogramme points={epreuve.serie} titre={epreuve.epreuve} />
+      <PositionStanine stanine={epreuve.derniereStanine} compact />
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
         <div><dt className="text-[0.68rem] text-doux">Tentatives</dt><dd className="mt-0.5 font-mono text-lg font-semibold">{epreuve.tentatives}</dd></div>
         <div><dt className="text-[0.68rem] text-doux">Niveau récent</dt><dd className="mt-0.5 font-mono text-lg font-semibold">{epreuve.mediane5 === null ? "—" : `${nombre(epreuve.mediane5)} / 9`}</dd></div>
