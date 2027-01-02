@@ -155,9 +155,58 @@ function BandeauPhase({ phase }: { phase: Stats["indice"]["phases"][number] }) {
   );
 }
 
-export function DashboardResultats({ stats, imports, derniereAnalyse }: { stats: Stats | null; imports: ImportLigne[]; derniereAnalyse: AnalyseEnregistree | null }) {
+export function DashboardResultats({ stats, imports, derniereAnalyse, premierExportManquant = false }: { stats: Stats | null; imports: ImportLigne[]; derniereAnalyse: AnalyseEnregistree | null; premierExportManquant?: boolean }) {
   const totalImports = imports.length;
   const medailles = compterMedaillesObtenues(construireSeriesMedailles(stats));
+  if (premierExportManquant) {
+    return (
+      <div className="flex flex-col gap-6">
+        <header className="flex flex-col gap-2">
+          <p className="text-xs font-bold tracking-[.16em] text-ocre uppercase">Dossier de préparation</p>
+          <div className="flex flex-wrap items-center gap-3"><h1 className="font-serif text-3xl font-medium sm:text-4xl">Mes résultats</h1><LogoAirFrance /></div>
+          <p className="max-w-2xl text-sm leading-6 text-doux">Ton espace de suivi personnel s&apos;active avec ton premier export Pilotest.</p>
+        </header>
+
+        <section className="relative isolate overflow-hidden rounded-2xl border border-filet bg-carte" aria-labelledby="titre-resultats-verrouilles">
+          <div aria-hidden="true" className="pointer-events-none select-none blur-md">
+            <div className="grid gap-3 bg-surligneur/50 p-5 sm:grid-cols-3 sm:p-7">
+              {[
+                ["Indice de préparation", "—"],
+                ["Exercices réalisés", "—"],
+                ["Épreuves mesurées", "—"],
+              ].map(([label, valeur]) => (
+                <div key={label} className="rounded-xl border border-filet bg-carte p-4">
+                  <p className="text-xs font-semibold text-doux">{label}</p><p className="mt-2 font-serif text-3xl font-semibold">{valeur}</p>
+                  <div className="mt-3 h-2 rounded-full bg-filet" /><div className="mt-2 h-2 w-2/3 rounded-full bg-filet/70" />
+                </div>
+              ))}
+            </div>
+            <div className="grid gap-4 p-5 sm:grid-cols-2 sm:p-7">
+              <div className="h-48 rounded-xl border border-filet bg-carte p-5"><div className="h-3 w-2/5 rounded-full bg-filet" /><div className="mt-6 flex h-28 items-end gap-2">{[35, 58, 42, 76, 55, 88, 64, 94].map((hauteur, i) => <span key={i} className="flex-1 rounded-t bg-bleu/25" style={{ height: `${hauteur}%` }} />)}</div></div>
+              <div className="h-48 rounded-xl border border-filet bg-carte p-5"><div className="h-3 w-1/3 rounded-full bg-filet" />{[1, 2, 3, 4].map((n) => <div key={n} className="mt-4 flex items-center gap-3"><span className="size-7 rounded-full bg-filet" /><span className="h-2 flex-1 rounded-full bg-filet/80" /><span className="h-4 w-8 rounded bg-filet" /></div>)}</div>
+            </div>
+          </div>
+          <div className="absolute inset-0 grid place-items-center bg-carte/75 p-4 backdrop-blur-[2px] sm:p-7">
+            <div className="max-w-lg text-center">
+              <span aria-hidden="true" className="mx-auto grid size-12 place-items-center rounded-2xl bg-bleu text-white shadow-md shadow-bleu/20">
+                <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
+              </span>
+              <p className="mt-4 text-xs font-bold tracking-[.16em] text-ocre uppercase">Ton dossier est prêt</p>
+              <h2 id="titre-resultats-verrouilles" className="mt-2 font-serif text-2xl font-semibold sm:text-3xl">Débloque tes résultats</h2>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-doux">Importe ton premier CSV Pilotest pour découvrir ta synthèse, tes scores par exercice et leur évolution.</p>
+              <a href="#import-pilotest" className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-bleu px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">Importer mon premier CSV <span aria-hidden="true">↓</span></a>
+            </div>
+          </div>
+        </section>
+
+        <section id="import-pilotest" className="scroll-mt-8 rounded-xl border border-filet bg-surligneur/50 p-3 sm:p-4" aria-labelledby="titre-premier-import">
+          <h2 id="titre-premier-import" className="mb-3 px-1 font-serif text-xl font-semibold">Commence par importer tes résultats</h2>
+          <ImportPilotest />
+        </section>
+      </div>
+    );
+  }
+
   if (!stats) {
     return <><header className="flex flex-col gap-2"><p className="text-xs font-bold tracking-[.16em] text-ocre uppercase">Dossier de préparation</p><div className="flex flex-wrap items-center gap-3"><h1 className="font-serif text-3xl font-medium sm:text-4xl">Mes résultats</h1><LogoAirFrance /></div><p className="max-w-2xl text-sm leading-6 text-doux">Retrouve ici ton niveau, tes tendances et le détail de chaque exercice.</p></header><ImportPilotest /></>;
   }

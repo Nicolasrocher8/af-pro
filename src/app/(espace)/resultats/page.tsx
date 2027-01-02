@@ -30,6 +30,7 @@ export default async function Resultats() {
       stats={stats}
       imports={(imports.data ?? []) as { id: string; fichier_nom: string; lignes_lues: number; nouvelles: number; deja_importees: number; rejetees: number; identiques_dans_fichier: number; rejets: unknown; created_at: string }[]}
       derniereAnalyse={(analyse.data as AnalyseEnregistree | null) ?? null}
+      premierExportManquant={!imports.error && (imports.data ?? []).length === 0}
     />
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Bouton, Message } from "@/components/ui";
 import { signalerImportEnregistre } from "@/components/rappel-import";
 import { traiterImport, type EtatImport } from "./actions";
@@ -47,6 +48,7 @@ function BarreLecture({ lecture }: { lecture: Lecture }) {
 }
 
 export function ImportPilotest() {
+  const router = useRouter();
   const [etat, envoyer, enCours] = useActionState<EtatImport, FormData>(traiterImport, { etape: "choix" });
   const [fichier, setFichier] = useState<File | null>(null);
   const [lecture, setLecture] = useState<Lecture | null>(null);
@@ -56,8 +58,11 @@ export function ImportPilotest() {
   const debutLecture = lecture?.debut;
 
   useEffect(() => {
-    if (etat.etape === "fait") signalerImportEnregistre();
-  }, [etat.etape]);
+    if (etat.etape !== "fait") return;
+    signalerImportEnregistre();
+    const minuterie = window.setTimeout(() => router.refresh(), 900);
+    return () => window.clearTimeout(minuterie);
+  }, [etat.etape, router]);
 
   useEffect(() => {
     if (debutLecture === undefined) return;
