@@ -57,16 +57,23 @@ const COURS = [
 function IndiceTheme({ phaseId, phases }: { phaseId: IndicePhase["id"]; phases: IndicePhase[] }) {
   const phase = phases.find((item) => item.id === phaseId);
   const valeur = phase?.valeur ?? null;
-  const couleurs = ["#c7331c", "#dc431f", "#e75d1b", "#ed7b19", "#e89b12", "#c2a20d", "#91a91a", "#639e2e", "#32844a", "#17664a"];
-  const couleur = valeur === null ? "var(--doux)" : couleurs[Math.min(9, Math.floor(Math.max(0, Math.min(100, valeur)) / 10))];
+  const couleur = phaseId === "psy0" ? "var(--bleu)" : phaseId === "psy1" ? "var(--corail)" : "var(--ocre)";
+  const rayon = 39;
+  const circonference = 2 * Math.PI * rayon;
+  const affiche = valeur === null ? 0 : Math.max(0, Math.min(100, valeur));
 
   return (
-    <span className="flex items-center gap-3 rounded-xl bg-surligneur px-3 py-2.5" aria-label={`Indice ${phaseId.toUpperCase()} : ${valeur === null ? "pas encore mesuré" : `${valeur} sur 100`}`}>
-      <span className="shrink-0 text-xs font-semibold text-doux">Indice {phaseId.toUpperCase()}</span>
-      <span className="h-1.5 min-w-8 flex-1 overflow-hidden rounded-full bg-filet/70" aria-hidden="true">
-        <span className="block h-full rounded-full" style={{ width: `${valeur ?? 0}%`, backgroundColor: couleur }} />
+    <span className="flex items-center justify-between gap-3 rounded-xl bg-surligneur px-3 py-2.5">
+      <span className="flex flex-col gap-1">
+        <span className="text-xs font-semibold text-doux">Indice {phaseId.toUpperCase()}</span>
+        <span className="text-[0.68rem] leading-4 text-doux">{phase ? `${phase.partMesuree}% des critères mesurés` : "Importe tes résultats pour commencer"}</span>
       </span>
-      <span className="shrink-0 font-mono text-sm font-bold" style={{ color: couleur }}>{valeur === null ? "—" : `${valeur}/100`}</span>
+      <svg viewBox="0 0 100 100" className="size-14 shrink-0" role="img" aria-label={`Indice ${phaseId.toUpperCase()} : ${valeur === null ? "pas encore mesuré" : `${valeur} sur 100`}`}>
+        <circle cx="50" cy="50" r={rayon} fill="none" stroke="var(--filet)" strokeWidth="9" />
+        {valeur === null ? null : <circle cx="50" cy="50" r={rayon} fill="none" stroke={couleur} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${circonference * affiche / 100} ${circonference}`} transform="rotate(-90 50 50)" />}
+        <text x="50" y="48" textAnchor="middle" fill="var(--encre)" fontSize="22" fontWeight="700">{valeur ?? "—"}</text>
+        <text x="50" y="64" textAnchor="middle" fill="var(--doux)" fontSize="9">{valeur === null ? "à mesurer" : "/ 100"}</text>
+      </svg>
     </span>
   );
 }
