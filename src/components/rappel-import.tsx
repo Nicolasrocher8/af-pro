@@ -29,7 +29,7 @@ export function RappelImport({ jamais, ancien }: { jamais: boolean; ancien: bool
     <aside
       role="status"
       aria-label="Alerte de mise à jour des résultats"
-      className="-mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-corail/40 bg-corail/10 px-3 py-2.5 sm:flex-nowrap sm:gap-3"
+      className="rappel-import -mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-corail/40 bg-corail/10 px-3 py-2.5 sm:flex-nowrap sm:gap-3"
     >
       <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-corail text-xs font-extrabold text-white">!</span>
       <div className="min-w-0 flex-1">

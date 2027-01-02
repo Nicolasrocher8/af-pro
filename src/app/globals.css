@@ -10,6 +10,17 @@
 }
 @keyframes defilement-portraits { to { transform: translateX(-33.333333%); } }
 
+/* Rappel urgent : petit rebond de goutte, espacé pour rester discret. */
+@keyframes rappel-goutte {
+  0%, 78%, 100% { transform: translateY(0) scale(1); }
+  84% { transform: translateY(-4px) scale(1.008, .985); }
+  89% { transform: translateY(0) scale(.99, 1.015); }
+  94% { transform: translateY(-1px) scale(1.003, .997); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rappel-import { animation: rappel-goutte 3.2s cubic-bezier(.2,.75,.25,1) infinite; transform-origin: center bottom; }
+}
+
 /* Palette et formes reprises des planches fournies. */
 :root {
   --papier: #fbf6e9;
