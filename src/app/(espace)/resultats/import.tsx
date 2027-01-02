@@ -16,21 +16,82 @@ function Ligne({ nom, valeur, accent }: { nom: string; valeur: number | string; 
   );
 }
 
+type Lecture = { mode: "apercu" | "importer"; debut: number; valeur: number };
+
+function BarreLecture({ lecture }: { lecture: Lecture }) {
+  const etapes = lecture.mode === "apercu"
+    ? ["Ouverture de ton export", "Lecture des tentatives", "Vérification de l’historique", "Préparation de l’aperçu"]
+    : ["Lecture des tentatives", "Contrôle des doublons", "Enregistrement des résultats", "Mise à jour de ton dossier"];
+  const etape = lecture.valeur >= 100 ? "C’est prêt" : etapes[Math.min(etapes.length - 1, Math.floor(lecture.valeur / 25))];
+
+  return (
+    <section className="relative isolate overflow-hidden rounded-xl bg-bleu p-4 text-white shadow-lg shadow-bleu/15 sm:p-5" aria-label="Lecture de l’export Pilotest">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-16 -z-10 size-44 rounded-full bg-jaune/20 blur-2xl" />
+      <div className="flex items-start gap-3">
+        <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl border border-white/20 bg-white/10">
+          <svg viewBox="0 0 24 24" className="size-5 animate-pulse motion-reduce:animate-none" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></svg>
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[0.68rem] font-bold tracking-[.16em] text-white/70 uppercase">MyCadet · analyse en cours</p>
+          <h3 className="mt-1 font-serif text-lg font-semibold">Je passe tes résultats au peigne fin</h3>
+          <p className="mt-1 text-sm text-white/80" role="status" aria-live="polite">{etape}…</p>
+        </div>
+        <span className="font-mono text-sm font-bold tabular-nums">{Math.round(lecture.valeur)}%</span>
+      </div>
+      <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-label="Avancement de la lecture des résultats" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(lecture.valeur)}>
+        <div className="h-full rounded-full bg-gradient-to-r from-jaune via-vert to-white shadow-[0_0_14px_rgba(255,255,255,.45)] transition-[width] duration-150 ease-out motion-reduce:transition-none" style={{ width: `${lecture.valeur}%` }} />
+      </div>
+      <div className="mt-2 flex items-center justify-between text-[0.68rem] text-white/65"><span>Fichier Pilotest</span><span>Ton dossier MyCadet</span></div>
+    </section>
+  );
+}
+
 export function ImportPilotest() {
   const [etat, envoyer, enCours] = useActionState<EtatImport, FormData>(traiterImport, { etape: "choix" });
   const [fichier, setFichier] = useState<File | null>(null);
+  const [lecture, setLecture] = useState<Lecture | null>(null);
   const [, demarrer] = useTransition();
   const champ = useRef<HTMLInputElement>(null);
+  const actionLancee = useRef(false);
+  const debutLecture = lecture?.debut;
 
   useEffect(() => {
     if (etat.etape === "fait") signalerImportEnregistre();
   }, [etat.etape]);
+
+  useEffect(() => {
+    if (debutLecture === undefined) return;
+    const intervalle = window.setInterval(() => {
+      setLecture((courante) => courante
+        ? { ...courante, valeur: Math.min(90, ((Date.now() - courante.debut) / 900) * 90) }
+        : null);
+    }, 70);
+    return () => window.clearInterval(intervalle);
+  }, [debutLecture]);
+
+  useEffect(() => {
+    if (debutLecture === undefined || enCours || !actionLancee.current) return;
+    actionLancee.current = false;
+    const attente = Math.max(0, 950 - (Date.now() - debutLecture));
+    const minuterie = window.setTimeout(() => {
+      setLecture((courante) => courante ? { ...courante, valeur: 100 } : null);
+      window.setTimeout(() => setLecture(null), 300);
+    }, attente);
+    return () => window.clearTimeout(minuterie);
+  }, [debutLecture, enCours]);
 
   // Le fichier reste en mémoire dans la page entre l'aperçu et la confirmation ; le serveur le relit à chaque étape.
   const lancer = (mode: "apercu" | "importer" | "annuler") => {
     const f = new FormData();
     f.set("mode", mode);
     if (fichier && mode !== "annuler") f.set("fichier", fichier);
+    if (mode === "annuler") {
+      actionLancee.current = false;
+      setLecture(null);
+    } else {
+      actionLancee.current = true;
+      setLecture({ mode, debut: Date.now(), valeur: 0 });
+    }
     demarrer(() => envoyer(f));
   };
   const recommencer = () => {
@@ -42,6 +103,7 @@ export function ImportPilotest() {
   if (etat.etape === "fait") {
     return (
       <div className="flex flex-col gap-4 rounded-lg border border-filet bg-carte p-5">
+        {lecture ? <BarreLecture lecture={lecture} /> : null}
         <Message>
           Import enregistré : {etat.nouvelles} {etat.nouvelles > 1 ? "nouveaux exercices réalisés ajoutés" : "nouvel exercice réalisé ajouté"}
           {etat.nouvelles > 1 ? "s" : ""}, {etat.dejaImportees} déjà importée{etat.dejaImportees > 1 ? "s" : ""}.
@@ -58,6 +120,7 @@ export function ImportPilotest() {
     const a = etat.apercu;
     return (
       <div className="flex flex-col gap-5 rounded-lg border border-filet bg-carte p-5">
+        {lecture ? <BarreLecture lecture={lecture} /> : null}
         <div className="flex flex-col gap-1">
           <h3 className="font-serif text-xl font-medium">Avant d&apos;enregistrer</h3>
           <p className="text-sm text-doux">
@@ -96,10 +159,10 @@ export function ImportPilotest() {
           </details>
         ) : null}
         <div className="flex flex-wrap gap-3">
-          <Bouton onClick={() => lancer("importer")} disabled={enCours || a.nouvelles === 0}>
+          <Bouton onClick={() => lancer("importer")} disabled={enCours || lecture !== null || a.nouvelles === 0}>
             {a.nouvelles === 0 ? "Rien de nouveau à importer" : `Importer ${a.nouvelles} exercice${a.nouvelles > 1 ? "s" : ""} réalisé${a.nouvelles > 1 ? "s" : ""}`}
           </Bouton>
-          <Bouton variante="contour" onClick={recommencer} disabled={enCours}>
+          <Bouton variante="contour" onClick={recommencer} disabled={enCours || lecture !== null}>
             Annuler
           </Bouton>
         </div>
@@ -109,6 +172,7 @@ export function ImportPilotest() {
 
   return (
     <div className="flex flex-col gap-4 rounded-lg border border-filet bg-carte p-5">
+      {lecture ? <BarreLecture lecture={lecture} /> : null}
       <section className="flex flex-col gap-3 rounded-lg bg-surligneur p-4" aria-labelledby="titre-aide-export">
         <div>
           <h3 id="titre-aide-export" className="font-serif text-lg font-semibold">Télécharger ton CSV sur Pilotest</h3>
@@ -146,11 +210,12 @@ export function ImportPilotest() {
         id="fichier"
         type="file"
         accept=".csv,text/csv"
+        disabled={enCours || lecture !== null}
         onChange={(e) => setFichier(e.target.files?.[0] ?? null)}
         className="text-sm file:mr-3 file:min-h-11 file:rounded-full file:border file:border-encre file:bg-transparent file:px-4 file:text-sm file:font-semibold file:text-encre"
       />
       {etat.erreur ? <Message type="erreur">{etat.erreur}</Message> : null}
-      <Bouton className="self-start" onClick={() => lancer("apercu")} disabled={!fichier || enCours}>
+      <Bouton className="self-start" onClick={() => lancer("apercu")} disabled={!fichier || enCours || lecture !== null}>
         {enCours ? "Lecture…" : "Vérifier le fichier"}
       </Bouton>
     </div>
