@@ -55,10 +55,10 @@ export default async function Carnet() {
     <>
       <header className="flex min-h-10 items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex h-7 items-center gap-3" aria-label="Air France et Pilotest">
-            <img src="https://upload.wikimedia.org/wikipedia/commons/4/44/Air_France_Logo.svg" alt="Air France" className="h-auto w-24 shrink-0" />
-            <span aria-hidden="true" className="h-4 w-px bg-filet" />
-            <img src="https://www.pilotest.com/images/selections/logopilotest.svg" alt="Pilotest" className="h-5 w-auto shrink-0" />
+          <div className="inline-flex h-12 items-center gap-3 rounded-xl border border-filet/60 bg-white px-3" aria-label="Air France et Pilotest">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/4/44/Air_France_Logo.svg" alt="Air France" className="h-auto w-28 shrink-0" />
+            <span aria-hidden="true" className="h-6 w-px bg-[#dedede]" />
+            <img src="https://www.pilotest.com/images/selections/logopilotest.svg" alt="Pilotest" className="h-6 w-auto shrink-0" />
           </div>
           <p className="text-[0.68rem] font-bold tracking-[.16em] text-ocre uppercase">Mon carnet</p>
           <p role="heading" aria-level={1} className="mt-1 truncate text-xl font-bold tracking-tight sm:text-2xl">{salutation(instant, prenom)}</p>
